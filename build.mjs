@@ -67,6 +67,7 @@ const dataSrcL = dataSrc + `const LINES = ${JSON.stringify(LINES)};\n`;
 
 const bm = `./basemaps/${BOOK.basemap}/`;
 const BASEMAP = JSON.parse(r(bm + 'basemap.json'));
+delete BASEMAP.globeCover; // 只给地球页用（engine/globe.mjs），单卷页不需要
 let SERIES = null;
 if (SERIES_MODE) {
   SERIES = JSON.parse(rd('./series.json'));

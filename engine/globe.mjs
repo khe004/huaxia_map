@@ -88,7 +88,9 @@ export function globeData(SERIES) {
     return { rv: G.rv.features.filter(f => f.geometry).map(f => [f.properties.m || big.has(f.properties.n) ? 1 : 0, f.geometry.type, rnd(f.geometry.coordinates)]),
       lk: G.lk.features.filter(f => f.geometry).map(f => [f.geometry.type, rnd(f.geometry.coordinates)]) };
   });
+  // 各套底图拼块加周边陆地完整覆盖的经纬度框（basemap.json 的 globeCover）：框内的陆地以底图自己的海岸线为准，全球粗略陆地只画在框外
+  const cover = BMS.map(b => JSON.parse(rf(`basemaps/${b}/basemap.json`)).globeCover || []);
   const world = JSON.parse(rf('basemaps/globe/land-110m.json'));
   const terrain = JSON.parse(rf('basemaps/globe/globe.json')).terrain;
-  return { series: SERIES.map(S => ({ name: S.name })), vols, events, topo, water, world, terrain };
+  return { series: SERIES.map(S => ({ name: S.name })), vols, events, topo, water, world, terrain, cover };
 }
