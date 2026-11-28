@@ -17,5 +17,6 @@
   ],
   "countryLabels": [],
   "overviewView": [0, 0, 1000, 500],
-  "modernToggle": "今行政区"
+  "modernToggle": "今行政区",
+  "globeCover": [[-180, -58, 180, 84]]
 }
