@@ -184,8 +184,21 @@ proj.fitExtent(PJ.fitPadding, { type: 'MultiPoint', coordinates: PJ.fitPoints })
 const path = d3.geoPath(proj);
 
 const root = svg.append('g');
-root.append('rect').attr('x', -2000).attr('y', -1500).attr('width', W + 4000).attr('height', H + 3000).attr('fill', 'var(--sea)');
+root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', 'var(--sea)');
 const gLand = root.append('g');
+// 底图范围（basemap.json 的 globeCover 各框）以外的全球陆地：画成不上色的陆地，地图不在框边截断。
+// 框内由底图自己的拼块与周边陆地负责，全球陆地用遮罩挡掉；南极洲不画（圆锥投影里会变形成一圈）
+const BOXES = WORLD ? (BASEMAP.globeCover || []).map(([x0, y0, x1, y1]) => ({ type: 'Polygon', coordinates: [d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(0.5).outline().coordinates[0]] })) : [];
+BOXES.forEach(g => { if (d3.geoArea(g) > 2 * Math.PI) g.coordinates[0].reverse(); });
+const WORLD_LAND = WORLD ? (() => { const f = topojson.feature(WORLD, WORLD.objects.land), polys = [];
+  for (const x of f.features) { const g = x.geometry; for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) if (d3.max(p[0], c => c[1]) > -55) polys.push(p); }
+  const fc = { type: 'FeatureCollection', features: polys.map(p => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: p } })) }; rewind(fc); return fc; })() : null;
+if (WORLD_LAND) {
+  const m = svg.append('defs').append('mask').attr('id', 'outcover').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
+  m.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
+  m.selectAll('path').data(BOXES).join('path').attr('d', path).attr('fill', '#000');
+  gLand.append('path').attr('class', 'land-x').attr('mask', 'url(#outcover)').attr('d', path(WORLD_LAND));
+}
 gLand.selectAll('path.nb').data(GEO.nb.features).join('path').attr('class', 'land-x').attr('d', path);
 gLand.selectAll('path.cn').data(GEO.cn.features).join('path').attr('class', 'land').attr('d', path);
 // 地形：底图配置里的图层，base 位于势力着色之下，relief（中性明暗）叠在之上
@@ -195,8 +208,15 @@ const terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer
   .attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('preserveAspectRatio', 'none'));
 terrainLayer(root, 'base');
 // 海岸线：所有陆地（拼块与周边国家）的外缘；周边国家彼此之间的陆上国界不画
+// 海岸线去掉沿裁切框的直线段（周边陆地在 globeCover 框边截断、全球陆地在外扩框边截断，那里其实是陆地）
+const CUT = WORLD_LAND ? BASEMAP.globeCover || [] : [];
+const onCut = (p, q) => CUT.some(([x0, y0, x1, y1]) => [x0, x1].some(x => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02) || [y0, y1].some(y => Math.abs(p[1] - y) < 0.02 && Math.abs(q[1] - y) < 0.02));
+const dropCut = m => { if (!CUT.length) return m; const out = [];
+  for (const l of m.coordinates) { let cur = [l[0]]; for (let i = 1; i < l.length; i++) { if (onCut(l[i - 1], l[i])) { if (cur.length > 1) out.push(cur); cur = [l[i]]; } else cur.push(l[i]); } if (cur.length > 1) out.push(cur); }
+  return { type: 'MultiLineString', coordinates: out }; };
+if (WORLD_LAND) root.append('path').attr('class', 'coast').attr('mask', 'url(#outcover)').attr('d', path({ type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) }));
 if (UNITS.objects.nb) root.append('path').attr('class', 'coast')
-  .attr('d', path(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b)));
+  .attr('d', path(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b))));
 
 const pts = SEEDS.map(s => proj([s.lon, s.lat]));
 
@@ -350,7 +370,10 @@ function homeTransform() {
 }
 // 平移范围：底图配置的 pan 与本卷 view 的投影范围取并集（view 西北角超出 pan 时，全景不被挤偏）
 const PAN = (() => {
-  const p = BASEMAP.pan || [[0, 0], [W, H]];
+  let p = BASEMAP.pan || [[0, 0], [W, H]];
+  // 有全球陆地时可以拖到底图范围以外：放宽到全球陆地的投影范围，但不超过底图四周各 1.5 倍
+  if (WORLD_LAND) { const b = path.bounds(WORLD_LAND);
+    p = [[Math.min(p[0][0], Math.max(b[0][0], -1.5 * W)), Math.min(p[0][1], Math.max(b[0][1], -1.5 * H))], [Math.max(p[1][0], Math.min(b[1][0], 2.5 * W)), Math.max(p[1][1], Math.min(b[1][1], 2.5 * H))]]; }
   if (!B.view) return p;
   const ps = B.view.map(c => proj(c)), xs = ps.map(q => q[0]), ys = ps.map(q => q[1]);
   return [[Math.min(p[0][0], ...xs), Math.min(p[0][1], ...ys)], [Math.max(p[1][0], ...xs), Math.max(p[1][1], ...ys)]];
@@ -597,7 +620,11 @@ if (SER) {
   const nav = $('#series'); nav.hidden = false;
   nav.innerHTML = `<span class="pos">卷${serIdx ? cnNum(serIdx + 1) : '一'} / ${SER.books.length === 1 ? '一' : cnNum(SER.books.length)}</span>`
     + `<a class="btn" href="../index.html" title="全部卷目">目录</a>`
-    + (prev ? `<a class="btn" href="${bookHref(prev, 'end')}" title="上一卷：${esc(prev.brand)}（${esc(prev.years)}），从结尾读起">‹ ${esc(prev.brand)}</a>` : '');
+    + (prev ? `<a class="btn" href="${bookHref(prev, 'end')}" title="上一卷：${esc(prev.brand)}（${esc(prev.years)}），从结尾读起">‹ ${esc(prev.brand)}</a>` : '')
+    + (SER.globe ? `<a class="btn" id="toGlobe" href="${esc(SER.globe)}" target="_blank" rel="noopener" title="在地球上看本卷此年的疆域与各地区同年的形势">地球</a>` : '');
+  // 地球页链接：带上当前年份与本卷地域中心（点开时才算，年份随读到的位置）
+  if (SER.globe) { const c = d3.geoCentroid(UF).map(v => Math.round(v * 10) / 10);
+    $('#toGlobe').addEventListener('click', e => { e.currentTarget.href = SER.globe.split('#')[0] + `#y=${state.year}&ll=${c[0]},${c[1]}&k=3`; }); }
   const ov = overlapNote(prev, SER.books[serIdx]);
   if (ov) nav.insertAdjacentHTML('beforeend', `<span class="ovl" title="与上一卷《${esc(prev.brand)}》${esc(ov)}">与上卷重叠 ${ovSpan(SER.books[serIdx], prev)}</span>`);
   if (next) {
@@ -934,7 +961,9 @@ if (startAt) { state.year = STEPS[state.step].y; state.sel = STEPS[state.step].e
 range.value = state.step;
 renderStamp(); renderTerritory(); renderEvents(); renderPanel(); markTimeline(); markBookEnd();
 // 图例此时已画出：按它的高度算初始视野；最小缩放比初始视野再小一些，仍能拖出去看周边
-const applyHome = () => { HOME = homeTransform(); zoom.scaleExtent([Math.min(1, HOME.k) * 0.75, 9]); svg.call(zoom.transform, HOME); };
+// 有全球陆地时，最小缩放放宽到整个平移范围大致能装进地图框
+const K_FIT = WORLD_LAND ? Math.min(W / (PAN[1][0] - PAN[0][0]), H / (PAN[1][1] - PAN[0][1])) : 1;
+const applyHome = () => { HOME = homeTransform(); zoom.scaleExtent([Math.min(1, HOME.k) * 0.75 * Math.max(0.3, Math.min(1, K_FIT * 1.2)), 9]); svg.call(zoom.transform, HOME); };
 if (B.view) {
   applyHome();
   // 页面排版稳定前地图框的尺寸还会变（字体、右栏载入）：读者还没动过地图时，尺寸一变就重新对准初始视野

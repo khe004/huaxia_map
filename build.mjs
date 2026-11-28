@@ -67,7 +67,6 @@ const dataSrcL = dataSrc + `const LINES = ${JSON.stringify(LINES)};\n`;
 
 const bm = `./basemaps/${BOOK.basemap}/`;
 const BASEMAP = JSON.parse(r(bm + 'basemap.json'));
-delete BASEMAP.globeCover; // 只给地球页用（engine/globe.mjs），单卷页不需要
 let SERIES = null;
 if (SERIES_MODE) {
   SERIES = JSON.parse(rd('./series.json'));
@@ -102,6 +101,8 @@ const html = r('./engine/page.html')
   .replace('/*SERIES*/null', () => inScript(JSON.stringify(SERIES)))
   .replace('/*GEO*/null', () => r(bm + 'geo.json').trim())
   .replace('/*UNITS*/null', () => r(bm + 'units.topo.json').trim())
+  // 全球陆地（Natural Earth 1:1.1 亿）：底图带 globeCover 时，单卷页在框外画成不上色的陆地
+  .replace('/*WORLD*/null', () => (BASEMAP.globeCover ? r('./basemaps/globe/land-110m.json').trim() : 'null'))
   .replace('/*DATA*/', () => inScript(dataSrcL))
   .replace('/*APP*/', () => r('./engine/app.js').replace('/*STORY*/', () => r('./engine/story.js')).replace('/*CAL*/', () => r('./engine/cal.js')).replace('/*MUSIC*/', () => r('./engine/music.js')));
 const OUT = SERIES_MODE ? SERIES.out || 'series' : '';
