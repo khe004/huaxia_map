@@ -162,6 +162,8 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['瑞典', ['Skåne län', 'Blekinge län', 'Kronobergs län', 'Hallands län', 'Kalmar län', 'Gotlands län', 'Östergötlands län', 'Jönköpings län', 'Västra Götalands län', 'Örebro län', 'Värmlands län', 'Dalarnas län', 'Jämtlands län', 'Södermanlands län', 'Stockholms län', 'Västmanlands län', 'Uppsala län', 'Gävleborgs län', 'Västernorrlands län', 'Västerbottens län', 'Norrbottens län']],
   ['挪威', ['Vestfold og Telemark', 'Rogaland', 'Vestland', 'Agder', 'Møre og Romsdal', 'Oslo', 'Viken', 'Innlandet', 'Jan Mayen', 'Trøndelag', 'Nordland', 'Troms og Finnmark']],
   ['冰岛', ['Höfuðborgarsvæði', 'Landsbyggð']],
+  // 欧洲底图增补的哈萨克斯坦各州与西伯利亚、远东各州：均属苏联
+  ['苏联', ['Mangghystau', 'Atyrau', 'West Kazakhstan', 'Aqtöbe', 'Qostanay', 'North Kazakhstan', 'Aqmola', 'Qaraghandy', 'Pavlodar', 'Qyzylorda', 'East Kazakhstan', 'Almaty', 'Zhambyl', 'South Kazakhstan', "Tyumen'", 'Khanty-Mansiy', 'Yamal-Nenets', 'Kurgan', 'Omsk', 'Tomsk', 'Novosibirsk', 'Altay', 'Kemerovo', 'Gorno-Altay', 'Krasnoyarsk', 'Irkutsk', 'Buryat', 'Chita', 'Sakha (Yakutia)', 'Magadan', 'Chukotka', 'Kamchatka', 'Okhotsk', 'Tuva']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）：归属留待和约确定、几国共管，或由他国军队管理
