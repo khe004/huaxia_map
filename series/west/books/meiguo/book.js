@@ -14,7 +14,7 @@ const BOOK = {
   startYear: 1776,
   baseFaction: 'franks',
   view: [[-11, 36], [-10, 60], [8, 64], [30, 62], [42, 55], [48, 42], [44, 30], [32, 24], [-8, 30]],
-  scope: { provinces: ['哈萨克斯坦', '葡萄牙', '西班牙', '安道尔', '法国', '摩纳哥', '比利时', '卢森堡', '荷兰', '瑞士', '列支敦士登', '奥地利', '德国', '意大利', '圣马力诺', '马耳他', '英国',
+  scope: { provinces: ['芬兰', '爱尔兰', '苏丹', '西撒哈拉', '巴基斯坦', '阿富汗', '吉尔吉斯斯坦', '哈萨克斯坦', '葡萄牙', '西班牙', '安道尔', '法国', '摩纳哥', '比利时', '卢森堡', '荷兰', '瑞士', '列支敦士登', '奥地利', '德国', '意大利', '圣马力诺', '马耳他', '英国',
   '斯洛文尼亚', '克罗地亚', '波黑', '黑山', '塞尔维亚', '科索沃', '北马其顿', '阿尔巴尼亚', '希腊', '保加利亚', '罗马尼亚', '匈牙利', '斯洛伐克', '捷克',
   '土耳其', '塞浦路斯', '叙利亚', '黎巴嫩', '以色列', '巴勒斯坦', '约旦', '伊拉克', '科威特', '伊朗', '格鲁吉亚', '亚美尼亚', '阿塞拜疆',
   '沙特阿拉伯', '也门', '阿曼', '阿联酋', '卡塔尔', '巴林', '土库曼斯坦', '乌兹别克斯坦', '塔吉克斯坦',
@@ -56,6 +56,12 @@ const BOOK = {
 };
 
 const FACTIONS = {
+  sudanese:   { color: '#c1e4d3', name: () => '苏丹诸部', mapName: () => '苏丹诸部', hideLabel: () => true },
+  sikh:       { color: '#e8c040', name: t => (t < 1799.5 ? '锡克诸米斯尔' : '锡克帝国（兰吉特·辛格）'), mapName: () => '锡克' },
+  kyrgyz:     { color: '#b0b890', name: () => '吉尔吉斯诸部', mapName: () => '吉尔吉斯', hideLabel: () => true },
+  ireland:    { color: '#ab6dae', name: t => (t < 1542.5 ? '爱尔兰领地（英格兰国王为领主，各地盖尔人领主自治）' : t < 1801 ? '爱尔兰王国（英格兰国王兼任国王）' : t < 1938 ? '爱尔兰自由邦' : '爱尔兰'), mapName: () => '爱尔兰' },
+  funj:       { color: '#d8a1d7', name: () => '芬吉苏丹国（森纳尔）', mapName: () => '芬吉' },
+  darfur:     { color: '#b8783c', name: () => '达尔富尔苏丹国', mapName: () => '达尔富尔' },
   qing:       { color: '#e8d880', name: () => '清朝', mapName: () => '清' },
   kazakhjr:   { color: '#a8c0b0', name: () => '哈萨克小玉兹（俄罗斯的附庸）', mapName: () => '小玉兹', of: 'vladimir' },
   kazakh:     { color: '#88a098', name: () => '哈萨克中玉兹与大玉兹', mapName: () => '哈萨克' },
@@ -108,7 +114,6 @@ const FACTIONS = {
   sind:       { color: '#989880', name: () => '莫克兰诸部', mapName: () => '莫克兰' },
   mughal:    { color: '#c07858', name: () => '莫卧儿帝国', mapName: () => '莫卧儿' },
   georgia:    { color: '#987088', name: t => (t < 1783.5 ? '格鲁吉亚诸王国' : '格鲁吉亚诸王国（东部为俄罗斯的保护国）'), mapName: () => '格鲁吉亚' },
-  // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色
   x:          { color: '#e6e2d6', blank: true, name: () => '', mapName: () => '', hideLabel: () => true },
 };
 
@@ -147,7 +152,7 @@ const SEEDS_RAW = `
 东欧|波美拉尼亚|16.0,54.0  东欧|大波兰|17.0,52.4  东欧|马佐夫舍|21.0,52.4  东欧|小波兰|20.0,50.1  东欧|西利西亚|17.0,51.0  东欧|普鲁士|20.5,54.2  东欧|立陶宛|24.0,55.2  东欧|利沃尼亚|25.5,57.0  东欧|爱沙尼亚|25.5,58.8
 东欧|诺夫哥罗德|31.3,58.5  东欧|普斯科夫|28.5,57.5  东欧|斯摩棱斯克|32.0,54.8  东欧|波洛茨克|28.0,55.4  东欧|德雷戈维奇|27.5,53.3  东欧|基辅|30.5,50.4  东欧|切尔尼戈夫|31.8,51.6  东欧|德列夫利安|28.5,51.0  东欧|沃里尼亚|25.0,51.0  东欧|加利西亚东|24.0,49.4
 东欧|维亚季奇|37.0,54.2  东欧|罗斯托夫|39.6,57.2  东欧|梁赞|40.3,53.8
-x|爱尔兰|-6.7,54.6
+不列颠|阿尔斯特|-6.7,54.6
 伏尔加与乌拉尔|下诺夫哥罗德|44.0,56.3  伏尔加与乌拉尔|伏尔加保加尔|49.1,55.4  伏尔加与乌拉尔|伏尔加中游|50.2,53.2  伏尔加与乌拉尔|伏尔加下游|45.0,50.0  伏尔加与乌拉尔|阿斯特拉罕|47.5,46.8  伏尔加与乌拉尔|卡尔梅克草原|45.3,46.3  伏尔加与乌拉尔|莫尔多瓦|44.5,53.8  伏尔加与乌拉尔|巴什基尔|56.0,54.5  伏尔加与乌拉尔|奥伦堡|55.0,51.8  伏尔加与乌拉尔|彼尔姆|56.2,58.8  伏尔加与乌拉尔|维亚特卡|49.7,58.6  伏尔加与乌拉尔|乌拉尔东麓|61.0,56.8
 俄罗斯北部|科米|54.0,63.5  俄罗斯北部|北德维纳|42.0,64.5  俄罗斯北部|沃洛格达|40.0,59.8  俄罗斯北部|卡累利阿|33.5,63.5  俄罗斯北部|科拉|34.0,68.0  北高加索|北高加索|43.5,44.3  北高加索|达吉斯坦|47.0,43.0
 哈萨克草原|曼格什拉克|53.0,44.2  哈萨克草原|乌拉尔河下游|52.0,47.3  哈萨克草原|乌拉尔河中游|51.3,50.6  哈萨克草原|木戈贾尔|58.0,48.8  哈萨克草原|托博尔河上游|63.6,52.0  哈萨克草原|伊希姆|69.0,54.0  哈萨克草原|阿克莫拉|70.0,51.6
@@ -155,8 +160,9 @@ x|爱尔兰|-6.7,54.6
 西伯利亚|托博尔|68.3,58.2  西伯利亚|尤格拉|69.5,61.5  西伯利亚|亚马尔|74.0,66.5  西伯利亚|托博尔河中游|65.3,55.4  西伯利亚|额尔齐斯下游|73.4,55.8  西伯利亚|鄂毕中游|83.0,58.5  西伯利亚|巴拉巴|79.5,55.3
 西伯利亚|鄂毕上游|83.0,52.5  西伯利亚|库兹涅茨克|87.1,54.0  西伯利亚|阿尔泰|86.5,50.8  西伯利亚|叶尼塞|93.0,62.0  西伯利亚|安加拉|104.3,56.0  西伯利亚|贝加尔|108.0,52.5  西伯利亚|外贝加尔|115.5,52.0
 西伯利亚|勒拿|129.7,62.0  西伯利亚|图瓦|94.5,51.7  西伯利亚|科雷马|151.0,62.5  西伯利亚|楚科奇|172.0,66.0  西伯利亚|堪察加|159.0,56.5  西伯利亚|鄂霍次克|140.0,58.5
+不列颠|爱尔兰|-8.0,53.0  北欧|芬兰|26.0,64.0  北欧|芬兰东南|28.3,61.2  埃及|努比亚|31.5,19.8  埃及|森纳尔|33.6,14.2  埃及|苏丹红海|36.0,18.8  埃及|科尔多凡|30.2,12.8  埃及|达尔富尔|24.6,13.2  北非|西撒哈拉|-13.0,24.5  阿拉伯|亚丁|45.0,13.0  中亚|喀布尔|69.3,34.6  中亚|坎大哈|65.6,31.6  中亚|巴达赫尚|71.4,37.0  信德|旁遮普|73.4,31.6  信德|白沙瓦|71.6,34.0  信德|俾路支北|67.2,29.8  信德|克什米尔|74.8,35.3  中亚|楚河|74.0,42.6  中亚|伊塞克湖|76.5,41.8
 `;
-const UNIT_OVERRIDES = { "Tashkent": "费尔干纳", "Mangghystau": "曼格什拉克", "Atyrau": "乌拉尔河下游", "West Kazakhstan": "乌拉尔河中游", "Aqtöbe": "木戈贾尔", "Qostanay": "托博尔河上游", "North Kazakhstan": "伊希姆", "Aqmola": "阿克莫拉", "Qaraghandy": "萨雷阿尔卡", "Pavlodar": "额尔齐斯中游", "Qyzylorda": "锡尔河下游", "East Kazakhstan": "额尔齐斯上游", "Almaty": "七河", "Zhambyl": "怛罗斯", "South Kazakhstan": "锡尔河中游", "Tyumen'": "托博尔", "Khanty-Mansiy": "尤格拉", "Yamal-Nenets": "亚马尔", "Kurgan": "托博尔河中游", "Omsk": "额尔齐斯下游", "Tomsk": "鄂毕中游", "Novosibirsk": "巴拉巴", "Altay": "鄂毕上游", "Kemerovo": "库兹涅茨克", "Gorno-Altay": "阿尔泰", "Krasnoyarsk": "叶尼塞", "Irkutsk": "安加拉", "Buryat": "贝加尔", "Chita": "外贝加尔", "Sakha (Yakutia)": "勒拿", "Tuva": "图瓦", "Magadan": "科雷马", "Chukotka": "楚科奇", "Kamchatka": "堪察加", "Okhotsk": "鄂霍次克", "Nizhegorod": "下诺夫哥罗德", "Tatarstan": "伏尔加保加尔", "Chuvash": "伏尔加保加尔", "Mariy-El": "伏尔加保加尔", "Ul'yanovsk": "伏尔加保加尔", "Samara": "伏尔加中游", "Saratov": "伏尔加下游", "Volgograd": "伏尔加下游", "Astrakhan'": "阿斯特拉罕", "Kalmyk": "卡尔梅克草原", "Mordovia": "莫尔多瓦", "Penza": "莫尔多瓦", "Tambov": "莫尔多瓦", "Bashkortostan": "巴什基尔", "Orenburg": "奥伦堡", "Perm'": "彼尔姆", "Udmurt": "彼尔姆", "Kirov": "维亚特卡", "Sverdlovsk": "乌拉尔东麓", "Chelyabinsk": "乌拉尔东麓", "Komi": "科米", "Troms og Finnmark": "哈罗加兰", "Arkhangel'sk": "北德维纳", "Nenets": "北德维纳", "Vologda": "沃洛格达", "Karelia": "卡累利阿", "Murmansk": "科拉", "Stavropol'": "北高加索", "Karachay-Cherkess": "北高加索", "Kabardin-Balkar": "北高加索", "North Ossetia": "北高加索", "Ingush": "达吉斯坦", "Chechnya": "达吉斯坦", "Dagestan": "达吉斯坦", Wien: '诺里库姆', "Wiener Umland/Südteil": '诺里库姆', "Wiener Umland/Nordteil": '诺里库姆', Waldviertel: '诺里库姆', Weinviertel: '诺里库姆', "Prešovský kraj": '夸狄', "Košický kraj": '夸狄', Transcarpathia: '夸狄', Katowicki: '西利西亚', Tyski: '西利西亚', Rybnicki: '西利西亚', Gliwicki: '西利西亚', Bytomski: '西利西亚', "Klaipėdos apskritis": '普鲁士', "Južnobačka oblast": '蒂萨平原', "Sremska oblast": '蒂萨平原', "Južnobanatska oblast": '蒂萨平原', "Srednjobanatska oblast": '蒂萨平原', "Caraş-Severin": '蒂萨平原', 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚', 'Haut-Rhin': '雷米', 'Bas-Rhin': '雷米', 'Moselle': '雷米', 'Meurthe-et-Moselle': '雷米', 'Dolj': '盖塔', 'Olt': '盖塔', 'Mehedinţi': '盖塔', 'Gorj': '盖塔', 'Vâlcea': '盖塔' };
+const UNIT_OVERRIDES = { Baghlan: '吐火罗南', "Gorno-Badakhshan": '费尔干纳', "Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute": '喀里多尼亚', "South-West": '爱尔兰', "South-East": '爱尔兰', "Mid-West": '爱尔兰', Midland: '爱尔兰', "Mid-East": '爱尔兰', Dublin: '爱尔兰', West: '爱尔兰', Border: '爱尔兰', "Etelä-Karjala": '芬兰东南', Kymenlaakso: '芬兰', "Helsinki-Uusimaa": '芬兰', "Kanta-Häme": '芬兰', "Etelä-Savo": '芬兰', "Pohjois-Karjala": '芬兰', "Pohjois-Savo": '芬兰', Kainuu: '芬兰', "Pohjois-Pohjanmaa": '芬兰', "Päijät-Häme": '芬兰', Pirkanmaa: '芬兰', "Keski-Suomi": '芬兰', "Etelä-Pohjanmaa": '芬兰', "Keski-Pohjanmaa": '芬兰', Lappi: '芬兰', "Åland": '芬兰', "Varsinais-Suomi": '芬兰', Satakunta: '芬兰', Pohjanmaa: '芬兰', Northern: '努比亚', "River Nile": '努比亚', Khartoum: '森纳尔', Gezira: '森纳尔', Sennar: '森纳尔', "White Nile": '森纳尔', "Blue Nile": '森纳尔', Gedarif: '森纳尔', Kassala: '森纳尔', "Red Sea": '苏丹红海', "North Kordufan": '科尔多凡', "South Kordufan": '科尔多凡', "North Darfur": '达尔富尔', "Central Darfur": '达尔富尔', "Southern Darfur": '达尔富尔', "Western Darfur": '达尔富尔', "Eastern Darfur": '达尔富尔', "Western Sahara": '西撒哈拉', "`Adan": '亚丁', Lahij: '亚丁', Abyan: '亚丁', "Al Dali'": '亚丁', Badakhshan: '巴达赫尚', Kunar: '喀布尔', Nuristan: '喀布尔', Nangarhar: '喀布尔', Khost: '喀布尔', Paktya: '喀布尔', Parwan: '喀布尔', Kabul: '喀布尔', Laghman: '喀布尔', Logar: '喀布尔', Kapisa: '喀布尔', Wardak: '喀布尔', Bamyan: '喀布尔', Ghazni: '喀布尔', Paktika: '坎大哈', Zabul: '坎大哈', Kandahar: '坎大哈', Hilmand: '坎大哈', Uruzgan: '坎大哈', Ghor: '坎大哈', Chuy: '楚河', Bishkek: '楚河', Talas: '楚河', "Ysyk-Köl": '伊塞克湖', Naryn: '伊塞克湖', "Azad Kashmir": '克什米尔', Shigar: '克什米尔', Diamer: '克什米尔', Ghizer: '克什米尔', Hunza: '克什米尔', Gilgit: '克什米尔', Nagar: '克什米尔', Astore: '克什米尔', Kharmang: '克什米尔', Skardu: '克什米尔', Ghanche: '克什米尔', Mansehra: '白沙瓦', Mohmand: '白沙瓦', "South Waziristan": '白沙瓦', "North Waziristan": '白沙瓦', Kurram: '白沙瓦', Orakzai: '白沙瓦', Khyber: '白沙瓦', Bajaur: '白沙瓦', Tank: '白沙瓦', Bannu: '白沙瓦', "Lakki Marwat": '白沙瓦', Hangu: '白沙瓦', Kohat: '白沙瓦', Peshawar: '白沙瓦', Charsadda: '白沙瓦', Nowshera: '白沙瓦', Chitral: '白沙瓦', "Upper Dir": '白沙瓦', "Lower Dir": '白沙瓦', Malakand: '白沙瓦', Swat: '白沙瓦', Kohistan: '白沙瓦', Mardan: '白沙瓦', Swabi: '白沙瓦', Buner: '白沙瓦', Haripur: '白沙瓦', Abbottabad: '白沙瓦', Battagram: '白沙瓦', Shangla: '白沙瓦', "Dera Ismail Khan": '白沙瓦', Khuzdar: '俾路支北', Chagai: '俾路支北', Nushki: '俾路支北', "Qilla Abdullah": '俾路支北', Quetta: '俾路支北', Pishin: '俾路支北', Kharan: '俾路支北', Mastung: '俾路支北', Ziarat: '俾路支北', "Qilla Saifullah": '俾路支北', Zhob: '俾路支北', Musakhel: '俾路支北', Loralai: '俾路支北', Sibi: '俾路支北', Barkhan: '俾路支北', Kohlu: '俾路支北', "Dera Bugti": '俾路支北', Kalat: '俾路支北', Jafarabad: '俾路支北', Nasirabad: '俾路支北', "Jhal Magsi": '俾路支北', Kachhi: '俾路支北', Sheikhpura: '旁遮普', "Islamabad Capital Territory": '旁遮普', Rajanpur: '旁遮普', "Dera Ghazi Khan": '旁遮普', Bahawalnagar: '旁遮普', Vihari: '旁遮普', Pakpattan: '旁遮普', Khanewal: '旁遮普', Layyah: '旁遮普', Bhakkar: '旁遮普', Mianwali: '旁遮普', Attock: '旁遮普', Rawalpindi: '旁遮普', Chakwal: '旁遮普', Jhelum: '旁遮普', Khushab: '旁遮普', Jhang: '旁遮普', Sargodha: '旁遮普', "Mandi Bahauddin": '旁遮普', Gujrat: '旁遮普', Sialkot: '旁遮普', "Toba Tek Singh": '旁遮普', Sahiwal: '旁遮普', Kasur: '旁遮普', Faisalabad: '旁遮普', Lahore: '旁遮普', Hafizabad: '旁遮普', Okara: '旁遮普', Narowal: '旁遮普', Gujranwala: '旁遮普', "Tashkent": "费尔干纳", "Mangghystau": "曼格什拉克", "Atyrau": "乌拉尔河下游", "West Kazakhstan": "乌拉尔河中游", "Aqtöbe": "木戈贾尔", "Qostanay": "托博尔河上游", "North Kazakhstan": "伊希姆", "Aqmola": "阿克莫拉", "Qaraghandy": "萨雷阿尔卡", "Pavlodar": "额尔齐斯中游", "Qyzylorda": "锡尔河下游", "East Kazakhstan": "额尔齐斯上游", "Almaty": "七河", "Zhambyl": "怛罗斯", "South Kazakhstan": "锡尔河中游", "Tyumen'": "托博尔", "Khanty-Mansiy": "尤格拉", "Yamal-Nenets": "亚马尔", "Kurgan": "托博尔河中游", "Omsk": "额尔齐斯下游", "Tomsk": "鄂毕中游", "Novosibirsk": "巴拉巴", "Altay": "鄂毕上游", "Kemerovo": "库兹涅茨克", "Gorno-Altay": "阿尔泰", "Krasnoyarsk": "叶尼塞", "Irkutsk": "安加拉", "Buryat": "贝加尔", "Chita": "外贝加尔", "Sakha (Yakutia)": "勒拿", "Tuva": "图瓦", "Magadan": "科雷马", "Chukotka": "楚科奇", "Kamchatka": "堪察加", "Okhotsk": "鄂霍次克", "Nizhegorod": "下诺夫哥罗德", "Tatarstan": "伏尔加保加尔", "Chuvash": "伏尔加保加尔", "Mariy-El": "伏尔加保加尔", "Ul'yanovsk": "伏尔加保加尔", "Samara": "伏尔加中游", "Saratov": "伏尔加下游", "Volgograd": "伏尔加下游", "Astrakhan'": "阿斯特拉罕", "Kalmyk": "卡尔梅克草原", "Mordovia": "莫尔多瓦", "Penza": "莫尔多瓦", "Tambov": "莫尔多瓦", "Bashkortostan": "巴什基尔", "Orenburg": "奥伦堡", "Perm'": "彼尔姆", "Udmurt": "彼尔姆", "Kirov": "维亚特卡", "Sverdlovsk": "乌拉尔东麓", "Chelyabinsk": "乌拉尔东麓", "Komi": "科米", "Troms og Finnmark": "哈罗加兰", "Arkhangel'sk": "北德维纳", "Nenets": "北德维纳", "Vologda": "沃洛格达", "Karelia": "卡累利阿", "Murmansk": "科拉", "Stavropol'": "北高加索", "Karachay-Cherkess": "北高加索", "Kabardin-Balkar": "北高加索", "North Ossetia": "北高加索", "Ingush": "达吉斯坦", "Chechnya": "达吉斯坦", "Dagestan": "达吉斯坦", Wien: '诺里库姆', "Wiener Umland/Südteil": '诺里库姆', "Wiener Umland/Nordteil": '诺里库姆', Waldviertel: '诺里库姆', Weinviertel: '诺里库姆', "Prešovský kraj": '夸狄', "Košický kraj": '夸狄', Transcarpathia: '夸狄', Katowicki: '西利西亚', Tyski: '西利西亚', Rybnicki: '西利西亚', Gliwicki: '西利西亚', Bytomski: '西利西亚', "Klaipėdos apskritis": '普鲁士', "Južnobačka oblast": '蒂萨平原', "Sremska oblast": '蒂萨平原', "Južnobanatska oblast": '蒂萨平原', "Srednjobanatska oblast": '蒂萨平原', "Caraş-Severin": '蒂萨平原', 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚', 'Haut-Rhin': '雷米', 'Bas-Rhin': '雷米', 'Moselle': '雷米', 'Meurthe-et-Moselle': '雷米', 'Dolj': '盖塔', 'Olt': '盖塔', 'Mehedinţi': '盖塔', 'Gorj': '盖塔', 'Vâlcea': '盖塔' };
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]
 const SNAPSHOTS = [
@@ -172,7 +178,7 @@ const SNAPSHOTS = [
     ['castile', '巴利阿里 新迦太基 加的斯 图尔德塔尼 奥雷塔尼 萨贡托 塔拉科 伊莱尔盖特 凯尔特伊比利亚 瓦凯伊 卡尔佩塔尼 奥尔卡德斯 卡莱契 阿斯图里 坎塔布里 瓦斯科内斯 西班牙边区'],
     ['ottomans', '迦太基 拜扎基乌姆 恩波里亚 马西利 马萨伊西利 昔兰尼 马尔马里卡 亚历山大里亚 孟菲斯 底比斯 培琉喜阿姆 斯科迪斯克 斯科德拉 埃皮达姆诺斯 阿波罗尼亚 达尔达尼 阿乌塔里亚 马其顿 派奥尼亚 色萨利 伊庇鲁斯 埃托利亚 阿卡纳尼亚 维奥蒂亚 优卑亚 阿提卡 科林斯 亚该亚 阿卡迪亚 拉科尼亚 克里特 基克拉泽斯 罗得岛 爱琴诸岛 色雷斯 奥德里赛 特里巴利 默西亚 拜占庭 黑海西岸 帕加马 爱奥尼亚 吕底亚 卡里亚 潘菲利亚 皮西迪亚 弗里吉亚 赫勒斯滂 比提尼亚 帕夫拉戈尼亚 本都 加拉太 吕考尼亚 卡帕多西亚 西里西亚 粗犷西里西亚 塞浦路斯 小亚美尼亚 索菲尼 克森尼索 安条克 叙利亚中部 大马士革 腓尼基 加利利 犹地亚 以土买 纳巴泰 外约旦 帕尔米拉 科马基尼 奥斯若恩 幼发拉底中游 巴比伦尼亚 卡拉塞尼 阿迪亚贝尼'],
     ['saadi', '毛里塔尼亚 南毛里'],
-    ['libyes', '盖图利 加拉曼特'],
+    ['libyes', '盖图利 加拉曼特 西撒哈拉'],
     ['portugal', '卢西塔尼亚 库内伊'],
     ['franks', '马西利亚 纳尔榜 沃尔凯 阿维尔尼 埃杜伊 塞夸尼 比图里吉 阿奎塔尼 皮克通 卡尔尼特斯 阿莫里卡 诺曼底 帕里西 比尔盖 雷米'],
     ['swiss', '赫尔维蒂'],
@@ -184,7 +190,7 @@ const SNAPSHOTS = [
     ['georgia', '科尔基斯 高加索伊比利亚'],
     ['safavid', '高加索阿尔巴尼亚 大亚美尼亚 米底 阿特罗帕特尼 埃利迈斯 波西斯 帕提亚 赫卡尼亚 卡尔马尼亚 阿里亚 木鹿 锡斯坦'],
     ['crimea', '博斯普鲁斯 斯基泰 萨尔马提亚 奥尔比亚 南俄草原'],
-    ['vladimir', '顿河 利沃尼亚 爱沙尼亚 诺夫哥罗德 普斯科夫 斯摩棱斯克 维亚季奇 罗斯托夫 梁赞 下诺夫哥罗德 伏尔加保加尔 伏尔加中游 伏尔加下游 阿斯特拉罕 莫尔多瓦 巴什基尔 奥伦堡 彼尔姆 维亚特卡 乌拉尔东麓 科米 北德维纳 沃洛格达 卡累利阿 科拉 托博尔 尤格拉 亚马尔 托博尔河中游 额尔齐斯下游 鄂毕中游 巴拉巴 鄂毕上游 库兹涅茨克 阿尔泰 叶尼塞 安加拉 贝加尔 外贝加尔 勒拿 科雷马 楚科奇 堪察加 鄂霍次克 额尔齐斯中游'],
+    ['vladimir', '顿河 利沃尼亚 爱沙尼亚 诺夫哥罗德 普斯科夫 斯摩棱斯克 维亚季奇 罗斯托夫 梁赞 下诺夫哥罗德 伏尔加保加尔 伏尔加中游 伏尔加下游 阿斯特拉罕 莫尔多瓦 巴什基尔 奥伦堡 彼尔姆 维亚特卡 乌拉尔东麓 科米 北德维纳 沃洛格达 卡累利阿 科拉 托博尔 尤格拉 亚马尔 托博尔河中游 额尔齐斯下游 鄂毕中游 巴拉巴 鄂毕上游 库兹涅茨克 阿尔泰 叶尼塞 安加拉 贝加尔 外贝加尔 勒拿 科雷马 楚科奇 堪察加 鄂霍次克 额尔齐斯中游 芬兰东南'],
     ['burgundy', '内尔维'],
     ['dutch', '巴达维'],
     ['moldavia', '卡尔皮'],
@@ -193,22 +199,28 @@ const SNAPSHOTS = [
     ['hejaz', '叶斯里卜 麦加'],
     ['qarmatians', '叶麻麦 哈萨'],
     ['oman', '阿曼'],
-    ['yemen', '也门 哈德拉毛 纳季兰'],
+    ['yemen', '也门 哈德拉毛 纳季兰 亚丁'],
     ['uzbeks', '巴克特里亚 粟特 布哈拉 花剌子模 费尔干纳 吐火罗南'],
-    ['sind', '莫克兰'],
+    ['sind', '莫克兰 俾路支北'],
     ['mughal', '信德 上信德 木尔坦'],
     ['denmark', '日德兰 西兰 维肯 西挪威 特伦德拉格 哈罗加兰 冰岛'],
-    ['svear', '斯科讷 约塔兰 斯韦阿兰 诺尔兰 哥得兰'],
+    ['svear', '斯科讷 约塔兰 斯韦阿兰 诺尔兰 哥得兰 芬兰'],
     ['poland', '波美拉尼亚 大波兰 马佐夫舍 小波兰 德列夫利安 沃里尼亚 加利西亚东'],
     ['lithuania', '立陶宛 波洛茨克 德雷戈维奇'],
     ['hetmanate', '基辅 切尔尼戈夫'],
-    ['afghan', '巴克特里亚 吐火罗南'],
+    ['afghan', '巴克特里亚 吐火罗南 喀布尔 坎大哈 巴达赫尚 白沙瓦 克什米尔'],
     ['kalmyks', '卡尔梅克草原'],
     ['kabarda', '北高加索'],
     ['dagestan', '达吉斯坦'],
     ['kazakhjr', '曼格什拉克 乌拉尔河下游 乌拉尔河中游 木戈贾尔 锡尔河下游'],
     ['kazakh', '托博尔河上游 伊希姆 阿克莫拉 萨雷阿尔卡 额尔齐斯上游 七河 怛罗斯 锡尔河中游'],
     ['qing', '图瓦'],
+    ['ireland', '爱尔兰 阿尔斯特'],
+    ['funj', '努比亚 森纳尔'],
+    ['sudanese', '苏丹红海 科尔多凡'],
+    ['darfur', '达尔富尔'],
+    ['sikh', '旁遮普'],
+    ['kyrgyz', '楚河 伊塞克湖'],
   ]],
   [1764, 11, [['vladimir', '基辅 切尔尼戈夫']]],
   [1769, 5, [['franks', '科西嘉']]],
@@ -216,6 +228,7 @@ const SNAPSHOTS = [
   [1772, 8, [['prussia', '波美拉尼亚'], ['galicia', '加利西亚东'], ['vladimir', '波洛茨克']]],
   [1774, 7, [['crimea', '克森尼索'], ['vladimir', '北高加索']]],
   [1783, 4, [['vladimir', '博斯普鲁斯 斯基泰 萨尔马提亚 南俄草原 克森尼索'], ['ottomans', '奥尔比亚']]],
+  [1785, 1, [['darfur', '科尔多凡']]],
 ];
 
 const ZHOU_LABELS = [
