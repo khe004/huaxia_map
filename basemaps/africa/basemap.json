@@ -13,6 +13,7 @@
   "noProvLabel": [],
   "bigRivers": ["尼罗河", "白尼罗河", "青尼罗河", "刚果河", "尼日尔河", "赞比西河", "奥兰治河", "林波波河", "塞内加尔河", "沃尔特河", "贝努埃河", "乌班吉河", "开赛河"],
   "terrain": [
+    {"href": "terrain-world.webp", "layer": "base", "ext": [-1500, -1560, 2500, 2600], "world": true},
     { "href": "terrain-wide.webp", "layer": "base", "ext": [-500, -450, 1500, 1490] },
     { "href": "terrain.webp", "layer": "base", "ext": [-60, -60, 1060, 1100] },
     { "href": "terrain-relief.webp", "layer": "relief", "ext": [-60, -60, 1060, 1100] }
