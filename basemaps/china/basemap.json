@@ -58,6 +58,7 @@
     ]
   ],
   "terrain": [
+    {"href": "terrain-world.webp", "layer": "base", "ext": [-1500, -1140, 2500, 1900], "world": true},
     {
       "href": "terrain-wide.webp",
       "layer": "base",

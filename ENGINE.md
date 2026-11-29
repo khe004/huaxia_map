@@ -84,6 +84,7 @@ yutu/
 - `tools/units.js`：由 DataV 地级边界、geoBoundaries 一级行政区和 Natural Earth 1:1000 万国界生成 `units.topo.json`。所有陆地一起简化，拼块外缘、省界和海岸线完全重合；周边国家之间的陆上国界不画，地形图按陆地轮廓裁切。
 - `tools/waters.js`：从 Natural Earth 1:1000 万河流、湖泊和少量 OpenStreetMap 河道（鄂尔浑河、土拉河、克鲁伦河、弱水等）给 `geo.json` 补上境外及边疆水系，补入的要素带 `s:'x'`，重跑时自动替换。有飞地的地级区（如伊犁州的奎屯）在页面里会拆成几块，各自归入最近的种子点。
 - `tools/terrain.js`：由 AWS Terrarium 高程瓦片渲染地形（`base` 层与 `relief` 层）。
+- 底图范围以外的地形 `terrain-world.webp`（`basemap.json` 的 `terrain` 里带 `"world": true` 的一项，范围为底图四周各外扩 1.5 倍 `[-1.5W, -1.5H, 2.5W, 2.5H]`）：用 z4 全球瓦片（x、y 均 0–15）渲染，`node tools/terrain.js <瓦片目录> basemaps/<底图>/terrain-world.webp '{"z":4,"tiles":[0,15,0,15],"ext":[…],"sc":0.55,"feather":0}' <底图>`。单卷页把它画在 `globeCover` 框外的全球陆地上，以及框内底图陆地上其他地形图范围以外的部分。
 - `tools/palette.js`：检查配色。
 
 数据来源：DataV 行政区划、geoBoundaries、Natural Earth、OpenStreetMap（河流，ODbL）、AWS Terrarium 高程。

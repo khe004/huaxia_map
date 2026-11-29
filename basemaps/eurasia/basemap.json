@@ -13,6 +13,7 @@
   "noProvLabel": [],
   "bigRivers": ["伏尔加河", "第聂伯河", "顿河", "鄂毕河", "叶尼塞河", "勒拿河", "阿穆尔河", "额尔齐斯河", "阿姆河", "锡尔河", "乌拉尔河", "多瑙河"],
   "terrain": [
+    {"href": "terrain-world.webp", "layer": "base", "ext": [-1500, -990, 2500, 1650], "world": true},
     { "href": "terrain-wide.webp", "layer": "base", "ext": [-500, -350, 1500, 1050] },
     { "href": "terrain.webp", "layer": "base", "ext": [-60, -60, 1060, 720] },
     { "href": "terrain-relief.webp", "layer": "relief", "ext": [-60, -60, 1060, 720] }
