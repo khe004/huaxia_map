@@ -204,7 +204,17 @@ gLand.selectAll('path.cn').data(GEO.cn.features).join('path').attr('class', 'lan
 // 地形：底图配置里的图层，base 位于势力着色之下，relief（中性明暗）叠在之上
 // 地形图只画在陆地上（按陆地轮廓裁切，海面不出现阴影）
 svg.append('defs').append('clipPath').attr('id', 'landclip').selectAll('path').data([...GEO.cn.features, ...GEO.nb.features]).join('path').attr('d', path);
-const terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer).forEach(t => g.append('image').attr('class', 'terrain').attr('clip-path', 'url(#landclip)').attr('href', t.href)
+// world: true 的一层（terrain-world.webp，tools/terrain.js 用 z4 全球瓦片渲染）是底图地形图以外的地形，画两份：
+// 一份在 globeCover 框外的全球陆地上，一份在框内底图陆地上、其他地形图（terrain-wide 等）的范围以外
+if (WORLD_LAND) {
+  const d = svg.select('defs');
+  d.append('clipPath').attr('id', 'worldclip').append('path').attr('d', path(WORLD_LAND));
+  const tm = d.append('mask').attr('id', 'terrout').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
+  tm.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
+  BASEMAP.terrain.filter(t => !t.world && t.layer === 'base').forEach(t => tm.append('rect').attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('fill', '#000'));
+}
+const terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer && (!t.world || WORLD_LAND)).flatMap(t => t.world ? [[t, 'worldclip', 'outcover'], [t, 'landclip', 'terrout']] : [[t, 'landclip', null]]).forEach(([t, clip, mask]) => g.append('image').attr('class', 'terrain')
+  .attr('clip-path', `url(#${clip})`).attr('mask', mask && `url(#${mask})`).attr('href', t.href)
   .attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('preserveAspectRatio', 'none'));
 terrainLayer(root, 'base');
 // 海岸线：所有陆地（拼块与周边国家）的外缘；周边国家彼此之间的陆上国界不画
@@ -961,9 +971,9 @@ if (startAt) { state.year = STEPS[state.step].y; state.sel = STEPS[state.step].e
 range.value = state.step;
 renderStamp(); renderTerritory(); renderEvents(); renderPanel(); markTimeline(); markBookEnd();
 // 图例此时已画出：按它的高度算初始视野；最小缩放比初始视野再小一些，仍能拖出去看周边
-// 有全球陆地时，最小缩放放宽到整个平移范围大致能装进地图框
-const K_FIT = WORLD_LAND ? Math.min(W / (PAN[1][0] - PAN[0][0]), H / (PAN[1][1] - PAN[0][1])) : 1;
-const applyHome = () => { HOME = homeTransform(); zoom.scaleExtent([Math.min(1, HOME.k) * 0.75 * Math.max(0.3, Math.min(1, K_FIT * 1.2)), 9]); svg.call(zoom.transform, HOME); };
+// 有全球陆地时，最小缩放放宽到地图框刚好不超出平移范围（框外地形 terrain-world 只画到这个范围）
+const K_FIT = WORLD_LAND ? 1.2 * Math.max(W / (PAN[1][0] - PAN[0][0]), H / (PAN[1][1] - PAN[0][1])) : 1; // 1.2：地图框比例与底图不同时两侧会多露一些
+const applyHome = () => { HOME = homeTransform(); zoom.scaleExtent([WORLD_LAND ? Math.min(HOME.k, K_FIT) : Math.min(1, HOME.k) * 0.75, 9]); svg.call(zoom.transform, HOME); };
 if (B.view) {
   applyHome();
   // 页面排版稳定前地图框的尺寸还会变（字体、右栏载入）：读者还没动过地图时，尺寸一变就重新对准初始视野
