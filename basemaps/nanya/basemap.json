@@ -13,6 +13,7 @@
   "noProvLabel": [],
   "bigRivers": ["恒河", "印度河", "布拉马普特拉河", "湄公河", "长江", "黄河", "伊洛瓦底江", "萨尔温江", "湄南河", "红河", "珠江"],
   "terrain": [
+    {"href": "terrain-world.webp", "layer": "base", "ext": [-1500, -1140, 2500, 1900], "world": true},
     { "href": "terrain-wide.webp", "layer": "base", "ext": [-500, -400, 1500, 1160] },
     { "href": "terrain.webp", "layer": "base", "ext": [-60, -60, 1060, 820] },
     { "href": "terrain-relief.webp", "layer": "relief", "ext": [-60, -60, 1060, 820] }
