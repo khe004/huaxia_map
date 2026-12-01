@@ -493,7 +493,7 @@ function renderTerritory() {
   cityDot.attr('r', d => (cityCap(d, T) ? 3.2 : 2.6));
   cityDeclutter();
 }
-// 城邑分级（草稿）：都城为 0 级，本卷有事件落在附近（0.35°内）的为 1 级，其余为 2 级。
+// 城邑分级：都城为 0 级，本卷有事件落在附近（0.35°内）的为 1 级，其余为 2 级。
 // 2 级只在放大到 CITY_K2 以后显示；显示的城名按级别与都城优先、在屏幕上互相避让，挤不下的只留圆点
 const CITY_K2 = 2.4;
 const CITY_EV = CITIES.map(c => EVENTS.some(e => e.ll && Math.hypot(e.ll[0] - c.ll[0], e.ll[1] - c.ll[1]) < 0.35));
