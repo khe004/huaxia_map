@@ -110,6 +110,9 @@ const html = r('./engine/page.html')
   .replace('/*UNITS*/null', () => r(bm + 'units.topo.json').trim())
   // 全球陆地（Natural Earth 1:1.1 亿）：底图带 globeCover 时，单卷页在框外画成不上色的陆地
   .replace('/*WORLD*/null', () => (BASEMAP.globeCover ? r('./basemaps/globe/land-110m.json').trim() : 'null'))
+  // 底图范围以外按 BOOK.outer 上色的国家（如苏联的欧洲部分）：取 Natural Earth 1:1.1 亿的国界，单卷页画在 globeCover 框外
+  .replace('/*WORLDC*/null', () => { if (!BASEMAP.globeCover || !BOOK.outer) return 'null'; const ks = new Set(Object.keys(BOOK.outer)), fc = JSON.parse(r('./basemaps/globe/countries-110m.json'));
+    fc.features = fc.features.filter(f => ks.has(f.properties.n)); return fc.features.length ? JSON.stringify(fc) : 'null'; })
   .replace('/*DATA*/', () => inScript(dataSrcL))
   .replace('/*APP*/', () => r('./engine/app.js').replace('/*STORY*/', () => r('./engine/story.js')).replace('/*CAL*/', () => r('./engine/cal.js')).replace('/*MUSIC*/', () => r('./engine/music.js')));
 const OUT = SERIES_MODE ? SERIES.out || 'series' : '';

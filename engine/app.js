@@ -302,8 +302,17 @@ const OUTER = B.outer || {};
 const outerOf = (n, t) => { const v = OUTER[n]; if (!v) return null; if (typeof v === 'string') return v; let f = null; for (const [t0, g] of v) if (t0 <= t + 1e-9) f = g; return f; };
 const NBG = UNITS.objects.nb ? UNITS.objects.nb.geometries : [];
 const OUTF = UNITS.objects.nb ? topojson.feature(UNITS, UNITS.objects.nb).features.map((f, k) => ({ ...f, k })).filter(f => f.geometry && OUTER[f.properties.n]) : [];
+// 底图范围（globeCover 框）以外的同名国家（WORLDC，构建时按 BOOK.outer 挑出）：一并上色，只画在框外，与框内的周边陆地接上
+const OUTW = WORLD_LAND && typeof WORLDC !== 'undefined' && WORLDC ? WORLDC.features.filter(f => f.geometry && OUTER[f.properties.n]).map(f => ({ ...f, w: 1 })) : [];
+if (OUTW.length && GLOBE) {
+  // 球面：框外的遮罩随转动重画
+  const m = svg.append('defs').append('mask').attr('id', 'outcoverG').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
+  m.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
+  m.selectAll('path').data(BOXES).join('path').attr('fill', '#000').call(setD);
+}
+OUTF.push(...OUTW);
 rewind({ features: OUTF });
-const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').call(setD);
+const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').attr('mask', d => (d.w ? `url(#${GLOBE ? 'outcoverG' : 'outcover'})` : null)).call(setD);
 const gTerr = root.append('g');
 const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class', 'cell').call(setD);
 // 存疑的地块：势力色上叠一层斜线纹（线宽随缩放保持不变）
