@@ -2,7 +2,7 @@
   "name": "世界",
   "size": [1000, 500],
   "projection": {
-    "type": "equalEarth",
+    "type": "miller",
     "rotate": [-150, 0],
     "fitPadding": [[10, 10], [990, 490]],
     "fitPoints": [[-29.6, 0], [-30.4, 0], [150, 80], [150, -58]]
