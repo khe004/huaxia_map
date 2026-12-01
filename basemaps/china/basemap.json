@@ -5,11 +5,7 @@
     760
   ],
   "projection": {
-    "type": "conicEqualArea",
-    "parallels": [
-      25,
-      45
-    ],
+    "type": "miller",
     "rotate": [
       -111,
       0
@@ -153,5 +149,6 @@
     ]
   ],
   "sources": "底图：DataV 行政区划、geoBoundaries、Natural Earth；河流：OpenStreetMap；地形：AWS Terrarium 高程瓦片",
+  "overviewView": [-330, -101, 1540, 935],
   "globeCover": [[40, -15, 170, 72]]
 }
