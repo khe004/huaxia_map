@@ -253,6 +253,35 @@ terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer && (!
   .attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('preserveAspectRatio', 'none'));
 terrainLayer(root, 'base');
 }
+// 拼块与周边陆地之间的缝（底图生成时没有拼严，如西伯利亚拼块以北、库页岛北部）：合并全部陆地后内部的洞，
+// 中心落在 WORLDC（BOOK.outer 列出的国家）某国境内的按该国上色，海岸线与拼块外缘在缝边不画；里海等落在各国之外的不动
+const GAPS = (() => { const out = []; if (!WORLD_LAND || typeof WORLDC === 'undefined' || !WORLDC || !UNITS.objects.nb || !B.outer) return out;
+  const ws = WORLDC.features.filter(f => f.geometry && B.outer[f.properties.n]); if (!ws.length) return out;
+  rewind({ features: ws });
+  const mg = topojson.merge(UNITS, [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries]);
+  for (const poly of mg.coordinates) for (const h of poly.slice(1)) {
+    let g = { type: 'Polygon', coordinates: [h] }; if (d3.geoArea(g) > 2 * Math.PI) g = { type: 'Polygon', coordinates: [h.slice().reverse()] };
+    const c = d3.geoCentroid(g), w = ws.find(f => d3.geoContains(f, c));
+    if (w) out.push({ type: 'Feature', properties: { n: w.properties.n }, geometry: g });
+  }
+  return out; })();
+// 拼块外缘里与周边陆地只是贴着、没有共用边界的一段（如西伯利亚拼块北缘与周边的俄罗斯）两侧都是陆地，不画：
+// 把全部拼块与周边陆地按经纬度画到一张 0.1° 的屏外位图上，外缘每一小段的中点向两侧各偏 0.15°，两侧都落在陆地上就略去
+function landGap(m) { const fc = { type: 'FeatureCollection', features: [...topojson.feature(UNITS, UNITS.objects.units).features.filter(f => f.geometry), ...topojson.feature(UNITS, UNITS.objects.nb).features.filter(f => f.geometry), ...GAPS] };
+  const cb = BASEMAP.globeCover || [], [[x0, y0], [x1, y1]] = cb.length ? [[d3.min(cb, b => b[0]), d3.min(cb, b => b[1])], [d3.max(cb, b => b[2]), d3.max(cb, b => b[3])]] : d3.geoBounds(fc), R = 10, cw = Math.ceil((x1 - x0) * R) + 4, ch = Math.ceil((y1 - y0) * R) + 4;
+  if (!(cw > 0 && ch > 0 && cw * ch < 6e6)) return m;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d');
+  const pj = d3.geoEquirectangular().scale(180 / Math.PI * R).translate([-(x0 - 0.2) * R, (y1 + 0.2) * R]);
+  c.beginPath(); d3.geoPath(pj, c)(fc); c.fill();
+  const px = c.getImageData(0, 0, cw, ch).data, land = ll => { const [x, y] = pj(ll).map(Math.floor); return x >= 0 && y >= 0 && x < cw && y < ch && px[(y * cw + x) * 4 + 3] > 128; };
+  const out = [];
+  for (const l of m.coordinates) { let cur = [l[0]];
+    for (let i = 1; i < l.length; i++) { const p = l[i - 1], q = l[i], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, o = 0.15;
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, gap = land([mx - dy / d * o, my + dx / d * o]) && land([mx + dy / d * o, my - dx / d * o]);
+      if (gap) { if (cur.length > 1) out.push(cur); cur = [q]; } else cur.push(q); }
+    if (cur.length > 1) out.push(cur); }
+  return { type: 'MultiLineString', coordinates: out };
+}
 // 海岸线：所有陆地（拼块与周边国家）的外缘；周边国家彼此之间的陆上国界不画
 // 海岸线去掉沿裁切框的直线段（周边陆地在 globeCover 框边截断、全球陆地在外扩框边截断，那里其实是陆地）
 const CUT = WORLD_LAND ? BASEMAP.globeCover || [] : [];
@@ -262,7 +291,7 @@ const dropCut = m => { if (!CUT.length) return m; const out = [];
   return { type: 'MultiLineString', coordinates: out }; };
 if (!GLOBE && WORLD_LAND) root.append('path').attr('class', 'coast').attr('mask', 'url(#outcover)').attr('d', path({ type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) }));
 if (!GLOBE && UNITS.objects.nb) root.append('path').attr('class', 'coast')
-  .attr('d', path(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b))));
+  .attr('d', path(landGap(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b)))));
 
 let pts = SEEDS.map(s => proj([s.lon, s.lat]));
 
@@ -311,6 +340,7 @@ if (OUTW.length && GLOBE) {
   m.selectAll('path').data(BOXES).join('path').attr('fill', '#000').call(setD);
 }
 OUTF.push(...OUTW);
+OUTF.push(...GAPS);
 rewind({ features: OUTF });
 const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').attr('mask', d => (d.w ? `url(#${GLOBE ? 'outcoverG' : 'outcover'})` : null)).call(setD);
 const gTerr = root.append('g');
@@ -342,7 +372,7 @@ if (UNITS.objects.nb) {
   });
   setD(outerBorder, outerEdge(STATES[0], STEPS[0].t));
   if (OUTF.length) OUTER_BORDER = (st, T) => setD(outerBorder, outerEdge(st, T));
-  setD(rootT.append('path').attr('class', 'frontier'), topojson.mesh(UNITS, ALL, (a, b) => a === b && inS(a)));
+  setD(rootT.append('path').attr('class', 'frontier'), landGap(topojson.mesh(UNITS, ALL, (a, b) => a === b && inS(a))));
 } else setD(rootT.append('path').attr('class', 'frontier'), meshG((a, b) => a === b));
 // 主区外缘（华夏舆图为今中国国界）；底图配置 natline: false 时不画
 if (BASEMAP.natline !== false) setD(rootT.append('path').attr('class', 'natline'), GEO.cnout);
@@ -528,7 +558,7 @@ const LANDS = GLOBE ? (() => {
   const world = WORLD_LAND ? { type: 'GeometryCollection', geometries: WORLD_LAND.features.map(f => f.geometry) } : null;
   return { world, boxes: BOXES, nb: GEO.nb.features, cn: GEO.cn.features,
     worldCoast: WORLD_LAND ? { type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) } : null,
-    coast: UNITS.objects.nb ? dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b)) : null };
+    coast: UNITS.objects.nb ? landGap(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b))) : null };
 })() : null;
 function terrainGL(canvas, worldSrc, hiSrc) {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: true });
