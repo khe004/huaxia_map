@@ -502,7 +502,7 @@ const zoom = d3.zoom().scaleExtent([0.4, 9]).translateExtent(PAN)
     svg.classed('show-jun', K >= 2.4);
     gLabels.selectAll('.jun-lbl').style('font-size', `${10 / K * 1.4}px`).attr('dy', 13 / K);
   })
-  .on('end', () => placeLabels());
+  .on('end', () => { placeLabels(); cityDeclutter(); });
 svg.call(zoom).on('dblclick.zoom', null);
 $('#zin').onclick = () => (GLOBE ? globeTo({ k: GS.k * 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1.6));
 $('#zout').onclick = () => (GLOBE ? globeTo({ k: GS.k / 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
@@ -760,6 +760,28 @@ function LEGEND() {
   cityText.text(d => cityName(d, T));
   cityG.style('display', d => (cityName(d, T) ? null : 'none')).classed('cap', d => cityCap(d, T));
   cityDot.attr('r', d => (cityCap(d, T) ? 3.2 : 2.6));
+  cityDeclutter();
+}
+// 城邑分级：都城为 0 级，本卷有事件落在附近（0.35°内）的为 1 级，其余为 2 级。
+// 2 级只在放大到 CITY_K2 以后显示；显示的城名按级别与都城优先、在屏幕上互相避让，挤不下的只留圆点
+const CITY_K2 = 2.4;
+const CITY_EV = CITIES.map(c => EVENTS.some(e => e.ll && Math.hypot(e.ll[0] - c.ll[0], e.ll[1] - c.ll[1]) < 0.35));
+function cityDeclutter() {
+  const T = curT(), t = d3.zoomTransform(svg.node()), boxes = [];
+  const rank = (d, i) => (cityCap(d, T) ? 0 : CITY_EV[i] ? 1 : 2);
+  const items = [];
+  cityG.each(function (d, i) {
+    const r = rank(d, i), nm = cityName(d, T), on = !!nm && (r < 2 || K >= CITY_K2);
+    this.style.display = on ? null : 'none';
+    if (on) items.push({ el: this, r, nm, p: t.apply(proj(d.ll)) });
+  });
+  items.sort((a, b) => a.r - b.r || a.nm.length - b.nm.length);
+  for (const it of items) {
+    const [x, y] = it.p, w = it.nm.length * 11 + 6, b = [x + 3, y - 16, x + 3 + w, y];
+    const ok = !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    if (ok) boxes.push(b);
+    d3.select(it.el).select('text').style('display', ok ? null : 'none');
+  }
 }
 
 // ---------- render: events ----------
