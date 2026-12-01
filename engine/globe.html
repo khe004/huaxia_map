@@ -305,23 +305,23 @@ const CONF = {{CONF}};
   let layers = [];
   const T = () => Y + 0.5;
   function layerFor(vi) {
-    const v = V[vi], t = T(), st = seedState(v, t), B = BM[v.bm], fills = new Map(), facOfU = [], acc = new Map(), blank = [];
+    const v = V[vi], t = T(), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
     v.assign.forEach((j, ui) => {
       if (j < 0 || !B.units[ui]) return;
       const fk = st[j]; if (!fk || fk === 'x') return;
       const F = v.fac[fk]; facOfU[ui] = fk;
       if (!F || F[2]) { blank.push(B.units[ui]); return; }
-      const col = fillOf(at(F[1], t));
-      if (!fills.has(col)) fills.set(col, []); fills.get(col).push(B.units[ui]);
+      if (!byFac.has(fk)) byFac.set(fk, { name: at(F[0], t), raw: at(F[1], t), us: [], gs: [] });
+      byFac.get(fk).us.push(B.units[ui]);
       if (!acc.has(fk)) acc.set(fk, { A: 0, x: 0, y: 0, z: 0, us: [] });
       const o = acc.get(fk), a = B.area[ui], [lo, la] = B.cen[ui].map(d => d * Math.PI / 180);
       o.A += a; o.x += a * Math.cos(la) * Math.cos(lo); o.y += a * Math.cos(la) * Math.sin(lo); o.z += a * Math.sin(la); o.us.push(ui);
     });
     // 底图外的周边陆地按 BOOK.outer 上色（画在各卷拼块之下）
-    const outer = new Map();
     for (const [k, seq] of v.outer || []) {
       let fk = null; for (const [t0, g] of seq) if (t0 <= t + 1e-9) fk = g; const F = fk && v.fac[fk]; if (!F || F[2] || !B.nb[k]) continue;
-      const col = fillOf(at(F[1], t)); if (!outer.has(col)) outer.set(col, []); outer.get(col).push(B.nb[k]);
+      if (!byFac.has(fk)) byFac.set(fk, { name: at(F[0], t), raw: at(F[1], t), us: [], gs: [] });
+      byFac.get(fk).gs.push(B.nb[k]);
     }
     // 势力分界：一个几何体两侧属不同势力（或一侧不在本卷）
     const gf = g => { const u = B.firstU[B.ix.get(g)]; return u == null ? undefined : facOfU[u]; };
@@ -330,15 +330,32 @@ const CONF = {{CONF}};
       const F = v.fac[fk], name = at(F[0], t); if (!name) return null;
       const c = [Math.atan2(o.y, o.x) * 180 / Math.PI, Math.atan2(o.z, Math.hypot(o.x, o.y)) * 180 / Math.PI];
       let best = o.us[0], bd = Infinity; for (const u of o.us) { const d = d3.geoDistance(B.cen[u], c); if (d < bd) { bd = d; best = u; } }
-      return { name, ll: B.cen[best], A: o.A, col: at(F[1], t), full: at(F[3], t) };
+      return { name, fk, ll: B.cen[best], A: o.A, col: at(F[1], t), full: at(F[3], t) };
     }).filter(Boolean).sort((a, b) => b.A - a.A);
     // 城邑：名字随年份，'' 或首个起始年之前不画
     const cities = v.cities.map(c => { const nm = c[0][0][0] <= t ? at(c[0], t) : ''; const cap = Array.isArray(c[3]) ? (c[3][0][0] <= t + 1e-9 ? at(c[3], t) : 0) : c[3]; return nm ? { n: nm, ll: [c[1], c[2]], cap: !!cap, m: c[4] } : null; }).filter(Boolean);
-    return { vi, bmi: v.bm, fills, outer, blank, mesh, labels, cities };
+    return { vi, bmi: v.bm, byFac, blank, mesh, labels, cities };
   }
+  // 各系列对同一国家的简称不同（如西方卷“联合王国”“法兰西”、华夏卷与列国卷“英国”“法国”，“蒙古帝国”与“大蒙古国”），取色与去重时视为同一势力
+  const ALIAS = { 联合王国: '英国', 大不列颠: '英国', 法兰西: '法国', 蒙古帝国: '大蒙古国', 帖木儿帝国: '帖木儿', 帖木儿王朝: '帖木儿', 萨曼王朝: '萨曼',
+    唐努图瓦: '图瓦', 外蒙古: '蒙古', 布哈拉: '乌兹别克', 撒马儿罕: '乌兹别克', 厄鲁特: '准噶尔' };
+  const canon = n => ALIAS[n] || n;
   function rebuild() {
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
     layers = order.map(o => layerFor(o.vi));
+    // 同名势力跨卷（跨系列）统一取色：各卷对同一势力（地图上的名字相同）配色不一，如华夏卷与西方卷的俄罗斯；
+    // 取此刻在各层里面积最大的那一卷的颜色，各层一律用它
+    const best = new Map();
+    for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
+    for (const L of layers) {
+      L.fills = new Map(); L.outer = new Map();
+      for (const [fk, o] of L.byFac) {
+        const raw = (o.name && best.has(canon(o.name))) ? best.get(canon(o.name)).col : o.raw, col = fillOf(raw);
+        if (o.us.length) { if (!L.fills.has(col)) L.fills.set(col, []); L.fills.get(col).push(...o.us); }
+        if (o.gs.length) { if (!L.outer.has(col)) L.outer.set(col, []); L.outer.get(col).push(...o.gs); }
+      }
+      for (const lb of L.labels) if (best.has(canon(lb.name))) lb.col = best.get(canon(lb.name)).col;
+    }
   }
 
   // —— 绘制
@@ -415,12 +432,15 @@ const CONF = {{CONF}};
       }
     }
     // 势力名：按面积从大到小，与已放的重叠就略去，只标朝向读者的一面
+    const named = [];
     for (const L of layers.slice().reverse()) for (const lb of L.labels) {
       const ang = d3.geoDistance(lb.ll, f); if (ang > 1.25) continue;
+      // 同一势力在几卷里都有：只标一次（上层的卷先标）
+      if (named.some(q => q.n === canon(lb.name) && d3.geoDistance(q.ll, lb.ll) < 0.35)) continue;
       const px = lb.A * (R0 * k) ** 2 * Math.cos(ang); if (px < 900) continue;
       const fs = Math.max(11, Math.min(32, Math.sqrt(px) / 7)), p = proj(lb.ll), w = lb.name.length * fs * 1.02 + 4, h = fs + 2;
       const bx = [p[0] - w / 2, p[1] - h / 2, p[0] + w / 2, p[1] + h / 2];
-      if (hitBox(bx)) continue; placed.push(bx);
+      if (hitBox(bx)) continue; placed.push(bx); named.push({ n: canon(lb.name), ll: lb.ll });
       c4.font = fs > 22 ? '400 ' + fs + 'px ' + C['f-display'] : '500 ' + fs + 'px ' + C['f-serif'];
       c4.lineWidth = 3; c4.strokeStyle = C.panel; c4.globalAlpha = 0.85; c4.strokeText(lb.name, p[0], p[1]); c4.globalAlpha = 1;
       c4.fillStyle = C.ink; c4.fillText(lb.name, p[0], p[1]);
