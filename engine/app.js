@@ -177,14 +177,47 @@ if (UNITS.objects.nb) {
 rewind(GEO.cn); rewind(GEO.nb); rewind(GEO.cnout);
 const svg = d3.select('#map').attr('viewBox', `0 0 ${W} ${H}`);
 const PJ = BASEMAP.projection;
-const proj = ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth })[PJ.type]()
+// 球面（试点）：底图配置带 globeTerrain 时（构建时按 YUTU_GLOBE 加上），地图画成可转动的正射投影地球。
+// 矢量仍用 SVG，每次转动、缩放按新投影重算各路径与标注的位置；海、陆地与地形画在 SVG 下面的画布上，地形明暗画在势力着色之上的另一张画布上
+const GLOBE = !!BASEMAP.globeTerrain;
+const proj = GLOBE ? d3.geoOrthographic().clipAngle(90).precision(0.35) : ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth })[PJ.type]()
   .rotate(PJ.rotate || [0, 0]);
-if (PJ.parallels && proj.parallels) proj.parallels(PJ.parallels);
-proj.fitExtent(PJ.fitPadding, { type: 'MultiPoint', coordinates: PJ.fitPoints });
+if (!GLOBE && PJ.parallels && proj.parallels) proj.parallels(PJ.parallels);
+// 球面：GS 为当前视角（rot 旋转、k 缩放、tr 地球中心在 viewBox 里的位置）；k = 1 时整个地球恰好放进地图框
+const R0 = Math.min(W, H) / 2 - 12;
+const GS = { rot: [0, 0, 0], k: 1, tr: [W / 2, H / 2] };
+if (GLOBE) { const c = B.view ? d3.geoCentroid({ type: 'MultiPoint', coordinates: B.view }) : [0, 0]; GS.rot = [-c[0], -c[1], 0]; proj.rotate(GS.rot).scale(R0).translate(GS.tr); }
+else proj.fitExtent(PJ.fitPadding, { type: 'MultiPoint', coordinates: PJ.fitPoints });
 const path = d3.geoPath(proj);
+// 球面：设置路径并登记几何，转动时按新投影重画（平面地图只设置一次）
+const REG = new Map(), TREG = [];
+const setD = (sel, g) => { sel.each(function (d) { const geo = g === undefined ? d : g; if (GLOBE) REG.set(this, geo); this.setAttribute('d', path(geo) || ''); }); return sel; };
+const gCenter = () => [-GS.rot[0], -GS.rot[1]];
+const vis = ll => !GLOBE || d3.geoDistance(ll, gCenter()) < Math.PI / 2 - 0.02;
+const tp = ll => (vis(ll) ? `translate(${proj(ll)})` : 'translate(-99999,-99999)');
+const setT = (sel, llf) => { sel.attr('transform', d => tp(llf(d))); if (GLOBE) TREG.push([sel, llf]); return sel; };
+// 标注、标记的缩放：平面地图整组按 1 / K 缩放抵消放大；球面不缩放整组，字号随缩放略增
+const kS = () => (GLOBE ? 1 : 1 / K), kF = () => (GLOBE ? Math.min(1.8, Math.sqrt(K)) : 1 / Math.sqrt(K));
+let svg2 = null, cvBase = null, cvRel = null;
+if (GLOBE) {
+  const mw = svg.node().parentNode; mw.classList.add('globe');
+  cvBase = document.createElement('canvas'); cvRel = document.createElement('canvas'); cvRel.className = 'terrain';
+  mw.insertBefore(cvBase, svg.node());
+  svg2 = d3.select(mw).insert('svg', () => svg.node().nextSibling).attr('id', 'map2').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet').attr('aria-hidden', 'true');
+  mw.insertBefore(cvRel, svg2.node());
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.mapwrap.globe { background: var(--bg); }
+.mapwrap.globe > canvas, .mapwrap.globe > #map, .mapwrap.globe > #map2 { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapwrap.globe > canvas, .mapwrap.globe > #map2 { pointer-events: none; }
+.mapwrap.globe > canvas.terrain { opacity: var(--terrain-o); }
+.mapwrap.globe .hide-terrain-c { display: none; }
+#map2 .ev, #map2 .city { pointer-events: visiblePainted; }
+</style>`);
+}
+const svgC = GLOBE ? d3.selectAll([svg.node(), svg2.node()]) : svg;
 
 const root = svg.append('g');
-root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', 'var(--sea)');
+if (!GLOBE) root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', 'var(--sea)');
 const gLand = root.append('g');
 // 底图范围（basemap.json 的 globeCover 各框）以外的全球陆地：画成不上色的陆地，地图不在框边截断。
 // 框内由底图自己的拼块与周边陆地负责，全球陆地用遮罩挡掉；南极洲不画（圆锥投影里会变形成一圈）
@@ -193,6 +226,8 @@ BOXES.forEach(g => { if (d3.geoArea(g) > 2 * Math.PI) g.coordinates[0].reverse()
 const WORLD_LAND = WORLD ? (() => { const f = topojson.feature(WORLD, WORLD.objects.land), polys = [];
   for (const x of f.features) { const g = x.geometry; for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) if (d3.max(p[0], c => c[1]) > -55) polys.push(p); }
   const fc = { type: 'FeatureCollection', features: polys.map(p => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: p } })) }; rewind(fc); return fc; })() : null;
+let terrainLayer = () => {};
+if (!GLOBE) {
 if (WORLD_LAND) {
   const m = svg.append('defs').append('mask').attr('id', 'outcover').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
   m.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
@@ -213,10 +248,40 @@ if (WORLD_LAND) {
   tm.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
   BASEMAP.terrain.filter(t => !t.world && t.layer === 'base').forEach(t => tm.append('rect').attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('fill', '#000'));
 }
-const terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer && (!t.world || WORLD_LAND)).flatMap(t => t.world ? [[t, 'worldclip', 'outcover'], [t, 'landclip', 'terrout']] : [[t, 'landclip', null]]).forEach(([t, clip, mask]) => g.append('image').attr('class', 'terrain')
+terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer && (!t.world || WORLD_LAND)).flatMap(t => t.world ? [[t, 'worldclip', 'outcover'], [t, 'landclip', 'terrout']] : [[t, 'landclip', null]]).forEach(([t, clip, mask]) => g.append('image').attr('class', 'terrain')
   .attr('clip-path', `url(#${clip})`).attr('mask', mask && `url(#${mask})`).attr('href', t.href)
   .attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('preserveAspectRatio', 'none'));
 terrainLayer(root, 'base');
+}
+// 拼块与周边陆地之间的缝（底图生成时没有拼严，如西伯利亚拼块以北、库页岛北部）：合并全部陆地后内部的洞，
+// 中心落在 WORLDC（BOOK.outer 列出的国家）某国境内的按该国上色，海岸线与拼块外缘在缝边不画；里海等落在各国之外的不动
+const GAPS = (() => { const out = []; if (!WORLD_LAND || typeof WORLDC === 'undefined' || !WORLDC || !UNITS.objects.nb || !B.outer) return out;
+  const ws = WORLDC.features.filter(f => f.geometry && B.outer[f.properties.n]); if (!ws.length) return out;
+  rewind({ features: ws });
+  const mg = topojson.merge(UNITS, [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries]);
+  for (const poly of mg.coordinates) for (const h of poly.slice(1)) {
+    let g = { type: 'Polygon', coordinates: [h] }; if (d3.geoArea(g) > 2 * Math.PI) g = { type: 'Polygon', coordinates: [h.slice().reverse()] };
+    const c = d3.geoCentroid(g), w = ws.find(f => d3.geoContains(f, c));
+    if (w) out.push({ type: 'Feature', properties: { n: w.properties.n }, geometry: g });
+  }
+  return out; })();
+// 拼块外缘里与周边陆地只是贴着、没有共用边界的一段（如西伯利亚拼块北缘与周边的俄罗斯）两侧都是陆地，不画：
+// 把全部拼块与周边陆地按经纬度画到一张 0.1° 的屏外位图上，外缘每一小段的中点向两侧各偏 0.15°，两侧都落在陆地上就略去
+function landGap(m) { const fc = { type: 'FeatureCollection', features: [...topojson.feature(UNITS, UNITS.objects.units).features.filter(f => f.geometry), ...topojson.feature(UNITS, UNITS.objects.nb).features.filter(f => f.geometry), ...GAPS] };
+  const cb = BASEMAP.globeCover || [], [[x0, y0], [x1, y1]] = cb.length ? [[d3.min(cb, b => b[0]), d3.min(cb, b => b[1])], [d3.max(cb, b => b[2]), d3.max(cb, b => b[3])]] : d3.geoBounds(fc), R = 10, cw = Math.ceil((x1 - x0) * R) + 4, ch = Math.ceil((y1 - y0) * R) + 4;
+  if (!(cw > 0 && ch > 0 && cw * ch < 6e6)) return m;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d');
+  const pj = d3.geoEquirectangular().scale(180 / Math.PI * R).translate([-(x0 - 0.2) * R, (y1 + 0.2) * R]);
+  c.beginPath(); d3.geoPath(pj, c)(fc); c.fill();
+  const px = c.getImageData(0, 0, cw, ch).data, land = ll => { const [x, y] = pj(ll).map(Math.floor); return x >= 0 && y >= 0 && x < cw && y < ch && px[(y * cw + x) * 4 + 3] > 128; };
+  const out = [];
+  for (const l of m.coordinates) { let cur = [l[0]];
+    for (let i = 1; i < l.length; i++) { const p = l[i - 1], q = l[i], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, o = 0.15;
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, gap = land([mx - dy / d * o, my + dx / d * o]) && land([mx + dy / d * o, my - dx / d * o]);
+      if (gap) { if (cur.length > 1) out.push(cur); cur = [q]; } else cur.push(q); }
+    if (cur.length > 1) out.push(cur); }
+  return { type: 'MultiLineString', coordinates: out };
+}
 // 海岸线：所有陆地（拼块与周边国家）的外缘；周边国家彼此之间的陆上国界不画
 // 海岸线去掉沿裁切框的直线段（周边陆地在 globeCover 框边截断、全球陆地在外扩框边截断，那里其实是陆地）
 const CUT = WORLD_LAND ? BASEMAP.globeCover || [] : [];
@@ -224,11 +289,11 @@ const onCut = (p, q) => CUT.some(([x0, y0, x1, y1]) => [x0, x1].some(x => Math.a
 const dropCut = m => { if (!CUT.length) return m; const out = [];
   for (const l of m.coordinates) { let cur = [l[0]]; for (let i = 1; i < l.length; i++) { if (onCut(l[i - 1], l[i])) { if (cur.length > 1) out.push(cur); cur = [l[i]]; } else cur.push(l[i]); } if (cur.length > 1) out.push(cur); }
   return { type: 'MultiLineString', coordinates: out }; };
-if (WORLD_LAND) root.append('path').attr('class', 'coast').attr('mask', 'url(#outcover)').attr('d', path({ type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) }));
-if (UNITS.objects.nb) root.append('path').attr('class', 'coast')
-  .attr('d', path(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b))));
+if (!GLOBE && WORLD_LAND) root.append('path').attr('class', 'coast').attr('mask', 'url(#outcover)').attr('d', path({ type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) }));
+if (!GLOBE && UNITS.objects.nb) root.append('path').attr('class', 'coast')
+  .attr('d', path(landGap(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b)))));
 
-const pts = SEEDS.map(s => proj([s.lon, s.lat]));
+let pts = SEEDS.map(s => proj([s.lon, s.lat]));
 
 // 古政区的范围：按 BOOK.scope 挑出现代地级行政区，再归入最近的种子点（或 UNIT_OVERRIDES 指定）拼合
 const SC = B.scope || {};
@@ -259,89 +324,100 @@ UF.features.forEach((f, k) => {
   f.properties.j = j; UOBJ.geometries[k].properties.j = j;
 });
 const HAS_LAND = new Set(UF.features.map(f => f.properties.j));
-const meshBy = fn => path(topojson.mesh(UNITS, UOBJ, fn));
+const meshG = fn => topojson.mesh(UNITS, UOBJ, fn);
 // 底图范围以外的周边陆地（UNITS.objects.nb，如俄罗斯西伯利亚、日本本土）按 BOOK.outer 上色：
 // { 周边陆地名: 势力 | [[起始时刻, 势力或 null], …] }；只上色，不分种子点、不计入势力的地块数
 const OUTER = B.outer || {};
 const outerOf = (n, t) => { const v = OUTER[n]; if (!v) return null; if (typeof v === 'string') return v; let f = null; for (const [t0, g] of v) if (t0 <= t + 1e-9) f = g; return f; };
 const NBG = UNITS.objects.nb ? UNITS.objects.nb.geometries : [];
 const OUTF = UNITS.objects.nb ? topojson.feature(UNITS, UNITS.objects.nb).features.map((f, k) => ({ ...f, k })).filter(f => f.geometry && OUTER[f.properties.n]) : [];
+// 底图范围（globeCover 框）以外的同名国家（WORLDC，构建时按 BOOK.outer 挑出）：一并上色，只画在框外，与框内的周边陆地接上
+const OUTW = WORLD_LAND && typeof WORLDC !== 'undefined' && WORLDC ? WORLDC.features.filter(f => f.geometry && OUTER[f.properties.n]).map(f => ({ ...f, w: 1 })) : [];
+if (OUTW.length && GLOBE) {
+  // 球面：框外的遮罩随转动重画
+  const m = svg.append('defs').append('mask').attr('id', 'outcoverG').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
+  m.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
+  m.selectAll('path').data(BOXES).join('path').attr('fill', '#000').call(setD);
+}
+OUTF.push(...OUTW);
+OUTF.push(...GAPS);
 rewind({ features: OUTF });
-const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').attr('d', path);
+const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').attr('mask', d => (d.w ? `url(#${GLOBE ? 'outcoverG' : 'outcover'})` : null)).call(setD);
 const gTerr = root.append('g');
-const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class', 'cell').attr('d', path);
+const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class', 'cell').call(setD);
 // 存疑的地块：势力色上叠一层斜线纹（线宽随缩放保持不变）
 const hatch = svg.append('defs').append('pattern').attr('id', 'yutu-hatch').attr('patternUnits', 'userSpaceOnUse').attr('width', 7).attr('height', 7);
 hatch.append('path').attr('d', 'M-1,1 l2,-2 M0,7 l7,-7 M6,8 l2,-2').attr('class', 'hatch-ln');
-const qCells = root.append('g').attr('class', 'qcells').selectAll('path').data(UF.features).join('path').attr('d', path).attr('fill', 'url(#yutu-hatch)').style('display', 'none');
+const qCells = root.append('g').attr('class', 'qcells').selectAll('path').data(UF.features).join('path').call(setD).attr('fill', 'url(#yutu-hatch)').style('display', 'none');
 // 势力着色之上只叠中性的局部明暗（已去掉大范围明暗），同一势力内颜色保持一致
 terrainLayer(root, 'relief');
-root.append('path').attr('class', 'junline').attr('d', meshBy((a, b) => a !== b && a.properties.j !== b.properties.j));
-root.append('path').attr('class', 'zhouline').attr('d', meshBy((a, b) => a !== b && SEEDS[a.properties.j].z !== SEEDS[b.properties.j].z));
-const facBorderIn = root.append('path').attr('class', 'fborder-in');
-const facBorder = root.append('path').attr('class', 'fborder');
+const rootT = GLOBE ? svg2.append('g') : root;
+setD(rootT.append('path').attr('class', 'junline'), meshG((a, b) => a !== b && a.properties.j !== b.properties.j));
+setD(rootT.append('path').attr('class', 'zhouline'), meshG((a, b) => a !== b && SEEDS[a.properties.j].z !== SEEDS[b.properties.j].z));
+const facBorderIn = rootT.append('path').attr('class', 'fborder-in');
+const facBorder = rootT.append('path').attr('class', 'fborder');
 // 拼块外缘：与不上色的陆地相邻的一段按势力国界画粗线，临海的一段画细线
 let OUTER_BORDER = null;
 if (UNITS.objects.nb) {
   const ALL = { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] };
   const inS = g => g.properties && g.properties.j != null;
   // 与周边陆地相邻的一段：周边陆地按 BOOK.outer 上色且与拼块同属一势力时不画国界（renderTerritory 里按时刻更新）
-  const outerBorder = root.append('path').attr('class', 'fborder');
-  const outerEdge = (st, T) => path(topojson.mesh(UNITS, ALL, (a, b) => {
+  const outerBorder = rootT.append('path').attr('class', 'fborder');
+  const outerEdge = (st, T) => topojson.mesh(UNITS, ALL, (a, b) => {
     if (a === b || (inS(a) && inS(b))) return false;
     // 两块周边陆地之间：有一边上色、两边势力不同时画国界（如俄国与日本的千岛）
     if (!inS(a) && !inS(b)) { const fa = a.properties && outerOf(a.properties.n, T), fb = b.properties && outerOf(b.properties.n, T); return (fa || fb) ? fa !== fb : false; }
     const u = inS(a) ? a : b, o = inS(a) ? b : a;
     return !(o.properties && st[u.properties.j] === outerOf(o.properties.n, T));
-  }));
-  outerBorder.attr('d', outerEdge(STATES[0], STEPS[0].t));
-  if (OUTF.length) OUTER_BORDER = (st, T) => outerBorder.attr('d', outerEdge(st, T));
-  root.append('path').attr('class', 'frontier').attr('d', path(topojson.mesh(UNITS, ALL, (a, b) => a === b && inS(a))));
-} else root.append('path').attr('class', 'frontier').attr('d', meshBy((a, b) => a === b));
+  });
+  setD(outerBorder, outerEdge(STATES[0], STEPS[0].t));
+  if (OUTF.length) OUTER_BORDER = (st, T) => setD(outerBorder, outerEdge(st, T));
+  setD(rootT.append('path').attr('class', 'frontier'), landGap(topojson.mesh(UNITS, ALL, (a, b) => a === b && inS(a))));
+} else setD(rootT.append('path').attr('class', 'frontier'), meshG((a, b) => a === b));
 // 主区外缘（华夏舆图为今中国国界）；底图配置 natline: false 时不画
-if (BASEMAP.natline !== false) root.append('path').attr('class', 'natline').attr('d', path(GEO.cnout));
+if (BASEMAP.natline !== false) setD(rootT.append('path').attr('class', 'natline'), GEO.cnout);
 
 // 水系：河流取自 OpenStreetMap（长江、黄河等主要河流，至入海口），湖泊取自 Natural Earth
 rewind(GEO.lk);
 // 明清才形成的大湖（洪泽湖、微山湖，属性 y0 为大致形成年代）：本卷在此之前的不画
-root.append('g').selectAll('path').data(GEO.lk.features.filter(f => !(f.properties.y0 > B.range[1]))).join('path').attr('class', 'lake').attr('d', path);
-root.append('g').selectAll('path').data(GEO.rv.features).join('path')
-  .attr('class', d => 'river' + (d.properties.m ? ' major' : '')).attr('d', path)
+rootT.append('g').selectAll('path').data(GEO.lk.features.filter(f => !(f.properties.y0 > B.range[1]))).join('path').attr('class', 'lake').call(setD);
+rootT.append('g').selectAll('path').data(GEO.rv.features).join('path')
+  .attr('class', d => 'river' + (d.properties.m ? ' major' : '')).call(setD)
   .append('title').text(d => d.properties.n);
 // 线状图层（books/_lines.js，构建时按本卷年代注入 LINES）：长城与边墙、运河、道路、丝路、航线，按当前时刻显示 y[0] ≤ t < y[1] + 1 的各条，可在页头关掉
 const LK = { wall: '长城', canal: '运河', road: '道路', silk: '丝路', sea: '航线' };
 const lineName = (l, t) => { if (typeof l.n === 'string') return l.n; let n = l.n[0][1]; for (const [yy, nn] of l.n) if (yy <= t + 1e-9) n = nn; return n; };
 const yrTxt = y => (y < 0 ? '前' + -y : '' + y);
 const lineOn = (l, t) => l.y[0] <= t + 1e-9 && t < l.y[1] + 1;
-const lineG = root.append('g').attr('class', 'lines').selectAll('g').data(LINES).join('g').attr('class', d => 'ln ln-' + d.k);
+const lineG = rootT.append('g').attr('class', 'lines').selectAll('g').data(LINES).join('g').attr('class', d => 'ln ln-' + d.k);
 lineG.each(function (d) {
-  const g = d3.select(this), dd = path({ type: 'MultiLineString', coordinates: d.p });
+  const g = d3.select(this), dd = { type: 'MultiLineString', coordinates: d.p };
   // 粗而透明的一条承接鼠标；长城在实线上再叠一层短齿
-  g.append('path').attr('class', 'ln-hit').attr('d', dd);
-  g.append('path').attr('class', 'ln-base').attr('d', dd);
-  if (d.k === 'wall') g.append('path').attr('class', 'ln-tick').attr('d', dd);
+  setD(g.append('path').attr('class', 'ln-hit'), dd);
+  setD(g.append('path').attr('class', 'ln-base'), dd);
+  if (d.k === 'wall') setD(g.append('path').attr('class', 'ln-tick'), dd);
 });
 lineG.on('mousemove', (ev, d) => showTip(ev, `<b>${esc(lineName(d, curT()))}</b><div class="s">${LK[d.k]} · ${yrTxt(d.y[0])}–${d.y[1] >= 1949 ? '' : yrTxt(d.y[1])}</div><div class="tq">${esc(d.d)}</div>${d.r ? `<div class="s">依据：${esc(d.r)}</div>` : ''}`)).on('mouseleave', hideTip);
-const gModern = root.append('g').attr('class', 'modern');
-gModern.selectAll('path').data(GEO.cn.features).join('path').attr('d', path);
+const gModern = rootT.append('g').attr('class', 'modern');
+gModern.selectAll('path').data(GEO.cn.features).join('path').call(setD);
 
-const gLabels = root.append('g');
+const gLabels = rootT.append('g');
 // 不在本书范围内（或只部分纳入）的今省区，始终显示省名（BOOK.outsideLabels 为 false 时不常显，如世界底图各卷）
 const OUTSIDE = new Set(GEO.cn.features.map(f => f.properties.n).filter(n => !(SC.provinces || []).includes(n)));
 const provLbl = gLabels.append('g').selectAll('text').data(GEO.cn.features.filter(f => f.geometry && (proj(d3.geoCentroid(f)) || [NaN]).every(Number.isFinite) && !(BASEMAP.noProvLabel || ['香港', '澳门']).includes(f.properties.n))).join('text')
   .attr('class', f => 'lbl prov-lbl' + (OUTSIDE.has(f.properties.n) && BOOK.outsideLabels !== false ? ' always' : '')).attr('text-anchor', 'middle')
-  .attr('transform', f => { const c = proj(d3.geoCentroid(f)); return `translate(${c})`; })
+  .call(setT, f => f.cen || (f.cen = d3.geoCentroid(f)))
   .text(f => '今' + f.properties.n);
 const zhouLbl = gLabels.append('g').selectAll('text').data(ZHOU_LABELS).join('text')
-  .attr('class', 'lbl zhou').attr('text-anchor', 'middle').attr('transform', d => `translate(${proj([d[1], d[2]])})`).text(d => d[0]);
+  .attr('class', 'lbl zhou').attr('text-anchor', 'middle').call(setT, d => [d[1], d[2]]).text(d => d[0]);
 gLabels.append('g').selectAll('text').data(SEEDS.filter(s => HAS_LAND.has(byName.get(s.n)))).join('text')
-  .attr('class', 'lbl jun-lbl').attr('text-anchor', 'middle').attr('transform', d => `translate(${proj([d.lon, d.lat])})`).attr('dy', 13).text(d => d.n);
+  .attr('class', 'lbl jun-lbl').attr('text-anchor', 'middle').call(setT, d => [d.lon, d.lat]).attr('dy', 13).text(d => d.n);
 gLabels.append('g').selectAll('text').data(BASEMAP.countryLabels || []).join('text')
-  .attr('class', 'lbl country-lbl').attr('text-anchor', 'middle').attr('transform', d => `translate(${proj([d[1], d[2]])})`).text(d => '今' + d[0]);
+  .attr('class', 'lbl country-lbl').attr('text-anchor', 'middle').call(setT, d => [d[1], d[2]]).text(d => '今' + d[0]);
 
-const gCity = root.append('g');
+const gCity = rootT.append('g');
 const cityG = gCity.selectAll('g').data(CITIES).join('g').attr('class', 'city')
-  .attr('transform', d => `translate(${proj(d.ll)})`);
+  .call(setT, d => d.ll);
 const cityInner = cityG.append('g').attr('class', 'sc');
 const cityDot = cityInner.append('circle');
 const cityText = cityInner.append('text').attr('class', 'lbl').attr('x', 5).attr('y', -4);
@@ -353,9 +429,9 @@ const cityName = (d, t) => { let n = ''; for (const [yy, nn] of d.n) if (yy <= t
 // 都城：cap: 1 全卷为都；迁都的写成 [[阈值, 1 或 0], …]，与城名同一口径
 const cityCap = (d, t) => { if (!Array.isArray(d.cap)) return !!d.cap; let c = 0; for (const [yy, v] of d.cap) if (yy <= t + 1e-9 || yy <= Y0) c = v; return !!c; };
 
-const gFac = root.append('g');
-const gPath = root.append('g');
-const gEv = root.append('g');
+const gFac = rootT.append('g');
+const gPath = rootT.append('g');
+const gEv = rootT.append('g');
 
 // ---------- zoom ----------
 let K = 1;
@@ -364,6 +440,7 @@ let K = 1;
 // 宽屏时左右多出的地方也用上，图例压住的那一条不算可见区域
 let HOME = d3.zoomIdentity;
 function homeTransform() {
+  if (GLOBE) return globeHome();
   if (!B.view) return d3.zoomIdentity;
   const ps = B.view.map(c => proj(c)), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -378,6 +455,31 @@ function homeTransform() {
   const k = Math.min(B.viewMax || 1, (ax1 - ax0) / (x1 - x0), (ay1 - ay0) / (y1 - y0));
   return d3.zoomIdentity.translate((ax0 + ax1) / 2 - k * (x0 + x1) / 2, (ay0 + ay1) / 2 - k * (y0 + y1) / 2).scale(k);
 }
+// 可见范围（viewBox 坐标，扣去图例）：平面与球面共用
+function visibleArea() {
+  const box = svg.node().getBoundingClientRect(), wrap = svg.node().parentNode.getBoundingClientRect();
+  const cw = box.width || W, ch = box.height || H, s = Math.min(cw / W, ch / H);
+  const ux = x => (W - cw / s) / 2 + (x - box.left) / s, uy = y => (H - ch / s) / 2 + (y - box.top) / s;
+  const lg = $('#legend').getBoundingClientRect(), bottom = lg.height ? Math.min(wrap.bottom, lg.top - 6) : wrap.bottom;
+  const pad = 12;
+  return [ux(wrap.left) + pad, ux(wrap.right) - pad, uy(wrap.top) + pad, uy(bottom) - pad];
+}
+// 球面的初始视角：转到本卷 view 各点的球面中心，缩放到恰好容纳它们，地球中心放在可见范围里使它们居中
+function globeHome() {
+  const c = B.view ? d3.geoCentroid({ type: 'MultiPoint', coordinates: B.view }) : gCenter(), rot = [-c[0], -c[1], 0];
+  const [ax0, ax1, ay0, ay1] = visibleArea();
+  if (!B.view) return { rot, k: 1, tr: [(ax0 + ax1) / 2, (ay0 + ay1) / 2] };
+  // 地球中心总在可见范围的中央；view 各点的外框不居中时，把外框中心转到正中再算一次
+  let k = 1;
+  for (let it = 0; it < 3; it++) {
+    const pj = d3.geoOrthographic().clipAngle(90).rotate(rot).scale(R0).translate([0, 0]);
+    const ps = B.view.map(v => pj(v)), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    k = Math.min((ax1 - ax0) / (x1 - x0), (ay1 - ay0) / (y1 - y0));
+    const m = pj.invert([(x0 + x1) / 2, (y0 + y1) / 2]); rot[0] = -m[0]; rot[1] = -m[1];
+  }
+  return { rot, k, tr: [(ax0 + ax1) / 2, (ay0 + ay1) / 2] };
+}
 // 平移范围：底图配置的 pan 与本卷 view 的投影范围取并集（view 西北角超出 pan 时，全景不被挤偏）
 const PAN = (() => {
   let p = BASEMAP.pan || [[0, 0], [W, H]];
@@ -390,6 +492,7 @@ const PAN = (() => {
 })();
 const zoom = d3.zoom().scaleExtent([0.4, 9]).translateExtent(PAN)
   .on('zoom', e => {
+    if (GLOBE) return globeZoom(e);
     root.attr('transform', e.transform); K = e.transform.k; hatch.attr('patternTransform', `scale(${1 / K})`);
     root.selectAll('.sc').attr('transform', `scale(${1 / K})`);
     gFac.selectAll('text').attr('transform', d => `translate(${d.p}) scale(${1 / Math.sqrt(K)})`);
@@ -401,10 +504,166 @@ const zoom = d3.zoom().scaleExtent([0.4, 9]).translateExtent(PAN)
   })
   .on('end', () => { placeLabels(); cityDeclutter(); });
 svg.call(zoom).on('dblclick.zoom', null);
-$('#zin').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.6);
-$('#zout').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
-$('#zreset').onclick = () => { if (B.view) HOME = homeTransform(); svg.transition().duration(400).call(zoom.transform, HOME); };
-function focusPoint(p) {
+$('#zin').onclick = () => (GLOBE ? globeTo({ k: GS.k * 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1.6));
+$('#zout').onclick = () => (GLOBE ? globeTo({ k: GS.k / 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
+$('#zreset').onclick = () => { if (B.view) HOME = homeTransform(); if (GLOBE) globeTo(HOME, 600); else svg.transition().duration(400).call(zoom.transform, HOME); };
+
+// ---------- globe ----------
+// 拖动转动地球（缩放不变时，d3.zoom 的平移量换算成经纬度），滚轮与双指只缩放；按钮、复位与跳到事件用 globeTo 动画转过去
+const GK = [0.8, 14];
+let LZ = d3.zoomIdentity;
+function globeZoom(e) {
+  const t = e.transform;
+  if (e.sourceEvent) {
+    if (Math.abs(t.k - LZ.k) < 1e-9) {
+      const sc = 180 / Math.PI / (R0 * GS.k), dx = t.x - LZ.x, dy = t.y - LZ.y;
+      GS.rot = [GS.rot[0] + dx * sc, Math.max(-85, Math.min(85, GS.rot[1] - dy * sc)), 0];
+    } else GS.k = Math.max(GK[0], Math.min(GK[1], GS.k * t.k / LZ.k));
+  }
+  LZ = t; reproject();
+}
+let GT = null;
+function globeTo(to, ms = 450) {
+  if (GT) GT.stop();
+  const k = to.k != null ? Math.max(GK[0], Math.min(GK[1], to.k)) : GS.k;
+  const ir = d3.geoInterpolate(gCenter(), to.rot ? [-to.rot[0], -to.rot[1]] : gCenter()), ik = d3.interpolate(GS.k, k), it = d3.interpolate(GS.tr, to.tr || GS.tr);
+  GT = d3.timer(el => { const u = d3.easeCubicInOut(Math.min(1, el / ms)), c = ir(u);
+    GS.rot = [-c[0], -c[1], 0]; GS.k = ik(u); GS.tr = it(u); reproject();
+    if (u >= 1) { GT.stop(); GT = null; placeLabels(); } });
+}
+let RAF = 0;
+function reproject() { if (!RAF) RAF = requestAnimationFrame(reprojectNow); }
+function reprojectNow() {
+  RAF = 0;
+  proj.rotate(GS.rot).scale(R0 * GS.k).translate(GS.tr);
+  K = GS.k / (HOME.k || 1);
+  for (const [n, g] of REG) n.setAttribute('d', path(g) || '');
+  for (const [sel, llf] of TREG) sel.attr('transform', d => tp(llf(d)));
+  gEv.selectAll('g.ev').attr('transform', d => tp(d.ll));
+  pts = SEEDS.map(s => proj([s.lon, s.lat]));
+  facLabels();
+  renderPersonPath();
+  zhouLbl.style('font-size', `${15 * Math.sqrt(K)}px`);
+  provLbl.style('font-size', '13px');
+  svgC.classed('show-prov', K >= 1.8 && $('#tg-modern').checked);
+  svgC.classed('show-jun', K >= 2.4);
+  gLabels.selectAll('.jun-lbl').style('font-size', '14px').attr('dy', 13);
+  drawGlobe();
+}
+// 画布：cvBase 海、经纬网、陆地、地形与海岸线（SVG 势力着色之下）；cvRel 地形明暗（势力着色之上、边界与标注之下）
+// 地形是两张经纬度等距贴图（与地球页同一套：全球一张，高清区一张），由 WebGL 按正射投影反算经纬度取样，再按陆地轮廓裁切
+const GT_ = BASEMAP.globeTerrain || {};
+const GRAT = d3.geoGraticule10();
+const LANDS = GLOBE ? (() => {
+  const world = WORLD_LAND ? { type: 'GeometryCollection', geometries: WORLD_LAND.features.map(f => f.geometry) } : null;
+  return { world, boxes: BOXES, nb: GEO.nb.features, cn: GEO.cn.features,
+    worldCoast: WORLD_LAND ? { type: 'MultiLineString', coordinates: WORLD_LAND.features.flatMap(f => f.geometry.coordinates) } : null,
+    coast: UNITS.objects.nb ? landGap(dropCut(topojson.mesh(UNITS, { type: 'GeometryCollection', geometries: [...UNITS.objects.units.geometries, ...UNITS.objects.nb.geometries] }, (a, b) => a === b))) : null };
+})() : null;
+function terrainGL(canvas, worldSrc, hiSrc) {
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const vs = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+  const fs = `precision highp float; uniform sampler2D tw; uniform sampler2D th; uniform float hasW; uniform float hasH;
+    uniform vec2 ctr; uniform float sc; uniform vec2 rot; uniform vec4 ext; uniform float hh;
+    void main(){ vec2 q = vec2(gl_FragCoord.x - ctr.x, (hh - gl_FragCoord.y) - ctr.y) / sc; q.y = -q.y; float r2 = dot(q, q); if (r2 > 1.0) discard;
+      float cz = sqrt(1.0 - r2); float lam = atan(q.x, cz), phi = asin(clamp(q.y, -1.0, 1.0));
+      float x = cos(phi) * cos(lam), y = cos(phi) * sin(lam), z = sin(phi);
+      float cp = cos(rot.y), sp = sin(rot.y);
+      float lon = atan(y, x * cp + z * sp) - rot.x, lat = asin(clamp(z * cp - x * sp, -1.0, 1.0));
+      lon = degrees(lon); lat = degrees(lat); lon = mod(lon + 180.0, 360.0) - 180.0;
+      vec4 c = hasW > 0.5 ? texture2D(tw, vec2((lon + 180.0) / 360.0, (90.0 - lat) / 180.0)) : vec4(0.0);
+      if (hasH > 0.5) {
+        float d = min(min(lon - ext.x, ext.y - lon), min(lat - ext.z, ext.w - lat));
+        if (d > 0.0) { vec4 h = texture2D(th, vec2((lon - ext.x) / (ext.y - ext.x), (ext.w - lat) / (ext.w - ext.z))); c = mix(c, h, smoothstep(0.0, 4.0, d)); }
+      }
+      if (c.a <= 0.0) discard;
+      gl_FragColor = c; }`;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pg);
+  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return null;
+  gl.useProgram(pg);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pg, n);
+  gl.uniform4f(U('ext'), GT_.lon[0], GT_.lon[1], GT_.lat[0], GT_.lat[1]);
+  gl.uniform1i(U('tw'), 0); gl.uniform1i(U('th'), 1); gl.uniform1f(U('hasW'), 0); gl.uniform1f(U('hasH'), 0);
+  let ready = false;
+  const load = (src, unit, flag, wrap) => { if (!src) return; const img = new Image(); img.onload = () => {
+    gl.activeTexture(gl.TEXTURE0 + unit); const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.uniform1f(U(flag), 1); ready = true; reproject();
+  }; img.src = src; };
+  load(worldSrc, 0, 'hasW', true); load(hiSrc, 1, 'hasH', false);
+  gl.disable(gl.BLEND);
+  return (cx, cy, sc) => {
+    gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (!ready) return false;
+    gl.uniform2f(U('ctr'), cx, cy); gl.uniform1f(U('sc'), sc); gl.uniform1f(U('hh'), canvas.height);
+    gl.uniform2f(U('rot'), GS.rot[0] * Math.PI / 180, GS.rot[1] * Math.PI / 180);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return true;
+  };
+}
+const GC = GLOBE ? [0, 1].map(() => document.createElement('canvas')) : [], MK = GLOBE ? document.createElement('canvas') : null;
+const GLR = GLOBE ? [terrainGL(GC[0], GT_.world && GT_.world.base, GT_.base), terrainGL(GC[1], GT_.world && GT_.world.relief, GT_.relief)] : [];
+function drawGlobe() {
+  if (!GLOBE) return;
+  const box = svg.node().getBoundingClientRect(), cw = box.width, ch = box.height; if (!cw || !ch) return;
+  const DPR = Math.min(2, window.devicePixelRatio || 1), s = Math.min(cw / W, ch / H), ox = (cw - W * s) / 2, oy = (ch - H * s) / 2;
+  const pw = Math.round(cw * DPR), ph = Math.round(ch * DPR);
+  for (const c of [cvBase, cvRel, ...GC, MK]) if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+  const cs = getComputedStyle(document.documentElement), V = n => cs.getPropertyValue(n).trim();
+  const showT = $('#tg-terrain').checked, to = +V('--terrain-o') || 1;
+  const setX = c => c.setTransform(DPR * s, 0, 0, DPR * s, DPR * ox, DPR * oy);
+  // 陆地形状：框外用全球陆地，框内扣掉后改用底图的拼块与周边陆地
+  const landShape = (c, p, fillLand, clearSea) => {
+    if (LANDS.world) { c.beginPath(); p(LANDS.world); fillLand(); c.beginPath(); for (const b of LANDS.boxes) p(b); clearSea(); }
+    c.beginPath(); for (const f of LANDS.nb) p(f); for (const f of LANDS.cn) p(f); fillLand();
+  };
+  const ctx = cvBase.getContext('2d'), p0 = d3.geoPath(proj, ctx);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pw, ph); setX(ctx);
+  ctx.beginPath(); p0({ type: 'Sphere' }); ctx.fillStyle = V('--sea'); ctx.fill();
+  ctx.beginPath(); p0(GRAT); ctx.strokeStyle = V('--ink2'); ctx.globalAlpha = 0.12; ctx.lineWidth = 0.6 / s; ctx.stroke(); ctx.globalAlpha = 1;
+  if (LANDS.world) { ctx.save(); ctx.beginPath(); p0(LANDS.world); ctx.fillStyle = V('--land-x'); ctx.fill(); ctx.restore(); }
+  // 框内：先用海色盖掉框里的全球陆地，再画底图自己的陆地
+  if (LANDS.world) { ctx.save(); ctx.beginPath(); p0({ type: 'Sphere' }); ctx.clip(); ctx.beginPath(); for (const b of LANDS.boxes) p0(b); ctx.fillStyle = V('--sea'); ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); for (const f of LANDS.nb) p0(f); ctx.fillStyle = V('--land-x'); ctx.fill(); ctx.strokeStyle = V('--land-x'); ctx.lineWidth = 0.6 / s; ctx.stroke();
+  ctx.beginPath(); for (const f of LANDS.cn) p0(f); ctx.fillStyle = V('--land'); ctx.fill();
+  // 地形蒙版
+  const mk = MK.getContext('2d'), pm = d3.geoPath(proj, mk);
+  mk.setTransform(1, 0, 0, 1, 0, 0); mk.clearRect(0, 0, pw, ph); setX(mk); mk.fillStyle = '#000';
+  landShape(mk, pm, () => { mk.globalCompositeOperation = 'source-over'; mk.fill(); }, () => { mk.globalCompositeOperation = 'destination-out'; mk.fill(); });
+  mk.globalCompositeOperation = 'source-over';
+  const cx = DPR * (ox + s * GS.tr[0]), cy = DPR * (oy + s * GS.tr[1]), sc = DPR * s * R0 * GS.k;
+  const terr = (i, c, alpha) => { if (!showT || !GLR[i] || !GLR[i](cx, cy, sc)) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = alpha;
+    // 先在屏外画布上按蒙版裁好，再贴上来
+    MKT.width = pw; MKT.height = ph; const t2 = MKT.getContext('2d'); t2.drawImage(GC[i], 0, 0); t2.globalCompositeOperation = 'destination-in'; t2.drawImage(MK, 0, 0);
+    c.drawImage(MKT, 0, 0); c.restore(); };
+  terr(0, ctx, to);
+  // 海岸线
+  ctx.beginPath(); if (LANDS.worldCoast) { ctx.save(); ctx.beginPath(); p0({ type: 'Sphere' }); ctx.clip();
+    // 框外的全球海岸线：用框外区域裁切
+    ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); for (const b of LANDS.boxes) p0(b); ctx.clip('evenodd');
+    ctx.beginPath(); p0(LANDS.worldCoast); ctx.strokeStyle = V('--ink2'); ctx.globalAlpha = 0.5; ctx.lineWidth = 0.8 / s; ctx.stroke(); ctx.restore(); }
+  if (LANDS.coast) { ctx.beginPath(); p0(LANDS.coast); ctx.strokeStyle = V('--ink2'); ctx.globalAlpha = 0.5; ctx.lineWidth = 0.8 / s; ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.beginPath(); p0({ type: 'Sphere' }); ctx.strokeStyle = V('--line'); ctx.lineWidth = 1 / s; ctx.stroke();
+  const rc = cvRel.getContext('2d'); rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, pw, ph);
+  terr(1, rc, 1);
+}
+const MKT = GLOBE ? document.createElement('canvas') : null;
+function focusPoint(p, ll) {
+  if (GLOBE) {
+    // 落点在背面或离可见范围边缘太近时转过去
+    const q = proj(ll), [ax0, ax1, ay0, ay1] = visibleArea(), m = 40;
+    if (vis(ll) && q[0] > ax0 + m && q[0] < ax1 - m && q[1] > ay0 + m && q[1] < ay1 - m) return;
+    const c = gCenter(), sp = proj.invert([(ax0 + ax1) / 2, (ay0 + ay1) / 2]) || c;
+    // 让落点转到可见范围的中央：旋转量取落点与当前可见中心之差
+    globeTo({ rot: [GS.rot[0] - (ll[0] - sp[0]), Math.max(-85, Math.min(85, GS.rot[1] - (ll[1] - sp[1]))), 0] }, 600);
+    return;
+  }
   const t = d3.zoomTransform(svg.node());
   const [x, y] = t.apply(p);
   // 全景缩放下只在落点出了屏幕时才平移；放大后离边缘不足 80 像素也平移
@@ -457,28 +716,38 @@ function renderTerritory() {
   lineG.style('display', d => (lineOn(d, T) ? null : 'none'));
   const fa = (a, b) => a !== b && st[a.properties.j] !== st[b.properties.j];
   const nest = (a, b) => nested(st[a.properties.j], st[b.properties.j], T);
-  facBorder.attr('d', meshBy((a, b) => fa(a, b) && !nest(a, b) && !sameRealm(st[a.properties.j], st[b.properties.j], T)));
-  facBorderIn.attr('d', meshBy((a, b) => fa(a, b) && !nest(a, b) && sameRealm(st[a.properties.j], st[b.properties.j], T)));
+  setD(facBorder, meshG((a, b) => fa(a, b) && !nest(a, b) && !sameRealm(st[a.properties.j], st[b.properties.j], T)));
+  setD(facBorderIn, meshG((a, b) => fa(a, b) && !nest(a, b) && sameRealm(st[a.properties.j], st[b.properties.j], T)));
 
-  // faction labels at the medoid of each faction's commanderies
+  facLabels();
+  // legend
+  LEGEND();
+}
+// faction labels at the medoid of each faction's commanderies
+// 球面：只用朝向读者一面的种子点，整个势力都在背面时不标
+function facLabels() {
+  const y = state.year, st = curSt(), T = curT();
   const evPts = EVENTS.filter(e => e.y === y && EV_STEP[e.i] <= state.step && onLine(e)).map(e => proj(e.ll));
   const groups = d3.group(st.map((f, i) => [f, i]).filter(([f, i]) => HAS_LAND.has(i) && !(typeof FACTIONS[f].hideLabel === 'function' ? FACTIONS[f].hideLabel(T) : FACTIONS[f].hideLabel)), d => d[0]);
   const labels = [];
   for (const [f, arr] of groups) {
-    const idx = arr.map(d => d[1]);
+    const idx = arr.map(d => d[1]).filter(i => vis([SEEDS[i].lon, SEEDS[i].lat]));
+    if (!idx.length) continue;
     // 取最居中的郡，并避开当年事件标记
     const score = i => idx.reduce((s, j) => s + Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), 0);
     const ranked = idx.map(i => [i, score(i)]).sort((a, b) => a[1] - b[1]).map(d => d[0]);
     const best = ranked.find(i => evPts.every(p => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) > 45)) ?? ranked[0];
-    const n = idx.length;
+    const n = arr.length;
     labels.push({ f, p: [pts[best][0], pts[best][1] + 6], fs: Math.max(15, Math.min(40, 12 + Math.sqrt(n) * 3.6)), name: mapName(f, T) });
   }
   gFac.selectAll('text').data(labels, d => d.f).join(
     en => en.append('text').attr('class', 'fac-lbl').style('opacity', 0).call(s => s.transition().duration(400).style('opacity', null)),
     up => up, ex => ex.remove())
-    .attr('transform', d => `translate(${d.p}) scale(${1 / Math.sqrt(K)})`)
+    .attr('transform', d => `translate(${d.p}) scale(${kF()})`)
     .attr('font-size', d => d.fs).text(d => d.name);
-
+}
+function LEGEND() {
+  const st = curSt(), T = curT(), Q = QSET[state.step];
   // legend
   // 与 renderYear 一致：只计分得地块的种子点，没有地块的势力不进图例
   const counts = d3.rollups(st.filter((f, i) => f !== 'x' && HAS_LAND.has(i)), v => v.length, f => f).sort((a, b) => b[1] - a[1]);
@@ -527,7 +796,7 @@ function renderEvents() {
   const evs = visibleEvents();
   const sel = gEv.selectAll('g.ev').data(evs, d => d.i).join(en => {
     const g = en.append('g').attr('transform', d => `translate(${proj(d.ll)})`);
-    const s = g.append('g').attr('class', 'sc').attr('transform', `scale(${1 / K})`);
+    const s = g.append('g').attr('class', 'sc').attr('transform', `scale(${kS()})`);
     s.append('circle').attr('class', 'hit').attr('r', 11);
     s.append('circle').attr('class', 'ring').attr('r', 9);
     s.append('path').attr('class', 'mk');
@@ -550,7 +819,7 @@ function renderEvents() {
   placeLabels();
 }
 function placeLabels() {
-  const y = state.year, t = d3.zoomTransform(svg.node());
+  const y = state.year, t = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node());
   const focus = !!state.person;
   const boxes = [];
   const items = gEv.selectAll('g.ev').filter(d => focus || d.y === y || state.sel === d.i).data()
@@ -584,13 +853,13 @@ function renderPersonPath() {
   gPath.selectAll('*').remove();
   if (!state.person) return;
   // 身后出现的事件不计入行迹
-  const evs = PEOPLE.get(state.person).live.map(i => EVENTS[i]).sort((a, b) => EV_STEP[a.i] - EV_STEP[b.i]);
+  const evs = PEOPLE.get(state.person).live.map(i => EVENTS[i]).sort((a, b) => EV_STEP[a.i] - EV_STEP[b.i]).filter(e => vis(e.ll));
   const ps = []; evs.forEach(e => { const p = proj(e.ll); const l = ps[ps.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1) ps.push(p); });
   if (ps.length > 1) gPath.append('path').attr('class', 'ppath').attr('d', d3.line().curve(d3.curveCatmullRom.alpha(.5))(ps));
   const nums = new Map();
   evs.forEach((e, k) => { const key = e.ll.join(); if (!nums.has(key)) nums.set(key, { p: proj(e.ll), n: [] }); nums.get(key).n.push(k + 1); });
   const g = gPath.selectAll('g').data([...nums.values()]).join('g').attr('class', 'pnum').attr('transform', d => `translate(${d.p[0]},${d.p[1]})`)
-    .append('g').attr('class', 'sc').attr('transform', `scale(${1 / K})`);
+    .append('g').attr('class', 'sc').attr('transform', `scale(${kS()})`);
   g.append('circle').attr('r', 7.5).attr('cy', -15);
   g.append('text').attr('y', -11.5).text(d => d.n.length > 1 ? d.n[0] + '+' : d.n[0]);
 }
@@ -777,7 +1046,7 @@ function openEvent(i, fromMap) {
   if (!onLine(e)) { setLine(lineOf(e), true); renderStamp(); markBookEnd(); }
   if (state.person && !PEOPLE.get(state.person).ev.includes(i)) state.person = null;
   if (EV_STEP[i] !== state.step) { state.step = EV_STEP[i]; state.year = e.y; range.value = state.step; renderStamp(); renderTerritory(); markTimeline(); }
-  renderEvents(); renderPanel(); focusPoint(proj(e.ll)); storyCursor(); syncURL();
+  renderEvents(); renderPanel(); focusPoint(proj(e.ll), e.ll); storyCursor(); syncURL();
 }
 function openPerson(n) {
   go({ t: 'person', n }); state.person = n; state.sel = null;
@@ -944,12 +1213,12 @@ function renderPerson(n) {
 }
 
 // ---------- toggles ----------
-const tg = (id, cls) => { const el = $(id); const f = () => { svg.classed(cls, !el.checked); svg.classed('show-prov', K >= 1.8 && $('#tg-modern').checked); }; el.addEventListener('change', f); f(); };
+const tg = (id, cls) => { const el = $(id); const f = () => { svgC.classed(cls, !el.checked); svgC.classed('show-prov', K >= 1.8 && $('#tg-modern').checked); if (GLOBE) reproject(); }; el.addEventListener('change', f); f(); };
 // 文化事件（文学、学术、宗教、艺术、科技）可以从地图与时间轴上隐去，只看战事、政事、外交；本卷没有文化事件时不显示这个开关
 // 线状图层：页头开关同时隐去图例里的线条一项；本卷没有线条时不显示开关
 // 窄屏的图例默认收起（见 page.html 的 .lg-tog）
 $('#lg-tog').addEventListener('click', () => { const o = $('#mapwrap').classList.toggle('lg-open'); $('#lg-tog').textContent = o ? '收起图例' : '图例'; $('#lg-tog').setAttribute('aria-expanded', o); });
-if (LINES.length) { const el = $('#tg-lines'), f = () => { svg.classed('hide-lines', !el.checked); $('#legend').classList.toggle('hide-lines', !el.checked); }; el.addEventListener('change', f); f(); }
+if (LINES.length) { const el = $('#tg-lines'), f = () => { svgC.classed('hide-lines', !el.checked); $('#legend').classList.toggle('hide-lines', !el.checked); }; el.addEventListener('change', f); f(); }
 else $('#tg-lines').parentNode.hidden = true;
 tg('#tg-terrain', 'hide-terrain'); tg('#tg-modern', 'hide-modern'); tg('#tg-zhou', 'hide-zhou'); tg('#tg-city', 'hide-city');
 $('#music').title = B.musicTitle || '原创合成的背景音';
@@ -974,7 +1243,7 @@ if (HAS_CUL) {
 { let l = 'main'; try { l = localStorage.getItem('yutu-line') || 'main'; } catch (e) {} setLine(l === 'cul' ? 'cul' : 'main', true); }
 
 // 主题切换时重算填充色
-const refill = () => { FILL = {}; cells.interrupt().attr('fill', d => fillOf(curSt()[d.properties.j])); outerCells.interrupt().attr('fill', d => { const f = outerOf(d.properties.n, curT()); return f ? fillOf(f) : 'transparent'; }); };
+const refill = () => { FILL = {}; cells.interrupt().attr('fill', d => fillOf(curSt()[d.properties.j])); outerCells.interrupt().attr('fill', d => { const f = outerOf(d.properties.n, curT()); return f ? fillOf(f) : 'transparent'; }); if (GLOBE) reproject(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refill);
 new MutationObserver(refill).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -995,7 +1264,9 @@ renderStamp(); renderTerritory(); renderEvents(); renderPanel(); markTimeline();
 // 图例此时已画出：按它的高度算初始视野；最小缩放比初始视野再小一些，仍能拖出去看周边
 // 有全球陆地时，最小缩放放宽到地图框刚好不超出平移范围（框外地形 terrain-world 只画到这个范围）
 const K_FIT = WORLD_LAND ? 1.2 * Math.max(W / (PAN[1][0] - PAN[0][0]), H / (PAN[1][1] - PAN[0][1])) : 1; // 1.2：地图框比例与底图不同时两侧会多露一些
-const applyHome = () => { HOME = homeTransform(); zoom.scaleExtent([WORLD_LAND ? Math.min(HOME.k, K_FIT) : Math.min(1, HOME.k) * 0.75, 9]); svg.call(zoom.transform, HOME); };
+const applyHome = GLOBE ? () => { HOME = homeTransform(); GS.rot = HOME.rot.slice(); GS.k = HOME.k; GS.tr = HOME.tr.slice(); LZ = d3.zoomIdentity; svg.property('__zoom', LZ); reproject(); placeLabels(); } : () => { HOME = homeTransform(); zoom.scaleExtent([WORLD_LAND ? Math.min(HOME.k, K_FIT) : Math.min(1, HOME.k) * 0.75, 9]); svg.call(zoom.transform, HOME); };
+if (GLOBE) { zoom.scaleExtent([1e-6, 1e6]).translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]]); if (!B.view) applyHome();
+  if (window.ResizeObserver) new ResizeObserver(() => reproject()).observe(svg.node().parentNode); }
 if (B.view) {
   applyHome();
   // 页面排版稳定前地图框的尺寸还会变（字体、右栏载入）：读者还没动过地图时，尺寸一变就重新对准初始视野

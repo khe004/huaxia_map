@@ -92,6 +92,13 @@ if (SERIES_MODE) {
   const pre = BOOK.basemap === (SERIES.basemap || 'china') ? '' : BOOK.basemap + '-';
   BASEMAP.terrain = BASEMAP.terrain.map(t => ({ ...t, src: t.href, href: '../' + pre + t.href }));
 }
+// 球面试点：YUTU_GLOBE=卷名[,卷名…] 时，这几卷画成可转动的地球，地形用地球页的经纬度等距贴图（basemaps/globe），复制到合集根目录加 globe- 前缀
+const GLOBE_IDS = (process.env.YUTU_GLOBE || '').split(',').filter(Boolean);
+const GLOBE_FILES = ['terrain-base.webp', 'terrain-relief.webp', 'world-base.webp', 'world-relief.webp'];
+if (GLOBE_IDS.includes(id)) {
+  const G = JSON.parse(r('./basemaps/globe/globe.json')).terrain, pre = SERIES_MODE ? '../globe-' : 'globe-';
+  BASEMAP.globeTerrain = { lon: G.lon, lat: G.lat, base: pre + G.base, relief: pre + G.relief, world: { base: pre + G.world.base, relief: pre + G.world.relief } };
+}
 // 嵌进 <script> 的数据与代码：</script 写成 <\/script（在字符串里等价），免得提前结束脚本
 const inScript = s => s.replace(/<\/(script)/gi, '<\\/$1');
 const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -103,6 +110,9 @@ const html = r('./engine/page.html')
   .replace('/*UNITS*/null', () => r(bm + 'units.topo.json').trim())
   // 全球陆地（Natural Earth 1:1.1 亿）：底图带 globeCover 时，单卷页在框外画成不上色的陆地
   .replace('/*WORLD*/null', () => (BASEMAP.globeCover ? r('./basemaps/globe/land-110m.json').trim() : 'null'))
+  // 底图范围以外按 BOOK.outer 上色的国家（如苏联的欧洲部分）：取 Natural Earth 1:1.1 亿的国界，单卷页画在 globeCover 框外
+  .replace('/*WORLDC*/null', () => { if (!BASEMAP.globeCover || !BOOK.outer) return 'null'; const ks = new Set(Object.keys(BOOK.outer)), fc = JSON.parse(r('./basemaps/globe/countries-110m.json'));
+    fc.features = fc.features.filter(f => ks.has(f.properties.n)); return fc.features.length ? JSON.stringify(fc) : 'null'; })
   .replace('/*DATA*/', () => inScript(dataSrcL))
   .replace('/*APP*/', () => r('./engine/app.js').replace('/*STORY*/', () => r('./engine/story.js')).replace('/*CAL*/', () => r('./engine/cal.js')).replace('/*MUSIC*/', () => r('./engine/music.js')));
 const OUT = SERIES_MODE ? SERIES.out || 'series' : '';
@@ -112,4 +122,5 @@ mkdirSync(out, { recursive: true });
 writeFileSync(new URL('index.html', out), `<!doctype html>\n<html lang="zh-CN">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${html}`);
 if (SERIES_MODE) for (const t of BASEMAP.terrain) copyFileSync(new URL(bm + t.src, import.meta.url), new URL(t.href, out));
 else for (const t of BASEMAP.terrain) copyFileSync(new URL(bm + t.href, import.meta.url), new URL(t.href, out));
+if (BASEMAP.globeTerrain) for (const f of GLOBE_FILES) copyFileSync(new URL('./basemaps/globe/' + f, import.meta.url), new URL((SERIES_MODE ? '../' : '') + 'globe-' + f, out));
 console.log(SERIES_MODE ? `dist/${OUT}/${id}/index.html` : `dist/${id}/index.html`, (html.length / 1024).toFixed(1) + ' KB', `· ${EVENTS.length} 事件 · ${PEOPLE_RAW.length} 人物`);
