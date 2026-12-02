@@ -143,6 +143,15 @@ yutu/
 - 体例：只记疆域变动与文化、科技大事，不写评价，各国领导人只写职务与任期；事件写到日（`mo` 用 `md(月, 日)` 排序，`cal` 显示日期）。已宣布独立而未获承认、或主权有争议的地块按实际管辖上色、加 `q` 叠斜线，图例文字用 `BOOK.hatchNote`。不收受版权保护的引文。
 - `series.json` 可写 `seal` 改目录页印章字（默认“史”）；只有一卷的合集，卷首导航写“卷一 / 一”。
 
+## 第四套合集：天竺舆图
+
+`series/tianzhu/` 画南亚次大陆（今印度、巴基斯坦、孟加拉国、尼泊尔、不丹、斯里兰卡，加上阿富汗与伊朗东部）从印度河文明到 1947 年，规划 20 卷（系列名、各卷年代与重点见项目的规划文档），目前有试做卷《孔雀王朝》（`kongque`，约前 327–前 185）。
+
+- 构建与检查同西方舆图：`YUTU_SERIES=series/tianzhu node build-series.mjs`、`YUTU_SERIES=series/tianzhu sh tools/check.sh`，发布在 `/tianzhu/`。
+- 底图：`basemaps/tianzhu/`，投影、取景与四张地形图都与 `basemaps/southasia` 相同（直接复制），只是拼块细到县：印度、巴基斯坦、孟加拉国、尼泊尔、斯里兰卡用 geoBoundaries 的二级行政区，每国都裁到 Natural Earth 的国界（实际管辖线）以内；阿富汗、不丹、马尔代夫、缅甸、土库曼斯坦、乌兹别克斯坦、塔吉克斯坦与伊朗东部七省用 Natural Earth 一级行政区；锡亚琴冰川补作一个拼块。同名的县加今邦名，如 `Aurangabad (Bihar)`。生成：`node tools/units-tianzhu.js <数据目录>`，再 `node tools/overview-geo.mjs tianzhu`。
+- 引文：只收公版英译（普鲁塔克、阿庇安、波利比乌斯），写法同西方舆图；原文放在 `tools/.corpus/tianzhu/`（由 `node tools/fetch-perseus.js` 抓到 `tools/.corpus/west/` 后复制），`YUTU_SERIES=series/tianzhu node tools/quotes-series.js tools/.corpus/tianzhu` 写 `series/tianzhu/quotes-log.json`。阿育王法敕与印度典籍只作转述。
+- 年代：古代南亚的年代多是推算的，各卷用 `approxBefore` 标“约”；纪年栏用 `calendar.label` 写出在位年（阿育王按灌顶后的年数，与法敕一致）与塞琉古纪元。只见于后世宗教典籍的事件标 `src: '传说'`。
+
 ## 地球入口页：寰宇舆图
 
 `node build-globe.mjs` 把 `globe.json` 列出的各套合集画在同一个可旋转的地球上，输出到 `dist/series/globe/`（发布在站点的 `/globe/`）。各卷页面与数据都不改，地球页直接读各卷的 `book.js`。

@@ -42,6 +42,11 @@ jobs:
       - run: YUTU_SERIES=series/lieguo node build-series.mjs
       - run: YUTU_SERIES=series/lieguo node tools/smoke.js
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/lieguo/index.html
+      # 天竺舆图（南亚，series/tianzhu）：检查、构建到 dist/series/tianzhu/，发布在 /tianzhu/
+      - run: YUTU_SERIES=series/tianzhu sh tools/check.sh
+      - run: YUTU_SERIES=series/tianzhu node build-series.mjs
+      - run: YUTU_SERIES=series/tianzhu node tools/smoke.js
+      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/tianzhu/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/globe/index.html
