@@ -79,6 +79,8 @@ yutu/
 
 ## 底图与地形
 
+各底图（含世界底图）一律用米勒投影（`basemap.json` 的 `projection.type: "miller"`，`rotate` 定中央经线，`fitPoints` 定取景；外围的大陆形状基本不变形，高纬度的放大比墨卡托小）。引擎、`tools/terrain.js`、`tools/overview-geo.mjs` 认得的投影：`miller`、`mercator`、`equirectangular`、`conicEqualArea`、`conicConformal`、`equalEarth`。改投影后要重渲染该底图的四张地形图、重跑 `tools/overview-geo.mjs`，并按新投影换算 `overviewView`。
+
 `basemaps/china` 覆盖约东经 94°–127°、北纬 18°–43°（外加一圈低清地形）。范围以外的书（如《西游记》）需要新建底图包：调整 `basemap.json` 的投影，并用 `tools/terrain.js` 按同一投影重新渲染地形（脚本内的投影参数需同步修改）。
 
 - `tools/units.js`：由 DataV 地级边界、geoBoundaries 一级行政区和 Natural Earth 1:1000 万国界生成 `units.topo.json`。所有陆地一起简化，拼块外缘、省界和海岸线完全重合；周边国家之间的陆上国界不画，地形图按陆地轮廓裁切。

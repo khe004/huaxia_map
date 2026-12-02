@@ -180,7 +180,7 @@ const PJ = BASEMAP.projection;
 // 球面（试点）：底图配置带 globeTerrain 时（构建时按 YUTU_GLOBE 加上），地图画成可转动的正射投影地球。
 // 矢量仍用 SVG，每次转动、缩放按新投影重算各路径与标注的位置；海、陆地与地形画在 SVG 下面的画布上，地形明暗画在势力着色之上的另一张画布上
 const GLOBE = !!BASEMAP.globeTerrain;
-const proj = GLOBE ? d3.geoOrthographic().clipAngle(90).precision(0.35) : ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth })[PJ.type]()
+const proj = GLOBE ? d3.geoOrthographic().clipAngle(90).precision(0.35) : ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth, miller: (() => { const r = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))]; r.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI]; return () => d3.geoProjection(r); })() })[PJ.type]()
   .rotate(PJ.rotate || [0, 0]);
 if (!GLOBE && PJ.parallels && proj.parallels) proj.parallels(PJ.parallels);
 // 球面：GS 为当前视角（rot 旋转、k 缩放、tr 地球中心在 viewBox 里的位置）；k = 1 时整个地球恰好放进地图框

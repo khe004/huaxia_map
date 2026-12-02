@@ -10,7 +10,7 @@ const R = new URL(`../basemaps/${process.argv[2] || 'china'}/`, import.meta.url)
 const T = JSON.parse(readFileSync(new URL('units.topo.json', R), 'utf8'));
 const BM = JSON.parse(readFileSync(new URL('basemap.json', R), 'utf8'));
 const PJ = BM.projection, [W, H] = BM.size;
-const proj = ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth })[PJ.type]().rotate(PJ.rotate || [0, 0]);
+const proj = ({ conicEqualArea: d3.geoConicEqualArea, conicConformal: d3.geoConicConformal, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth, miller: (() => { const r = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))]; r.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI]; return () => d3.geoProjection(r); })() })[PJ.type]().rotate(PJ.rotate || [0, 0]);
 if (PJ.parallels) proj.parallels(PJ.parallels);
 proj.fitExtent(PJ.fitPadding, { type: 'MultiPoint', coordinates: PJ.fitPoints });
 
@@ -49,7 +49,7 @@ const units = T.objects.units.geometries.flatMap(g => {
   return g.properties.w ? [{ d: polys.map(polyD).join(''), c: cent(polys) }] : polys.map(p => ({ d: polyD(p), c: cent([p]) }));
 });
 const nb = (T.objects.nb ? T.objects.nb.geometries : []).flatMap(g => g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).map(polyD).join('');
-// 总览地图的取景（viewBox）：basemap.json 的 overviewView（[x, y, 宽, 高]）；华夏舆图没有写，页面用原来的默认值
+// 总览地图的取景（viewBox）：basemap.json 的 overviewView（[x, y, 宽, 高]）；没有写的用页面的默认值
 const vb = BM.overviewView ? { vb: BM.overviewView.join(' ') } : {};
 writeFileSync(new URL('overview.json', R), JSON.stringify({ w: W, h: H, ...vb, units: units.map(u => u.d), c: units.map(u => u.c), nb }));
 console.log('overview.json', units.length, '拼块', Math.round(JSON.stringify({ units, nb }).length / 1024), 'KB');
