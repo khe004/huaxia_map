@@ -78,7 +78,7 @@ const FACTIONS = {
   commagene:  { color: '#c8a090', name: () => '科马基尼王国', mapName: () => '科马基尼', of: () => 'rome' },
   poleis:     { color: '#d4dce4', name: () => '希腊诸城邦', mapName: () => '希腊诸城', hideLabel: () => true },
   thraces:    { color: '#b8b060', name: () => '色雷斯王国', mapName: () => '色雷斯', of: () => 'rome' },
-  pontus:     { color: '#b5654a', name: () => '本都王国', mapName: () => '本都', of: () => 'rome' },
+  pontus:     { color: '#935924', name: () => '本都王国', mapName: () => '本都', of: () => 'rome' },
   cappadocia: { color: '#d8a86e', name: () => '卡帕多西亚王国', mapName: () => '卡帕多西亚', of: () => 'rome' },
   armenia:    { color: '#a05a5a', name: t => (t < 66.333 ? '亚美尼亚王国' : '亚美尼亚（梯里达底一世，罗马册封）'), mapName: () => '亚美尼亚', of: t => (t >= 66.333 ? 'rome' : null) },
   atropatene: { color: '#7a9a8a', name: () => '阿特罗帕特尼（米底北部）', mapName: () => '阿特罗帕特尼' },
@@ -87,7 +87,7 @@ const FACTIONS = {
   caucasus:   { color: '#bca4a4', name: () => '科尔基斯与高加索诸部', mapName: () => '高加索诸部', hideLabel: () => true },
   bosporus:   { color: '#c090c0', name: () => '博斯普鲁斯王国', mapName: () => '博斯普鲁斯', of: () => 'rome' },
   scythae:    { color: '#9aa0a8', name: () => '斯基泰人', mapName: () => '斯基泰' },
-  sarmatae:   { color: '#b0a8c8', name: () => '萨尔马提亚人', mapName: () => '萨尔马提亚' },
+  sarmatae:   { color: '#c4ade6', name: () => '萨尔马提亚人', mapName: () => '萨尔马提亚' },
   wild:       { color: '#e6e2d6', name: () => '沙漠中的部族', mapName: () => '', hideLabel: () => true },
   // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色
   x:          { color: '#e6e2d6', blank: true, name: () => '', mapName: () => '', hideLabel: () => true },
@@ -121,7 +121,11 @@ x|爱尔兰|-6.7,54.6
 `;
 
 // 雷焦卡拉布里亚按质心会归入海峡对岸的墨西拿，指定归布鲁提乌姆；伊拉克几个跨底格里斯河、幼发拉底河的二级行政区按河岸指定；格拉鲁斯、图尔高在莱茵河以南，归赫尔维蒂
-const UNIT_OVERRIDES = { Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Trenčiansky kraj': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'South Ayrshire': '喀里多尼亚',
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Trenčiansky kraj': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原' };
 
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]

@@ -55,19 +55,19 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  oghuz:      { color: '#e0d0a0', name: () => '乌古斯叶护国', mapName: () => '乌古斯' },
+  oghuz:      { color: '#fde6a2', name: () => '乌古斯叶护国', mapName: () => '乌古斯' },
   kimek:      { color: '#88a080', name: () => '基马克汗国', mapName: () => '基马克' },
   karluks:    { color: '#a898b0', name: () => '葛逻禄', mapName: () => '葛逻禄' },
   volgabulgars: { color: '#b8b880', name: () => '伏尔加保加尔', mapName: () => '伏尔加保加尔' },
   tribes:     { color: '#c8e8c0', name: () => '伏尔加—乌拉尔与北方诸部', mapName: () => '北方诸部', hideLabel: () => true },
   alans:      { color: '#a88088', name: () => '阿兰', mapName: () => '阿兰' },
-  franks:     { color: '#5a8ac0', name: t => (t < 877.75 ? '西法兰克王国（秃头查理）' : t < 884.916 ? '西法兰克王国' : t < 888.0 ? '西法兰克王国（胖子查理）' : t < 898.0 ? '西法兰克王国（厄德）' : t < 922.416 ? '西法兰克王国（糊涂查理）' : '西法兰克王国'), mapName: () => '西法兰克' },
+  franks:     { color: '#4f77e1', name: t => (t < 877.75 ? '西法兰克王国（秃头查理）' : t < 884.916 ? '西法兰克王国' : t < 888.0 ? '西法兰克王国（胖子查理）' : t < 898.0 ? '西法兰克王国（厄德）' : t < 922.416 ? '西法兰克王国（糊涂查理）' : '西法兰克王国'), mapName: () => '西法兰克' },
   lothar:     { color: '#9078b8', name: () => '中法兰克王国（洛泰尔一世）', mapName: () => '中法兰克' },
   lotharingia:{ color: '#b898d8', name: () => '洛林王国（洛泰尔二世）', mapName: () => '洛林' },
   italy:      { color: '#408040', name: t => (t < 875.583 ? '意大利王国（路易二世）' : t < 888.0 ? '意大利王国' : '意大利王国（诸侯争立）'), mapName: () => '意大利王国' },
   provence:   { color: '#c8a0b8', name: () => '普罗旺斯王国', mapName: () => '普罗旺斯' },
   burgundy:   { color: '#807888', name: () => '勃艮第王国', mapName: () => '勃艮第' },
-  eastfr:     { color: '#4a6a98', name: t => (t < 876.583 ? '东法兰克王国（日耳曼人路易）' : t < 887.833 ? '东法兰克王国' : t < 899.916 ? '东法兰克王国（阿努尔夫）' : t < 911.833 ? '东法兰克王国（孩童路易）' : t < 919.333 ? '东法兰克王国（康拉德一世）' : t < 936.583 ? '东法兰克王国（捕鸟者亨利）' : t < 962.083 ? '东法兰克王国（奥托一世）' : '神圣罗马帝国（奥托一世）'), mapName: t => (t < 962.083 ? '东法兰克' : '神圣罗马帝国') },
+  eastfr:     { color: '#0b8080', name: t => (t < 876.583 ? '东法兰克王国（日耳曼人路易）' : t < 887.833 ? '东法兰克王国' : t < 899.916 ? '东法兰克王国（阿努尔夫）' : t < 911.833 ? '东法兰克王国（孩童路易）' : t < 919.333 ? '东法兰克王国（康拉德一世）' : t < 936.583 ? '东法兰克王国（捕鸟者亨利）' : t < 962.083 ? '东法兰克王国（奥托一世）' : '神圣罗马帝国（奥托一世）'), mapName: t => (t < 962.083 ? '东法兰克' : '神圣罗马帝国') },
   brittany:   { color: '#90b0c8', name: () => '布列塔尼', mapName: () => '布列塔尼' },
   normandy:   { color: '#d89858', name: () => '诺曼底（罗洛的后代）', mapName: () => '诺曼底' },
   papacy:     { color: '#d8c060', name: () => '教宗国', mapName: () => '教宗国' },
@@ -76,7 +76,7 @@ const FACTIONS = {
   east:       { color: '#2860a0', name: t => (t < 867.666 ? '东罗马帝国（米海尔三世）' : t < 886.583 ? '东罗马帝国（巴西尔一世）' : t < 912.333 ? '东罗马帝国（利奥六世）' : t < 920.916 ? '东罗马帝国' : t < 944.916 ? '东罗马帝国（罗曼努斯一世）' : t < 959.833 ? '东罗马帝国（君士坦丁七世）' : '东罗马帝国（罗曼努斯二世）'), mapName: () => '东罗马帝国' },
   bulgaria:   { color: '#5a4a3a', name: t => (t < 864.666 ? '保加利亚汗国（鲍里斯一世）' : t < 893.333 ? '保加利亚（鲍里斯一世）' : t < 927.333 ? '保加利亚（西美昂一世）' : '保加利亚（彼得一世）'), mapName: () => '保加利亚' },
   croatia:    { color: '#9868a8', name: () => '克罗地亚王国', mapName: () => '克罗地亚' },
-  slavs:      { color: '#b8a8d8', name: () => '南斯拉夫诸部', mapName: () => '斯拉夫' },
+  slavs:      { color: '#a5b8ff', name: () => '南斯拉夫诸部', mapName: () => '斯拉夫' },
   moravia:    { color: '#a080b0', name: t => (t < 863.333 ? '大摩拉维亚' : t < 870.5 ? '大摩拉维亚（拉斯季斯拉夫）' : t < 894.416 ? '大摩拉维亚（斯瓦托普卢克）' : '大摩拉维亚'), mapName: () => '大摩拉维亚' },
   bohemia:    { color: '#705098', name: () => '波希米亚公国', mapName: () => '波希米亚' },
   westslavs:  { color: '#f8b0d8', name: () => '西斯拉夫诸部', mapName: () => '西斯拉夫', hideLabel: () => true },
@@ -95,18 +95,18 @@ const FACTIONS = {
   britons:    { color: '#9090c0', name: () => '威尔士诸王国', mapName: () => '威尔士' },
   britanni:   { color: '#986088', name: () => '斯特拉斯克莱德', mapName: () => '斯特拉斯克莱德' },
   caledonii:  { color: '#8070c0', name: () => '阿尔巴王国', mapName: () => '阿尔巴' },
-  andalus:    { color: '#6a9a8a', name: t => (t < 929.0 ? '科尔多瓦埃米尔国' : '科尔多瓦哈里发国（阿卜杜勒·拉赫曼三世）'), mapName: t => (t < 929.0 ? '科尔多瓦埃米尔国' : '科尔多瓦哈里发国') },
+  andalus:    { color: '#22cfcf', name: t => (t < 929.0 ? '科尔多瓦埃米尔国' : '科尔多瓦哈里发国（阿卜杜勒·拉赫曼三世）'), mapName: t => (t < 929.0 ? '科尔多瓦埃米尔国' : '科尔多瓦哈里发国') },
   asturias:   { color: '#b0b050', name: t => (t < 910.916 ? '阿斯图里亚斯王国' : '莱昂王国'), mapName: t => (t < 910.916 ? '阿斯图里亚斯' : '莱昂') },
-  pamplona:   { color: '#c8a050', name: () => '潘普洛纳王国', mapName: () => '潘普洛纳' },
+  pamplona:   { color: '#766810', name: () => '潘普洛纳王国', mapName: () => '潘普洛纳' },
   aghlabids:  { color: '#408070', name: () => '阿格拉布王朝', mapName: () => '阿格拉布王朝' },
   fatimids:   { color: '#38a058', name: () => '法蒂玛王朝', mapName: () => '法蒂玛王朝' },
-  rustamids:  { color: '#a8b890', name: () => '鲁斯塔姆王朝', mapName: () => '鲁斯塔姆' },
+  rustamids:  { color: '#96d89b', name: () => '鲁斯塔姆王朝', mapName: () => '鲁斯塔姆' },
   idrisids:   { color: '#98a070', name: () => '伊德里斯王朝', mapName: () => '伊德里斯' },
-  mauri:      { color: '#c8b088', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
-  libyes:     { color: '#d0d8b8', name: () => '利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
+  mauri:      { color: '#fbc8c5', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   crete:      { color: '#b0d098', name: () => '克里特埃米尔国', mapName: () => '克里特' },
   abbasid:    { color: '#303030', name: () => '阿拔斯王朝', mapName: () => '阿拔斯王朝' },
-  georgia:    { color: '#987088', name: () => '阿布哈兹与伊比利亚诸王国', mapName: () => '阿布哈兹与伊比利亚' },
+  georgia:    { color: '#853c59', name: () => '阿布哈兹与伊比利亚诸王国', mapName: () => '阿布哈兹与伊比利亚' },
   shirvan:    { color: '#e8b0a0', name: () => '希尔万沙国', mapName: () => '希尔万' },
   sind:       { color: '#60d0e0', name: () => '信德与木尔坦诸埃米尔', mapName: () => '信德' },
   yemen:      { color: '#a09060', name: () => '也门诸王朝', mapName: () => '也门' },
@@ -120,7 +120,7 @@ const FACTIONS = {
   qarmatians: { color: '#c09890', name: () => '卡尔马特派', mapName: () => '卡尔马特派' },
   tahirids:   { color: '#686868', name: () => '塔希尔王朝', mapName: () => '塔希尔王朝' },
   saffarids:  { color: '#a07050', name: () => '萨法尔王朝', mapName: () => '萨法尔' },
-  samanids:   { color: '#8090a0', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
+  samanids:   { color: '#2e839c', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
   armenia:    { color: '#c07070', name: () => '亚美尼亚王国（巴格拉提德家族）', mapName: () => '亚美尼亚' },
   sogd:       { color: '#c8a068', name: () => '费尔干纳诸王', mapName: () => '费尔干纳', hideLabel: () => true },
   // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色
@@ -172,7 +172,10 @@ x|爱尔兰|-6.7,54.6
 西伯利亚|勒拿|129.7,62.0  西伯利亚|图瓦|94.5,51.7  西伯利亚|科雷马|151.0,62.5  西伯利亚|楚科奇|172.0,66.0  西伯利亚|堪察加|159.0,56.5  西伯利亚|鄂霍次克|140.0,58.5
 `;
 
-const UNIT_OVERRIDES = { "Tashkent": "费尔干纳", "Mangghystau": "曼格什拉克", "Atyrau": "乌拉尔河下游", "West Kazakhstan": "乌拉尔河中游", "Aqtöbe": "木戈贾尔", "Qostanay": "托博尔河上游", "North Kazakhstan": "伊希姆", "Aqmola": "阿克莫拉", "Qaraghandy": "萨雷阿尔卡", "Pavlodar": "额尔齐斯中游", "Qyzylorda": "锡尔河下游", "East Kazakhstan": "额尔齐斯上游", "Almaty": "七河", "Zhambyl": "怛罗斯", "South Kazakhstan": "锡尔河中游", "Tyumen'": "托博尔", "Khanty-Mansiy": "尤格拉", "Yamal-Nenets": "亚马尔", "Kurgan": "托博尔河中游", "Omsk": "额尔齐斯下游", "Tomsk": "鄂毕中游", "Novosibirsk": "巴拉巴", "Altay": "鄂毕上游", "Kemerovo": "库兹涅茨克", "Gorno-Altay": "阿尔泰", "Krasnoyarsk": "叶尼塞", "Irkutsk": "安加拉", "Buryat": "贝加尔", "Chita": "外贝加尔", "Sakha (Yakutia)": "勒拿", "Tuva": "图瓦", "Magadan": "科雷马", "Chukotka": "楚科奇", "Kamchatka": "堪察加", "Okhotsk": "鄂霍次克", "Nizhegorod": "下诺夫哥罗德", "Tatarstan": "伏尔加保加尔", "Chuvash": "伏尔加保加尔", "Mariy-El": "伏尔加保加尔", "Ul'yanovsk": "伏尔加保加尔", "Samara": "伏尔加中游", "Saratov": "伏尔加下游", "Volgograd": "伏尔加下游", "Astrakhan'": "阿斯特拉罕", "Kalmyk": "卡尔梅克草原", "Mordovia": "莫尔多瓦", "Penza": "莫尔多瓦", "Tambov": "莫尔多瓦", "Bashkortostan": "巴什基尔", "Orenburg": "奥伦堡", "Perm'": "彼尔姆", "Udmurt": "彼尔姆", "Kirov": "维亚特卡", "Sverdlovsk": "乌拉尔东麓", "Chelyabinsk": "乌拉尔东麓", "Komi": "科米", "Troms og Finnmark": "哈罗加兰", "Arkhangel'sk": "北德维纳", "Nenets": "北德维纳", "Vologda": "沃洛格达", "Karelia": "卡累利阿", "Murmansk": "科拉", "Stavropol'": "北高加索", "Karachay-Cherkess": "北高加索", "Kabardin-Balkar": "北高加索", "North Ossetia": "北高加索", "Ingush": "达吉斯坦", "Chechnya": "达吉斯坦", "Dagestan": "达吉斯坦", 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  'Norrbottens län': '诺尔兰', "Tashkent": "费尔干纳", "Mangghystau": "曼格什拉克", "Atyrau": "乌拉尔河下游", "West Kazakhstan": "乌拉尔河中游", "Aqtöbe": "木戈贾尔", "Qostanay": "托博尔河上游", "North Kazakhstan": "伊希姆", "Aqmola": "阿克莫拉", "Qaraghandy": "萨雷阿尔卡", "Pavlodar": "额尔齐斯中游", "Qyzylorda": "锡尔河下游", "East Kazakhstan": "额尔齐斯上游", "Almaty": "七河", "Zhambyl": "怛罗斯", "South Kazakhstan": "锡尔河中游", "Tyumen'": "托博尔", "Khanty-Mansiy": "尤格拉", "Yamal-Nenets": "亚马尔", "Kurgan": "托博尔河中游", "Omsk": "额尔齐斯下游", "Tomsk": "鄂毕中游", "Novosibirsk": "巴拉巴", "Altay": "鄂毕上游", "Kemerovo": "库兹涅茨克", "Gorno-Altay": "阿尔泰", "Krasnoyarsk": "叶尼塞", "Irkutsk": "安加拉", "Buryat": "贝加尔", "Chita": "外贝加尔", "Sakha (Yakutia)": "勒拿", "Tuva": "图瓦", "Magadan": "科雷马", "Chukotka": "楚科奇", "Kamchatka": "堪察加", "Okhotsk": "鄂霍次克", "Nizhegorod": "下诺夫哥罗德", "Tatarstan": "伏尔加保加尔", "Chuvash": "伏尔加保加尔", "Mariy-El": "伏尔加保加尔", "Ul'yanovsk": "伏尔加保加尔", "Samara": "伏尔加中游", "Saratov": "伏尔加下游", "Volgograd": "伏尔加下游", "Astrakhan'": "阿斯特拉罕", "Kalmyk": "卡尔梅克草原", "Mordovia": "莫尔多瓦", "Penza": "莫尔多瓦", "Tambov": "莫尔多瓦", "Bashkortostan": "巴什基尔", "Orenburg": "奥伦堡", "Perm'": "彼尔姆", "Udmurt": "彼尔姆", "Kirov": "维亚特卡", "Sverdlovsk": "乌拉尔东麓", "Chelyabinsk": "乌拉尔东麓", "Komi": "科米", "Troms og Finnmark": "哈罗加兰", "Arkhangel'sk": "北德维纳", "Nenets": "北德维纳", "Vologda": "沃洛格达", "Karelia": "卡累利阿", "Murmansk": "科拉", "Stavropol'": "北高加索", "Karachay-Cherkess": "北高加索", "Kabardin-Balkar": "北高加索", "North Ossetia": "北高加索", "Ingush": "达吉斯坦", "Chechnya": "达吉斯坦", "Dagestan": "达吉斯坦", 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]
 const SNAPSHOTS = [

@@ -110,6 +110,8 @@ const topo = JSON.parse(fs.readFileSync(path.join(T, 'out.topo.json'), 'utf8'));
 // 层名按 split 的取值，统一改成 units 与 nb
 const o = topo.objects, key = v => Object.keys(o).find(k => k === v || k.endsWith('-' + v)), U = o[key('u')], N = o[key('nb')];
 if (!U || !N) { console.error('拆层失败：', Object.keys(o)); process.exit(1); }
+// 全部划进拼块的国家（如苏丹）在 nb 里只剩空几何，去掉
+N.geometries = N.geometries.filter(g => g.type);
 topo.objects = { units: U, nb: N };
 for (const g of N.geometries) g.properties = { n: g.properties.n };
 fs.mkdirSync(OUT, { recursive: true });

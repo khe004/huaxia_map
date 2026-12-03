@@ -58,23 +58,23 @@ const FACTIONS = {
   caliph:     { color: '#2a7a4a', name: t => (t < 680.25 ? '倭马亚王朝（穆阿维叶）' : t < 685.25 ? '倭马亚王朝' : t < 705.75 ? '倭马亚王朝（阿卜杜勒·马利克）' : t < 715.083 ? '倭马亚王朝（瓦利德一世）' : t < 724.0 ? '倭马亚王朝' : t < 743.083 ? '倭马亚王朝（希沙姆）' : '倭马亚王朝'), mapName: () => '倭马亚王朝' },
   zubayr:     { color: '#88b878', name: () => '伊本·祖拜尔的哈里发国', mapName: () => '伊本·祖拜尔' },
   abbasid:    { color: '#303030', name: () => '阿拔斯王朝（萨法赫）', mapName: () => '阿拔斯王朝' },
-  andalus:    { color: '#6a9a8a', name: () => '安达卢斯（倭马亚旧部的总督）', mapName: () => '安达卢斯' },
+  andalus:    { color: '#22cfcf', name: () => '安达卢斯（倭马亚旧部的总督）', mapName: () => '安达卢斯' },
   ifriqiya:   { color: '#78b8a8', name: () => '易弗里基叶（菲赫里家族）', mapName: () => '易弗里基叶' },
   lombards:   { color: '#6a9a4a', name: () => '伦巴第王国', mapName: () => '伦巴第王国' },
   goths:      { color: '#8aa060', name: () => '西哥特王国', mapName: () => '西哥特' },
   asturias:   { color: '#b0b050', name: () => '阿斯图里亚斯王国', mapName: () => '阿斯图里亚斯' },
-  franks:     { color: '#5a8ac0', name: t => (t < 687.5 ? '法兰克诸王国' : t < 741.75 ? '法兰克王国（宫相当政）' : t < 751.833 ? '法兰克王国' : '法兰克王国（丕平）'), mapName: () => '法兰克王国' },
+  franks:     { color: '#4f77e1', name: t => (t < 687.5 ? '法兰克诸王国' : t < 741.75 ? '法兰克王国（宫相当政）' : t < 751.833 ? '法兰克王国' : '法兰克王国（丕平）'), mapName: () => '法兰克王国' },
   aquitaine:  { color: '#88b0d8', name: () => '阿基坦公国', mapName: () => '阿基坦' },
   frisians:   { color: '#80a0a0', name: () => '弗里斯兰人', mapName: () => '弗里斯兰' },
   oldsaxons:  { color: '#a89070', name: () => '大陆撒克逊人', mapName: () => '撒克逊' },
-  mauri:      { color: '#c8b088', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
-  libyes:     { color: '#d0d8b8', name: () => '利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
+  mauri:      { color: '#fbc8c5', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   saxons:     { color: '#7a6a50', name: () => '盎格鲁—撒克逊诸王国', mapName: () => '盎格鲁—撒克逊' },
   britons:    { color: '#9090c0', name: () => '不列颠人', mapName: () => '不列颠' },
   britanni:   { color: '#986088', name: () => '不列颠北部诸王国', mapName: () => '不列颠北部' },
   caledonii:  { color: '#8070c0', name: () => '皮克特人', mapName: () => '皮克特' },
   avars:      { color: '#3a3a6a', name: () => '阿瓦尔汗国', mapName: () => '阿瓦尔' },
-  slavs:      { color: '#b8a8d8', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
+  slavs:      { color: '#a5b8ff', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
   bulgaria:   { color: '#5a4a3a', name: () => '保加利亚汗国', mapName: () => '保加利亚' },
   khazars:    { color: '#a06a3a', name: () => '可萨汗国', mapName: () => '可萨' },
   caucasus:   { color: '#bca4a4', name: () => '高加索伊比利亚与阿尔巴尼亚', mapName: () => '高加索诸部', hideLabel: () => true },
@@ -118,7 +118,10 @@ const SEEDS_RAW = `
 x|爱尔兰|-6.7,54.6
 `;
 
-const UNIT_OVERRIDES = { 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]
 const SNAPSHOTS = [

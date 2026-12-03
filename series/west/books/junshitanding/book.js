@@ -60,20 +60,20 @@ const FACTIONS = {
   c2:         { color: '#c06a90', name: () => '高卢、不列颠与西班牙（君士坦丁二世）', mapName: () => '君士坦丁二世' },
   constans:   { color: '#d0a040', name: () => '意大利、阿非利加与伊利里库姆（君士坦斯）', mapName: () => '君士坦斯' },
   magnentius: { color: '#6a5a9a', name: () => '西部诸省（马格嫩提乌斯）', mapName: () => '马格嫩提乌斯' },
-  julian:     { color: '#5a8ac0', name: () => '尤利安（高卢军团拥立）', mapName: () => '尤利安' },
+  julian:     { color: '#4289da', name: () => '尤利安（高卢军团拥立）', mapName: () => '尤利安' },
   persia:     { color: '#5a3a5a', name: t => (t < 309.416 ? '萨珊波斯' : '萨珊波斯（沙普尔二世）'), mapName: () => '萨珊波斯' },
   armenia:    { color: '#a05a5a', name: () => '亚美尼亚王国', mapName: () => '亚美尼亚', of: t => (t < 363.5 ? 'rome' : null) },
   atropatene: { color: '#7a9a8a', name: () => '阿特罗帕特尼（米底北部）', mapName: () => '阿特罗帕特尼' },
   germani:    { color: '#90d0b8', name: () => '日耳曼诸部（阿勒曼尼人、法兰克人等）', mapName: () => '日耳曼' },
   marcomanni: { color: '#5a7a9a', name: () => '马科曼尼人', mapName: () => '马科曼尼' },
-  quadi:      { color: '#7a9ac0', name: () => '夸狄人', mapName: () => '夸狄' },
+  quadi:      { color: '#6bc1f4', name: () => '夸狄人', mapName: () => '夸狄' },
   iazyges:    { color: '#d0c8e8', name: () => '萨尔马提亚人（雅济吉斯人等）', mapName: () => '萨尔马提亚' },
   dacia:      { color: '#78c0c8', name: () => '自由达契亚人与卡尔皮人', mapName: () => '卡尔皮' },
   goths:      { color: '#8aa060', name: () => '哥特人（特尔温吉人与格鲁通吉人）', mapName: () => '哥特' },
   libyes:     { color: '#d0d8b8', name: () => '盖图利人、加拉曼特人等利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
   caucasus:   { color: '#bca4a4', name: () => '高加索伊比利亚与阿尔巴尼亚', mapName: () => '高加索诸部', hideLabel: () => true },
   bosporus:   { color: '#c090c0', name: () => '博斯普鲁斯王国', mapName: () => '博斯普鲁斯', of: () => 'rome' },
-  sarmatae:   { color: '#b0a8c8', name: () => '萨尔马提亚人（罗克索拉尼人与阿兰人）', mapName: () => '阿兰' },
+  sarmatae:   { color: '#c4ade6', name: () => '萨尔马提亚人（罗克索拉尼人与阿兰人）', mapName: () => '阿兰' },
   britanni:   { color: '#a090c0', name: () => '不列颠北部诸部', mapName: () => '不列颠北部' },
   caledonii:  { color: '#8070c0', name: () => '皮克特人', mapName: () => '皮克特' },
   // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色
@@ -109,7 +109,10 @@ x|爱尔兰|-6.7,54.6
 `;
 
 // 罗马帝国沿袭卷二十卷末；种子按大区分组：不列颠、高卢、西班牙、意大利（含雷蒂亚与诸岛）、阿非利加、伊利里库姆西部（诺里库姆、潘诺尼亚、达尔马提亚）、巴尔干（默西亚、马其顿与希腊）、色雷斯、小亚细亚、东方（叙利亚、埃及）
-const UNIT_OVERRIDES = { Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]
 const SNAPSHOTS = [

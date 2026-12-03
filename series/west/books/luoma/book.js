@@ -72,7 +72,7 @@ const FACTIONS = {
   etrusci:   { color: '#8a6a4a', name: t => (t < -282.5 ? '埃特鲁斯坎人诸城' : '埃特鲁斯坎人诸城（罗马的盟邦）'), mapName: () => '埃特鲁斯坎', of: t => (t >= -282.5 ? 'rome' : null) },
   sabini:    { color: '#c8a868', name: () => '萨宾人', mapName: () => '萨宾', hideLabel: () => true },
   volsci:    { color: '#9090c8', name: () => '沃尔西人', mapName: () => '沃尔西', hideLabel: () => true },
-  hernici:   { color: '#c8b0d8', name: () => '赫尔尼基人', mapName: () => '赫尔尼基', hideLabel: () => true },
+  hernici:   { color: '#e3c5e5', name: () => '赫尔尼基人', mapName: () => '赫尔尼基', hideLabel: () => true },
   umbri:     { color: '#489870', name: t => (t < -294.5 ? '翁布里亚人' : '翁布里亚人（罗马的盟邦）'), mapName: () => '翁布里亚', of: t => (t >= -294.5 ? 'rome' : null) },
   picentes:  { color: '#4aa0a0', name: t => (t < -294.5 ? '皮凯努姆人' : '皮凯努姆人（罗马的盟邦）'), mapName: () => '皮凯努姆', of: t => (t >= -294.5 ? 'rome' : null), hideLabel: () => true },
   sabelli:   { color: '#b8c888', name: t => (t < -303.334 ? '马尔西人、维斯蒂尼人等萨贝利诸部' : '萨贝利诸部（罗马的盟邦）'), mapName: () => '萨贝利诸部', of: t => (t >= -303.334 ? 'rome' : null), hideLabel: () => true },
