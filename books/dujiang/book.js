@@ -65,7 +65,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '国民政府',
+  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '中华民国',
     name: t => (t < 1946.3333 ? '国民政府（重庆）' : t < 1948.3333 ? '国民政府（南京）' : t < 1949.0416 ? '中华民国政府（南京，蒋中正总统）' : t < 1949.2666 ? '中华民国政府（南京，李宗仁代总统）' : t < 1949.9416 ? '中华民国政府（广州、重庆）' : '中华民国政府（迁往台北）') },
   jinxi:     { color: '#7f8f2a', realm: 'zhong', mapName: () => '晋绥', name: () => '山西（阎锡山）与绥远' },
   majia:     { color: '#6a4fa0', realm: 'zhong', mapName: () => '诸马', name: () => '西北诸马（马步芳、马鸿逵）' },

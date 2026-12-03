@@ -60,7 +60,7 @@ const FACTIONS = {
   finland:    { color: '#98c8f0', name: t => (t < 1917.93 ? '芬兰大公国（俄罗斯沙皇兼任大公）' : '芬兰共和国'), mapName: () => '芬兰' },
   darfur:     { color: '#b8783c', name: () => '达尔富尔苏丹国', mapName: () => '达尔富尔' },
   condo:      { color: '#f8c8d8', name: () => '英埃苏丹（英国与埃及共管）', mapName: () => '英埃苏丹' },
-  qing:       { color: '#e8d880', name: t => (t < 1912 ? '清朝' : '中华民国'), mapName: t => (t < 1912 ? '清' : '民国') },
+  qing:       { color: '#e8d880', name: t => (t < 1912 ? '清朝' : '中华民国'), mapName: t => (t < 1912 ? '清' : '中华民国') },
   afghan:     { color: '#78c8d0', name: () => '阿富汗埃米尔国', mapName: () => '阿富汗' },
   franks:    { color: '#5a8ac0', name: () => '法兰西第三共和国', mapName: () => '法兰西' },
   burgundy:  { color: '#a07040', name: t => (t < 1790.041 ? '奥属尼德兰（哈布斯堡家族）' : t < 1790.916 ? '比利时合众国' : '奥属尼德兰（哈布斯堡家族）'), mapName: t => (t >= 1790.041 && t < 1790.916 ? '比利时' : '奥属尼德兰') },
