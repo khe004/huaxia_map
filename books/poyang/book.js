@@ -85,7 +85,7 @@ const FACTIONS = {
   zhou:     { color: '#2e7d6b', realm: 'zhong', mapName: () => '张士诚', name: t => (t < 1363.75 ? '张士诚（降元，平江）' : '吴王张士诚（平江）') },
   fang:     { color: '#5b7db1', realm: 'zhong', mapName: () => '方国珍', name: () => '方国珍（庆元、温、台）' },
   shu:      { color: '#7b4f9d', realm: 'zhong', mapName: t => (t < 1362.25 ? '明玉珍' : '夏'), name: t => (t < 1362.25 ? '陇蜀王明玉珍（重庆）' : t < 1366.16 ? '夏（明玉珍 · 重庆）' : '夏（明昇 · 重庆）') },
-  haidu:    { color: '#6d8a4e', realm: 'fan', mapName: () => '西北诸王', name: () => '西北诸王' },
+  haidu:    { color: '#6d8a4e', realm: 'fan', mapName: () => '察合台汗国', name: () => '察合台汗国（西北诸王）' },
   taifeng:  { color: '#4f5a8f', realm: 'fan', mapName: () => '高丽', name: () => '高丽' },
   annan:    { color: '#c9a0dc', realm: 'fan', mapName: () => '交州', name: () => '交州（陈氏）' },
   zhancheng:{ color: '#d4a03c', realm: 'fan', mapName: () => '占城', name: () => '占城' },

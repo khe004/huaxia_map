@@ -62,7 +62,7 @@ const FACTIONS = {
   ireland:    { color: '#ab6dae', name: t => (t < 1542.5 ? '爱尔兰领地（英格兰国王为领主，各地盖尔人领主自治）' : t < 1801 ? '爱尔兰王国（英格兰国王兼任国王）' : t < 1938 ? '爱尔兰自由邦' : '爱尔兰'), mapName: () => '爱尔兰' },
   funj:       { color: '#d8a1d7', name: () => '芬吉苏丹国（森纳尔）', mapName: () => '芬吉' },
   tribes:     { color: '#c8e8c0', name: () => '伏尔加—乌拉尔与北方诸部', mapName: () => '北方诸部', hideLabel: () => true },
-  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '蒙兀儿斯坦' },
+  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '东察合台汗国' },
   kazakh:     { color: '#88a098', name: () => '哈萨克汗国', mapName: () => '哈萨克' },
   eastmongol: { color: '#9080a0', name: () => '蒙古诸部', mapName: () => '蒙古', hideLabel: () => true },
   sibir:      { color: '#908880', name: () => '西伯利亚汗国', mapName: () => '西伯利亚汗国' },

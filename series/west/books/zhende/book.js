@@ -55,7 +55,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '蒙兀儿斯坦' },
+  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '东察合台汗国' },
   eastmongol: { color: '#9080a0', name: () => '北元（蒙古诸部）', mapName: () => '北元', hideLabel: () => true },
   tribes:     { color: '#c8e8c0', name: () => '伏尔加—乌拉尔与北方诸部', mapName: () => '北方诸部', hideLabel: () => true },
   rhodes:     { color: '#e0e0e0', name: () => '医院骑士团（罗得岛）', mapName: () => '罗得岛' },

@@ -71,7 +71,7 @@ const BOOK = {
 
 const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
-  ptolemy:    { color: '#3a9a7a', name: () => '托勒密王朝', mapName: () => '托勒密' },
+  ptolemy:    { color: '#3a9a7a', name: () => '托勒密王朝', mapName: () => '托勒密埃及' },
   seleucid:   { color: '#9a70b8', name: () => '塞琉古王国', mapName: () => '塞琉古' },
   antigonid:  { color: '#d0a040', name: () => '安提柯王朝（马其顿）', mapName: () => '马其顿' },
   rome:       { color: '#b23a3a', name: t => (t < -145.334 ? '马其顿诸共和国（罗马保护下）' : '罗马（马其顿行省与亚该亚）'), mapName: () => '罗马' },

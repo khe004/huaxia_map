@@ -81,7 +81,7 @@ const FACTIONS = {
   nangjiatai: { color: '#b5651d', realm: 'zhong', mapName: () => '囊加台', name: () => '四川（囊加台）' },
   tujian:     { color: '#a3577a', realm: 'zhong', mapName: () => '秃坚', name: () => '云南（秃坚）' },
   minbian:    { color: '#8e2b4e', realm: 'zhong', mapName: () => '起事', name: () => '各地起事' },
-  haidu:      { color: '#6d8a4e', realm: 'fan', mapName: () => '西北诸王', name: () => '西北诸王' },
+  haidu:      { color: '#6d8a4e', realm: 'fan', mapName: () => '察合台汗国', name: () => '察合台汗国（西北诸王）' },
   taifeng:    { color: '#4f5a8f', realm: 'fan', mapName: () => '高丽', name: () => '高丽' },
   annan:      { color: '#c9a0dc', realm: 'fan', mapName: () => '交州', name: () => '交州（陈氏）' },
   zhancheng:  { color: '#d4a03c', realm: 'fan', mapName: () => '占城', name: () => '占城' },

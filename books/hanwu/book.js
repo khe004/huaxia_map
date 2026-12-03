@@ -94,7 +94,7 @@ const FACTIONS = {
     name: t => (t < -137 ? '南越' : t < -122 ? '南越（赵胡）' : t < -113 ? '南越（赵婴齐）' : '南越（吕嘉专权）') },
   minyue:   { color: '#b07d4f', name: t => (t < -134.334 ? '闽越（驺郢）' : '东越（余善） · 越繇'), mapName: t => (t < -134.334 ? '闽越' : '东越') },
   dongou:   { color: '#999e4c', name: () => '东瓯' },
-  chaoxian: { color: '#9a8fb8', name: () => '卫氏朝鲜（卫右渠）', mapName: () => '朝鲜' },
+  chaoxian: { color: '#9a8fb8', name: () => '卫氏朝鲜（卫右渠）', mapName: () => '卫氏朝鲜' },
   sanhan:   { color: '#9fbf8a', name: () => '三韩' },
   xinan:    { color: '#8fb0c0', name: () => '西南夷' },
   yue:      { color: '#b8c8a0', name: () => '骆越与其他', hideLabel: () => true },

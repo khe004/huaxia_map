@@ -65,7 +65,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '国民政府',
+  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '中华民国',
     name: t => (t < 1946.3333 ? '国民政府（重庆）' : t < 1948.3333 ? '国民政府（南京）' : t < 1949.0416 ? '中华民国政府（南京，蒋中正总统）' : t < 1949.2666 ? '中华民国政府（南京，李宗仁代总统）' : t < 1949.9416 ? '中华民国政府（广州、重庆）' : '中华民国政府（迁往台北）') },
   jinxi:     { color: '#7f8f2a', realm: 'zhong', mapName: () => '晋绥', name: () => '山西（阎锡山）与绥远' },
   majia:     { color: '#6a4fa0', realm: 'zhong', mapName: () => '诸马', name: () => '西北诸马（马步芳、马鸿逵）' },
@@ -76,14 +76,14 @@ const FACTIONS = {
   gongchan:  { color: '#b03a2e', realm: 'hong', mapName: t => (t < 1949.75 ? '解放区' : '中华人民共和国'), name: t => (t < 1949.75 ? '解放区（中国共产党，人民解放军）' : '中华人民共和国（北京）') },
   neimeng:   { color: '#cf6f5f', realm: 'hong', mapName: () => '内蒙古', name: () => '内蒙古自治政府（乌兰夫）' },
   eluosi:    { color: '#5e8fb8', realm: 'fan', mapName: () => '苏联', name: t => (t < 1946.3583 ? '苏联（含红军占领的东北、朝鲜北部）' : '苏联') },
-  chaoxian:  { color: '#8a9bc8', realm: 'fan', mapName: () => '北朝鲜', name: () => '朝鲜民主主义人民共和国（平壤）' },
-  hanguo:    { color: '#9fbf6f', realm: 'fan', mapName: () => '南朝鲜', name: () => '大韩民国（汉城）' },
-  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军', name: () => '美军占领区（冲绳、朝鲜南部）' },
+  chaoxian:  { color: '#8a9bc8', realm: 'fan', mapName: () => '朝鲜', name: () => '朝鲜民主主义人民共和国（平壤）' },
+  hanguo:    { color: '#9fbf6f', realm: 'fan', mapName: () => '韩国', name: () => '大韩民国（汉城）' },
+  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军占领区', name: () => '美军占领区（冲绳、朝鲜南部）' },
   menggu:    { color: '#1b2a49', realm: 'fan', mapName: () => '外蒙古', name: t => (t < 1946.0083 ? '蒙古人民共和国（乌兰巴托）' : '蒙古人民共和国（乌兰巴托，1946 年中华民国承认独立）') },
   riben:     { color: '#e36bd2', realm: 'fan', mapName: () => '日本', name: () => '日本（盟军占领）' },
   yingguo:   { color: '#7f1d4e', realm: 'fan', mapName: () => '英国', name: () => '英国' },
   miandian:  { color: '#b9a36a', realm: 'fan', mapName: () => '缅甸', name: () => '缅甸联邦' },
-  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法国', name: () => '法国（印度支那）' },
+  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法属印度支那', name: () => '法属印度支那（法国）' },
   yuemeng:   { color: '#c9b03a', realm: 'fan', mapName: () => '越南', name: () => '越南民主共和国' },
   putaoya:   { color: '#2a9d8f', realm: 'fan', mapName: () => '葡萄牙', name: () => '葡萄牙' },
   xifan:     { color: '#a34a5a', realm: 'fan', mapName: () => '西藏', name: () => '西藏（噶厦）' },

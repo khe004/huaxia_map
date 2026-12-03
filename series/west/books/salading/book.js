@@ -120,7 +120,7 @@ const FACTIONS = {
   yemen:      { color: '#a09060', name: () => '也门诸王朝', mapName: () => '也门' },
   ghaznavids: { color: '#906040', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
   ghurids:    { color: '#788838', name: () => '古尔王朝', mapName: () => '古尔王朝' },
-  karakhanids:{ color: '#b89060', name: t => (t < 1141.666 ? '喀喇汗王朝' : '喀喇汗王朝（西辽的附庸）'), mapName: () => '喀喇汗' },
+  karakhanids:{ color: '#b89060', name: t => (t < 1141.666 ? '西喀喇汗王朝' : '西喀喇汗王朝（西辽的附庸）'), mapName: () => '西喀喇汗' },
   qarakhitai: { color: '#7078b0', name: () => '西辽（喀喇契丹）', mapName: () => '西辽' },
   khwarazm:   { color: '#b0c0f0', name: () => '花剌子模沙王朝', mapName: () => '花剌子模' },
   khorasan:   { color: '#c8b8a0', name: () => '呼罗珊诸埃米尔与乌古斯人', mapName: () => '呼罗珊诸埃米尔', hideLabel: () => true },

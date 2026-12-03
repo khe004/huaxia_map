@@ -88,7 +88,7 @@ const FACTIONS = {
   wulianghai:{ of: 'ming', color: '#8a6d9e', realm: 'fan', mapName: () => '兀良哈', name: () => '兀良哈三卫（泰宁、朵颜、福余）' },
   nvzhen:    { of: 'ming', color: '#4a9a9a', realm: 'fan', mapName: () => '女真', name: () => '女真诸部' },
   xifan:     { of: 'ming', color: '#a34a5a', realm: 'fan', mapName: () => '乌思藏', name: () => '乌思藏、朵甘（受明官号）' },
-  haidu:     { color: '#6d8a4e', realm: 'fan', mapName: t => (t < 1387.75 ? '西北诸王' : '别失八里'), name: t => (t < 1387.75 ? '西北诸王' : '别失八里') },
+  haidu:     { color: '#6d8a4e', realm: 'fan', mapName: t => (t < 1387.75 ? '察合台汗国' : '东察合台汗国'), name: t => (t < 1387.75 ? '察合台汗国（西北诸王）' : '东察合台汗国（别失八里）') },
   luchuan:   { of: t => (t >= 1382 ? 'ming' : null), color: '#b07a4f', realm: 'fan', mapName: () => '麓川', name: () => '麓川（思伦发）' },
   timur:     { color: '#d9822b', realm: 'fan', mapName: () => '帖木儿', name: () => '帖木儿（撒马儿罕）' },
   taifeng:   { color: '#4f5a8f', realm: 'fan', mapName: t => (t < 1392.5833 ? '高丽' : '朝鲜'), name: t => (t < 1392.5833 ? '高丽' : '朝鲜（李成桂）') },

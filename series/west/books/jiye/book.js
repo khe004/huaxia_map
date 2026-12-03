@@ -69,7 +69,7 @@ const BOOK = {
 const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
   kings:      { color: '#e07080', name: t => (t < -319.417 ? '亚历山大的帝国（佩尔狄卡斯摄政）' : t < -318.334 ? '国王与诸总督（安提帕特摄政）' : '国王与忠于王室的总督（波利伯孔摄政）'), mapName: () => '王室' },
-  ptolemy:    { color: '#3a9a7a', name: t => (t < -305.667 ? '托勒密的埃及' : '托勒密王朝'), mapName: () => '托勒密' },
+  ptolemy:    { color: '#3a9a7a', name: t => (t < -305.667 ? '托勒密的埃及' : '托勒密王朝'), mapName: () => '托勒密埃及' },
   antigonid:  { color: '#d0a040', name: t => (t < -305.667 ? '“独眼”安提柯的领地' : t < -300.417 ? '安提柯王朝（安提柯一世与德米特里）' : t < -276.584 ? '“围城者”德米特里与安提柯二世' : '安提柯王朝（安提柯二世）'), mapName: () => '安提柯' },
   seleucid:   { color: '#9a70b8', name: t => (t < -310.75 ? '塞琉古（巴比伦总督）' : '塞琉古王国'), mapName: () => '塞琉古' },
   lysimachus: { color: '#5a80c0', name: t => (t < -300.417 ? '利西马科斯（色雷斯）' : '利西马科斯王国'), mapName: () => '利西马科斯' },
