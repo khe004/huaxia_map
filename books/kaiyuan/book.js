@@ -94,7 +94,7 @@ const FACTIONS = {
   qidan:      { color: '#a8a27a', realm: 'fan', mapName: () => '契丹', name: () => '契丹 · 奚' },
   dingling:   { color: '#7d8a99', realm: 'fan', name: () => '铁勒诸部', mapName: () => '铁勒' },
   xiyu:       { color: '#d8b26e', realm: 'fan', name: () => '西域诸国', mapName: () => '西域' },
-  dashi:      { color: '#3d5a80', realm: 'fan', mapName: () => '大食', name: () => '大食（阿拉伯帝国）' },
+  dashi:      { color: '#3d5a80', realm: 'fan', mapName: t => (t < 750 ? '倭马亚王朝' : '阿拔斯王朝'), name: t => (t < 750 ? '大食（倭马亚王朝）' : '大食（阿拔斯王朝）') },
   shiwei:     { color: '#c98a4f', realm: 'fan', name: () => '室韦', mapName: () => '室韦' },
   dayuan:     { color: '#9aa860', realm: 'fan', name: () => '拔汗那' },
   kangju:     { color: '#6f86c4', realm: 'fan', name: () => '昭武九姓（康国等）', mapName: () => '昭武九姓' },

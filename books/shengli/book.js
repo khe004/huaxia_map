@@ -81,7 +81,7 @@ const FACTIONS = {
   mengjiang: { color: '#c7a3c9', realm: 'ri', mapName: () => '伪蒙疆', name: () => '伪“蒙古自治邦”（张家口）' },
   manzhou:   { color: '#f2a7b0', realm: 'ri', mapName: () => '伪满', name: () => '“满洲帝国”（溥仪，日本扶植）' },
   eluosi:    { color: '#5e8fb8', realm: 'fan', mapName: () => '苏联', name: t => (t < 1945.5833 ? '苏联' : '苏联（含红军占领的东北、朝鲜北部）') },
-  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军', name: () => '美军占领区（冲绳、朝鲜南部）' },
+  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军占领区', name: () => '美军占领区（冲绳、朝鲜南部）' },
   tuwa:      { color: '#9bb7a0', realm: 'fan', mapName: () => '唐努图瓦', name: () => '唐努图瓦人民共和国' },
   menggu:    { color: '#1b2a49', realm: 'fan', mapName: () => '外蒙古', name: () => '蒙古人民共和国（乌兰巴托）' },
   yingguo:   { color: '#7f1d4e', realm: 'fan', mapName: () => '英国', name: () => '英国' },

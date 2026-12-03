@@ -63,7 +63,7 @@ const FACTIONS = {
   lombards:   { color: '#6a9a4a', name: () => '伦巴第王国', mapName: () => '伦巴第王国' },
   goths:      { color: '#8aa060', name: () => '西哥特王国', mapName: () => '西哥特' },
   asturias:   { color: '#b0b050', name: () => '阿斯图里亚斯王国', mapName: () => '阿斯图里亚斯' },
-  franks:     { color: '#5a8ac0', name: t => (t < 687.5 ? '法兰克诸王国' : t < 741.75 ? '法兰克王国（宫相当政）' : t < 751.833 ? '法兰克王国' : '法兰克王国（丕平）'), mapName: () => '法兰克' },
+  franks:     { color: '#5a8ac0', name: t => (t < 687.5 ? '法兰克诸王国' : t < 741.75 ? '法兰克王国（宫相当政）' : t < 751.833 ? '法兰克王国' : '法兰克王国（丕平）'), mapName: () => '法兰克王国' },
   aquitaine:  { color: '#88b0d8', name: () => '阿基坦公国', mapName: () => '阿基坦' },
   frisians:   { color: '#80a0a0', name: () => '弗里斯兰人', mapName: () => '弗里斯兰' },
   oldsaxons:  { color: '#a89070', name: () => '大陆撒克逊人', mapName: () => '撒克逊' },

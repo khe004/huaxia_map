@@ -82,7 +82,7 @@ const FACTIONS = {
   wulianghai:{ of: 'ming', color: '#cc7a8a', realm: 'fan', mapName: () => '兀良哈', name: () => '兀良哈三卫（朵颜、科尔沁等）' },
   tulufan:   { color: '#7a4a2a', realm: 'fan', mapName: () => '吐鲁番', name: () => '吐鲁番' },
   xifan:     { of: 'ming', color: '#a34a5a', realm: 'fan', mapName: () => '乌思藏', name: () => '乌思藏、朵甘（受明官号）' },
-  haidu:     { color: '#6d8a4e', realm: 'fan', mapName: () => '别失八里', name: () => '别失八里（亦力把里）' },
+  haidu:     { color: '#6d8a4e', realm: 'fan', mapName: () => '叶尔羌', name: () => '叶尔羌汗国' },
   timur:     { color: '#d9822b', realm: 'fan', mapName: () => '撒马儿罕', name: () => '帖木儿后王（撒马儿罕、哈烈）' },
   taifeng:   { color: '#4f5a8f', realm: 'fan', mapName: () => '朝鲜', name: () => '朝鲜（李氏）' },
   lechao:    { color: '#8fb3d9', realm: 'fan', mapName: () => '安南', name: () => '安南（黎氏，郑氏专权）' },

@@ -100,7 +100,7 @@ const FACTIONS = {
   nanzhao:    { color: '#c46a7a', realm: 'fan', mapName: () => '大理', name: () => '大理（段氏）' },
   dingling:   { color: '#7d8a99', realm: 'fan', mapName: () => '铁勒', name: () => '铁勒诸部' },
   xiyu:       { color: '#d8b26e', realm: 'fan', mapName: () => '西域', name: () => '于阗 · 疏勒诸国' },
-  dashi:      { color: '#3d5a80', realm: 'fan', mapName: () => '萨曼', name: () => '萨曼王朝（大食）' },
+  dashi:      { color: '#3d5a80', realm: 'fan', mapName: t => (t < 1000 ? '萨曼' : '喀喇汗'), name: t => (t < 1000 ? '萨曼王朝（大食）' : '喀喇汗王朝（大食）') },
   heishui:    { of: 'qidan', color: '#a3685a', realm: 'fan', mapName: () => '女真', name: () => '女真诸部（五国部等）' },
   shiwei:     { of: 'qidan', color: '#c98a4f', realm: 'fan', mapName: () => '室韦', name: () => '室韦' },
   dayuan:     { color: '#9aa860', realm: 'fan', name: () => '拔汗那' },

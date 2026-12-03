@@ -64,7 +64,7 @@ const FACTIONS = {
   lombards:   { color: '#6a9a4a', name: t => (t < 572.416 ? '伦巴第王国（阿尔博因）' : '伦巴第王国'), mapName: () => '伦巴第王国' },
   goths:      { color: '#8aa060', name: () => '西哥特王国', mapName: () => '西哥特' },
   suebi:      { color: '#c06a90', name: () => '苏维汇王国', mapName: () => '苏维汇' },
-  franks:     { color: '#5a8ac0', name: () => '法兰克诸王国', mapName: () => '法兰克' },
+  franks:     { color: '#5a8ac0', name: () => '法兰克诸王国', mapName: () => '法兰克王国' },
   mauri:      { color: '#c8b088', name: () => '摩尔人诸王国', mapName: () => '摩尔人' },
   libyes:     { color: '#d0d8b8', name: () => '利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
   germani:    { color: '#a8c0d8', name: () => '易北河外的日耳曼诸部', mapName: () => '日耳曼' },

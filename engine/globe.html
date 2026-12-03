@@ -338,7 +338,9 @@ const CONF = {{CONF}};
   }
   // 各系列对同一国家的简称不同（如西方卷“联合王国”“法兰西”、华夏卷与列国卷“英国”“法国”，“蒙古帝国”与“大蒙古国”），取色与去重时视为同一势力
   const ALIAS = { 联合王国: '英国', 大不列颠: '英国', 法兰西: '法国', 蒙古帝国: '大蒙古国', 帖木儿帝国: '帖木儿', 帖木儿王朝: '帖木儿', 萨曼王朝: '萨曼',
-    唐努图瓦: '图瓦', 外蒙古: '蒙古', 布哈拉: '乌兹别克', 撒马儿罕: '乌兹别克', 厄鲁特: '准噶尔' };
+    唐努图瓦: '图瓦', 外蒙古: '蒙古', 布哈拉: '乌兹别克', 撒马儿罕: '乌兹别克', 厄鲁特: '准噶尔',
+    // 华夏卷 1928 年后标“国民政府”（与解放区、各地方实力派分开画），列国卷整个中国标“中华民国”：同一国家，取同一颜色
+    国民政府: '中华民国' };
   const canon = n => ALIAS[n] || n;
   function rebuild() {
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
@@ -348,11 +350,14 @@ const CONF = {{CONF}};
     const best = new Map();
     for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
     for (const L of layers) {
-      L.fills = new Map(); L.outer = new Map();
+      // 不标名的势力（各卷对本区域以外的周边部族、附庸等只着色不标名，如西方卷的漠北、草原诸部）另记为“弱”着色：
+      // 先画各层的弱着色，再画有名势力，这样别的合集在同一地方画的有名势力（如华夏卷的元、鞑靼）总能盖住它，不会一地两色
+      L.fills = new Map(); L.outer = new Map(); L.wfills = new Map(); L.wouter = new Map();
       for (const [fk, o] of L.byFac) {
         const raw = (o.name && best.has(canon(o.name))) ? best.get(canon(o.name)).col : o.raw, col = fillOf(raw);
-        if (o.us.length) { if (!L.fills.has(col)) L.fills.set(col, []); L.fills.get(col).push(...o.us); }
-        if (o.gs.length) { if (!L.outer.has(col)) L.outer.set(col, []); L.outer.get(col).push(...o.gs); }
+        const F = o.name ? L.fills : L.wfills, O = o.name ? L.outer : L.wouter;
+        if (o.us.length) { if (!F.has(col)) F.set(col, []); F.get(col).push(...o.us); }
+        if (o.gs.length) { if (!O.has(col)) O.set(col, []); O.get(col).push(...o.gs); }
       }
       for (const lb of L.labels) if (best.has(canon(lb.name))) lb.col = best.get(canon(lb.name)).col;
     }
@@ -378,7 +383,7 @@ const CONF = {{CONF}};
       c.beginPath(); for (const B of shownBm) for (const g of B.land) p(g); land();
     };
     landShape(c0, path0, () => { c0.fillStyle = C['land-x']; c0.fill(); }, () => { c0.fillStyle = C.sea; c0.fill(); });
-    for (const L of layers) { c0.beginPath(); for (const u of L.blank) path0(u); for (const us of L.fills.values()) for (const u of us) path0(u); c0.fillStyle = C.land; c0.fill(); }
+    for (const L of layers) { c0.beginPath(); for (const u of L.blank) path0(u); for (const M of [L.fills, L.wfills]) for (const us of M.values()) for (const u of us) path0(u); c0.fillStyle = C.land; c0.fill(); }
     // 地形蒙版：与上面的陆地同形
     mk.clearRect(0, 0, W, H); mk.fillStyle = '#000';
     landShape(mk, pathM, () => { mk.globalCompositeOperation = 'source-over'; mk.fill(); }, () => { mk.globalCompositeOperation = 'destination-out'; mk.fill(); });
@@ -388,11 +393,14 @@ const CONF = {{CONF}};
     terr(0, ctx[1]);
     // c2：势力着色、河湖
     const c2 = ctx[2];
+    const fillU = (col, us) => { c2.beginPath(); for (const u of us) path2(u); c2.fillStyle = col; c2.fill(); c2.strokeStyle = col; c2.lineWidth = 0.6; c2.stroke(); };
+    for (const L of layers) for (const [col, gs] of L.wouter) { c2.beginPath(); for (const g of gs) path2(g); c2.fillStyle = col; c2.fill(); }
+    for (const L of layers) for (const [col, us] of L.wfills) fillU(col, us);
     for (const L of layers) for (const [col, gs] of L.outer) { c2.beginPath(); for (const g of gs) path2(g); c2.fillStyle = col; c2.fill(); }
     for (const L of layers) {
       // 焦点一侧的卷盖住另一套：先抹掉它覆盖的未着色陆地上的下层颜色
       if (L === layers[layers.length - 1] && layers.length > 1) { c2.beginPath(); for (const u of L.blank) path2(u); c2.save(); c2.globalCompositeOperation = 'destination-out'; c2.fill(); c2.restore(); }
-      for (const [col, us] of L.fills) { c2.beginPath(); for (const u of us) path2(u); c2.fillStyle = col; c2.fill(); c2.strokeStyle = col; c2.lineWidth = 0.6; c2.stroke(); }
+      for (const [col, us] of L.fills) fillU(col, us);
     }
     const shown = new Set(layers.map(L => L.bmi));
     for (const bi of shown) {

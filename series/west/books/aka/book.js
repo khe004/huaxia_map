@@ -92,7 +92,7 @@ const FACTIONS = {
   iceland:    { color: '#c0d8f0', name: () => '冰岛自由邦（阿尔庭）', mapName: () => '冰岛' },
   britons:    { color: '#9090c0', name: () => '威尔士诸王国', mapName: () => '威尔士' },
   caledonii:  { color: '#8070c0', name: () => '苏格兰王国', mapName: () => '苏格兰' },
-  castile:    { color: '#d0a030', name: () => '卡斯蒂利亚—莱昂王国', mapName: () => '卡斯蒂利亚—莱昂' },
+  castile:    { color: '#d0a030', name: () => '卡斯蒂利亚—莱昂王国', mapName: () => '卡斯蒂利亚' },
   portugal:   { color: '#588038', name: () => '葡萄牙王国', mapName: () => '葡萄牙' },
   pamplona:   { color: '#c8a050', name: () => '纳瓦拉王国', mapName: () => '纳瓦拉' },
   barcelona:  { color: '#e8c880', name: () => '阿拉贡联合王国（巴塞罗那家族）', mapName: () => '阿拉贡' },

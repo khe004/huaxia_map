@@ -109,7 +109,7 @@ const FACTIONS = {
   hejaz:      { color: '#f0b878', name: () => '汉志（麦加谢里夫）', mapName: () => '汉志' },
   yemen:      { color: '#a09060', name: () => '也门诸王朝', mapName: () => '也门' },
   ghaznavids: { color: '#906040', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
-  karakhanids:{ color: '#b89060', name: () => '喀喇汗王朝', mapName: () => '喀喇汗' },
+  karakhanids:{ color: '#b89060', name: () => '西喀喇汗王朝', mapName: () => '西喀喇汗' },
   seljuks:    { color: '#3a6858', name: t => (t < 1072.833 ? '塞尔柱王朝（阿尔普·阿尔斯兰）' : t < 1092.833 ? '塞尔柱王朝（马利克沙）' : '塞尔柱王朝（伯克亚鲁克）'), mapName: () => '塞尔柱王朝' },
   syria:      { color: '#7a9a50', name: t => (t < 1079.5 ? '阿特西兹（突厥人的叙利亚）' : t < 1095.083 ? '塞尔柱叙利亚（图图什）' : '阿勒颇与大马士革（图图什诸子）'), mapName: t => (t < 1079.5 ? '阿特西兹' : '塞尔柱叙利亚') },
   turks:      { color: '#b8d8c8', name: () => '突厥诸部（安纳托利亚）', mapName: () => '突厥诸部', hideLabel: () => true },
