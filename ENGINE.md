@@ -38,7 +38,7 @@ yutu/
 | 字段 | 说明 |
 |---|---|
 | `id` `title` `brand` `seal` `subtitle` | 标识、标签页标题、页头大字、印章字、副标题 |
-| `basemap` | 使用的底图包，目前为 `china` |
+| `basemap` | 使用的底图包（`basemaps/` 下的目录名）：`china`、`europe`、`eurasia`、`southasia`、`dongya`、`mideast`、`africa`、`nanya`、`world` |
 | `range` `startYear` | 时间轴起止年、打开时停留的年份。公元前写负数，没有 0 年 |
 | `approxBefore` | 可选。此年以前的年份只是约数：显示为“约前…”，不推算干支 |
 | `yearStride` `axisTicks` | 可选。`yearStride: [[起年, 间隔], …]` 让时间轴分段抽稀（如史前每 40 年一格），事件、疆域变化、阶段所在的年份总会保留；`axisTicks` 指定时间轴下方标出的年份 |
@@ -52,6 +52,7 @@ yutu/
 | `storyDefault` | 交汇图默认显示的人物 |
 | `searchHint` `notes` `musicTitle` | 搜索框提示、本年面板底部说明、背景音按钮的悬停文字 |
 | `outsideLabels` | 设为 false 时，范围外的今国名、今省名不常显，只在放大或打开今行政区时显示（世界底图各卷用） |
+| `outer` | 可选。底图范围以外的周边陆地（`units.topo.json` 的 `nb`，如西伯利亚、日本本土）按势力上色：`{ 周边陆地名: 势力 \| [[起始时刻, 势力或 null], …] }`；只上色，不设种子点、不计入势力的地块数 |
 
 ### 地图与疆域
 
@@ -81,13 +82,15 @@ yutu/
 
 各底图（含世界底图）一律用米勒投影（`basemap.json` 的 `projection.type: "miller"`，`rotate` 定中央经线，`fitPoints` 定取景；外围的大陆形状基本不变形，高纬度的放大比墨卡托小）。引擎、`tools/terrain.js`、`tools/overview-geo.mjs` 认得的投影：`miller`、`mercator`、`equirectangular`、`conicEqualArea`、`conicConformal`、`equalEarth`。改投影后要重渲染该底图的四张地形图、重跑 `tools/overview-geo.mjs`，并按新投影换算 `overviewView`。
 
-`basemaps/china` 覆盖约东经 94°–127°、北纬 18°–43°（外加一圈低清地形）。范围以外的书（如《西游记》）需要新建底图包：调整 `basemap.json` 的投影，并用 `tools/terrain.js` 按同一投影重新渲染地形（脚本内的投影参数需同步修改）。
+`basemaps/china` 西起葱岭以西（约东经 73°），北达约北纬 58°，东到日本海、库页岛（外加一圈低清地形）；其余底图包见各合集的说明。范围以外的书（如《西游记》）需要新建底图包：调整 `basemap.json` 的投影，并用 `tools/terrain.js` 按同一投影重新渲染地形（脚本内的投影参数需同步修改）。
 
 - `tools/units.js`：由 DataV 地级边界、geoBoundaries 一级行政区和 Natural Earth 1:1000 万国界生成 `units.topo.json`。所有陆地一起简化，拼块外缘、省界和海岸线完全重合；周边国家之间的陆上国界不画，地形图按陆地轮廓裁切。
 - `tools/waters.js`：从 Natural Earth 1:1000 万河流、湖泊和少量 OpenStreetMap 河道（鄂尔浑河、土拉河、克鲁伦河、弱水等）给 `geo.json` 补上境外及边疆水系，补入的要素带 `s:'x'`，重跑时自动替换。有飞地的地级区（如伊犁州的奎屯）在页面里会拆成几块，各自归入最近的种子点。
 - `tools/terrain.js`：由 AWS Terrarium 高程瓦片渲染地形（`base` 层与 `relief` 层）。
 - 底图范围以外的地形 `terrain-world.webp`（`basemap.json` 的 `terrain` 里带 `"world": true` 的一项，范围为底图四周各外扩 1.5 倍 `[-1.5W, -1.5H, 2.5W, 2.5H]`）：用 z4 全球瓦片（x、y 均 0–15）渲染，`node tools/terrain.js <瓦片目录> basemaps/<底图>/terrain-world.webp '{"z":4,"tiles":[0,15,0,15],"ext":[…],"sc":0.55,"feather":0}' <底图>`。单卷页把它画在 `globeCover` 框外的全球陆地上，以及框内底图陆地上其他地形图范围以外的部分。
-- `tools/palette.js`：检查配色。
+- `tools/units-ne.js`、`tools/waters-ne.js`：按 `tools/bm/<底图>.js` 的配置（范围、按一级行政区或整国作拼块的国家、切块、河湖译名）由 Natural Earth 生成新底图包的拼块与水系；`dongya`、`mideast`、`africa`、`nanya`、`world` 由它们生成。
+- `tools/addunits.js`：在现有底图的周边陆地（`nb`）里按另一份底图的轮廓切出新拼块，原有拼块序号不变；之后跑 `tools/topo-retopo.js`，再用 `tools/land.js` 核对各卷原有拼块的归属没有变。
+- `tools/palette.js`：检查配色；`tools/adjcolor.js`：在构建好的页面里检查相邻势力的色差（`--ci` 有撞色时以非零状态退出，CI 用）。
 
 数据来源：DataV 行政区划、geoBoundaries、Natural Earth、OpenStreetMap（河流，ODbL）、AWS Terrarium 高程。
 
@@ -119,9 +122,9 @@ yutu/
 - 单本构建（`node build.mjs <书>`）不受影响，不显示这些导航。
 - 发布时以目录页为主页，各卷的 index.html 和地形图作为附带文件一起发布。
 
-## 第二套合集：西方舆图（试点）
+## 第二套合集：西方舆图
 
-`series/west/` 是用同一引擎做的第二套合集，目前试点三卷：卷一《布匿战争》（`buni`，前 264–前 201）、卷二《罗马东进》（`dongjin`，前 201–前 133）、卷三《格拉古到苏拉》（`sula`，前 133–前 78）。合集根目录由环境变量 `YUTU_SERIES` 指定，不设时为仓库根目录（华夏舆图）。
+`series/west/` 是用同一引擎做的第二套合集，共 51 卷（50 卷正编，自乌鲁克起到第二次世界大战，另有《希腊化》一卷）。合集根目录由环境变量 `YUTU_SERIES` 指定，不设时为仓库根目录（华夏舆图）。
 
 - 构建：`YUTU_SERIES=series/west node build-series.mjs`，输出到 `dist/series/west/`（`series.json` 的 `out`），单卷 `YUTU_SERIES=series/west node build.mjs <书> [--series]`。
 - 检查：`YUTU_SERIES=series/west sh tools/check.sh`，各项与华夏舆图相同。
@@ -132,7 +135,7 @@ yutu/
 
 ## 第三套合集：列国舆图
 
-`series/lieguo/` 画 1945 年以来的国家与疆界，按年代与地区分卷，目前有《战后重划》（`zhanhou`，1945–1949，欧洲）、《南亚分治》（`fenzhi`，1947–1954）与《苏联解体》（`sulian`，1990–1992）。规划（系列名、止于 2011 年、14 卷卷目、体例与取材规则）见项目的规划文档。
+`series/lieguo/` 画 1945 年以来的国家与疆界，按年代与地区分卷，共 14 卷，从《战后重划》（`zhanhou`，1945–1949）到《世纪之交》（`shiji`，1994–2011），已全部完成。规划（系列名、止于 2011 年、14 卷卷目、体例与取材规则）见项目的规划文档。
 
 - 构建与检查同西方舆图：`YUTU_SERIES=series/lieguo node build-series.mjs`、`YUTU_SERIES=series/lieguo sh tools/check.sh`，发布在 `/lieguo/`。
 - 底图：`basemaps/eurasia/`（北欧亚，原苏联 15 国的 Natural Earth 一级行政区，`tools/units-eurasia.js` 生成拼块、`tools/waters-eurasia.js` 生成河湖；南千岛群岛从萨哈林州拆出、拜科努尔补作哈萨克斯坦的拼块）。地形用 `tools/terrain.js … eurasia`，z6 瓦片。
@@ -142,6 +145,10 @@ yutu/
 - 归属：现代国界就是当时的加盟共和国界，所以每个共和国只设一个种子点，拼块一律用 `UNIT_OVERRIDES` 指定，不靠“最近”；`tools/rivercross.js` 不检查已逐块指定的拼块。
 - 体例：只记疆域变动与文化、科技大事，不写评价，各国领导人只写职务与任期；事件写到日（`mo` 用 `md(月, 日)` 排序，`cal` 显示日期）。已宣布独立而未获承认、或主权有争议的地块按实际管辖上色、加 `q` 叠斜线，图例文字用 `BOOK.hatchNote`。不收受版权保护的引文。
 - `series.json` 可写 `seal` 改目录页印章字（默认“史”）；只有一卷的合集，卷首导航写“卷一 / 一”。
+
+## 球面模式（试点）
+
+构建时设 `YUTU_GLOBE=卷名[,卷名…]`，这几卷画成可转动的正射投影地球（平面地图仍是默认）：地形用 `basemaps/globe` 的经纬度等距贴图，复制到合集根目录加 `globe-` 前缀。只在试点卷上用，各卷的数据不需要改。
 
 ## 地球入口页：寰宇舆图
 

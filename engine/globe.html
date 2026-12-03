@@ -240,7 +240,7 @@ const CONF = {{CONF}};
         float cz = sqrt(1.0 - r2); float lam = atan(q.x, cz), phi = asin(clamp(q.y, -1.0, 1.0));
         float x = cos(phi) * cos(lam), y = cos(phi) * sin(lam), z = sin(phi);
         float cp = cos(rot.y), sp = sin(rot.y);
-        float lon = atan(y, x * cp + z * sp) - rot.x, lat = asin(clamp(z * cp - x * sp, -1.0, 1.0));
+        float xx = x * cp + z * sp; float lon = (abs(y) + abs(xx) < 1e-6 ? 0.0 : atan(y, xx)) - rot.x, lat = asin(clamp(z * cp - x * sp, -1.0, 1.0));
         lon = degrees(lon); lat = degrees(lat); lon = mod(lon + 180.0, 360.0) - 180.0;
         vec4 c = hasW > 0.5 ? texture2D(tw, vec2((lon + 180.0) / 360.0, (90.0 - lat) / 180.0)) : vec4(0.0);
         if (hasH > 0.5) {
@@ -280,6 +280,11 @@ const CONF = {{CONF}};
   }
   const TW = G.terrain.world || {}, tsrc = f => f && CONF.terrain + f;
   const GL = [terrainGL(GC[0], tsrc(TW.base), tsrc(G.terrain.base)), terrainGL(GC[1], tsrc(TW.relief), tsrc(G.terrain.relief))];
+  // 显卡上下文丢失（休眠唤醒、驱动重置）后重建地形着色器与贴图
+  [[0, TW.base, G.terrain.base], [1, TW.relief, G.terrain.relief]].forEach(([i, w, h]) => {
+    GC[i].addEventListener('webglcontextlost', e => e.preventDefault());
+    GC[i].addEventListener('webglcontextrestored', () => { GL[i] = terrainGL(GC[i], tsrc(w), tsrc(h)); draw(); });
+  });
 
   function resize() {
     const r = cv[4].getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -292,7 +297,9 @@ const CONF = {{CONF}};
   // —— 年份、焦点与选卷
   const focus = () => [-rot[0], -rot[1]];
   const dist = (a, b) => d3.geoDistance(a, b) * 180 / Math.PI;
-  function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span; return dist(f, v.c) - 5 * Math.max(0, mid); }
+  // 焦点离卷的地域中心的距离按卷的地域半径归一：在范围内的记 0–20，范围外每多 1° 加 1；全球卷（半径大）不会被近旁的地区卷挤掉
+  function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span, r = Math.max(8, v.r || 20), d = dist(f, v.c);
+    return (d <= r ? d * 20 / r : 20 + d - r) - 5 * Math.max(0, mid); }
   let picks = [];
   function choose() {
     const f = focus();
@@ -308,7 +315,8 @@ const CONF = {{CONF}};
   let layers = [];
   const T = () => Y + 0.5;
   function layerFor(vi) {
-    const v = V[vi], t = T(), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
+    // 卷末那一年取卷末时刻（年中取不到岁末的快照，如 1949 年底的渡江卷）；卷首那一年不早于卷首时刻
+    const v = V[vi], t = Math.floor(v.t1) === Y ? v.t1 : Math.max(T(), v.t0), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
     v.assign.forEach((j, ui) => {
       if (j < 0 || !B.units[ui]) return;
       const fk = st[j]; if (!fk || fk === 'x') return;
@@ -528,16 +536,17 @@ const CONF = {{CONF}};
     timer = setInterval(() => { if (Y >= Y1) return stop(); let y = Y + +$('#spd').value; if (Y < 0 && y >= 0) y += 1; setYear(y); }, 700); });
 
   // —— 转动：拖动改经纬，滚轮/双指缩放（d3.zoom 只用来取手势增量）；点一下（没拖动）选事件点
-  let last = d3.zoomIdentity.scale(zoomK), raf = 0;
+  let last = d3.zoomIdentity.scale(zoomK), raf = 0, dragged = 0, dragEnd = 0;
   const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi; choose(); if ((active && active.vi) !== before) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
   const zoom = d3.zoom().scaleExtent([0.8, 14]).on('zoom', ev => {
     const t = ev.transform, dk = t.k / last.k;
     if (Math.abs(dk - 1) > 1e-6) zoomK = t.k;
-    else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); }
+    else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); dragged += Math.abs(t.x - last.x) + Math.abs(t.y - last.y); }
     last = t; redraw();
-  }).on('end', saveHash);
+  }).on('start', () => { dragged = 0; }).on('end', () => { if (dragged > 4) dragEnd = Date.now(); saveHash(); });
   const sel4 = d3.select(cv[4]).call(zoom).call(zoom.transform, last).on('dblclick.zoom', null);
   cv[4].addEventListener('click', ev => {
+    if (Date.now() - dragEnd < 300) return;   // 拖动转球松手时不当作点选事件点
     const r = cv[4].getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     let best = null, bd = 100; for (const [hx, hy, e] of hits) { const d = (hx - x) ** 2 + (hy - y) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) showEvent(best);
@@ -554,7 +563,17 @@ const CONF = {{CONF}};
   $('#oth').addEventListener('click', e => { const b = e.target.closest('button[data-vi]'); if (b) flyTo(V[+b.dataset.vi].c); });
 
   // —— 地址：#y=年份&ll=经,纬&k=缩放，复制地址可回到这一视角（artifact 查看器里不生效，不影响使用）
-  function saveHash() { try { history.replaceState(null, '', '#y=' + Y + '&ll=' + (-rot[0]).toFixed(1) + ',' + (-rot[1]).toFixed(1) + '&k=' + zoomK.toFixed(2)); } catch (e) {} }
+  const wrapLon = x => ((x + 180) % 360 + 360) % 360 - 180;
+  function saveHash() { try { history.replaceState(null, '', '#y=' + Y + '&ll=' + wrapLon(-rot[0]).toFixed(1) + ',' + (-rot[1]).toFixed(1) + '&k=' + zoomK.toFixed(2)); } catch (e) {} }
+  // 手动改地址栏的 #y=…&ll=…&k=…（或从卷页再点“地球”）时跳到该年份与视角
+  window.addEventListener('hashchange', () => {
+    try {
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('y') && !isNaN(+h.get('y')) && +h.get('y') !== Y) setYear(+h.get('y'));
+      if (h.get('ll')) { const [a, b] = h.get('ll').split(',').map(Number); if (isFinite(a) && isFinite(b)) flyTo([a, b]); }
+      if (h.get('k') && +h.get('k') > 0) sel4.call(zoom.scaleTo, Math.min(14, Math.max(0.8, +h.get('k'))));
+    } catch (e) {}
+  });
   // —— 主题
   const retheme = () => { readColors(); rebuild(); draw(); panel(); document.querySelectorAll('#strip .lane').forEach((l, si) => l.style.setProperty('--sc', scol(si))); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);

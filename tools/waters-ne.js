@@ -14,11 +14,12 @@ const inBox = g => { let hit = false; const walk = c => { if (hit) return; if (t
 const rv = rd('ne_10m_rivers_lake_centerlines.geojson').features.filter(f => f.geometry && inBox(f.geometry) && !SKIP_RV.has(f.properties.name) && (W.RV_MAXRANK == null || f.properties.scalerank <= W.RV_MAXRANK))
   .map(f => { const zh = ZH[f.properties.name]; return { type: 'Feature', properties: { n: zh || f.properties.name || '', ...(MAJOR.has(zh) ? { m: 1 } : {}) }, geometry: f.geometry }; });
 const lk = [...rd('ne_10m_lakes.geojson').features.filter(f => f.properties.featurecla !== 'Reservoir' && (LZH[f.properties.name] || f.properties.scalerank <= 4)),
-  ...rd('ne_10m_lakes_europe.geojson').features.filter(f => EU_KEEP.has(f.properties.name))]
+  ...(EU_KEEP.size ? rd('ne_10m_lakes_europe.geojson').features.filter(f => EU_KEEP.has(f.properties.name)) : [])]
   .filter(f => f.geometry && inBox(f.geometry) && !SKIP_LK.test(f.properties.name || ''))
   .map(f => ({ type: 'Feature', properties: { n: LZH[f.properties.name] || f.properties.name || '' }, geometry: f.geometry }));
 // 简化：河流与湖泊各自用 mapshaper 简化、截取小数位
 const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'euw-'));
+process.on('exit', () => { try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} });
 const MS = path.join(__dirname, 'node_modules', '.bin', 'mapshaper');
 const simp = (name, fc, pct) => { fs.writeFileSync(path.join(T, name + '.json'), JSON.stringify({ type: 'FeatureCollection', features: fc }));
   execFileSync(MS, ['-i', path.join(T, name + '.json'), '-simplify', 'weighted', pct, 'keep-shapes', '-o', path.join(T, name + '.out.json'), 'format=geojson', 'precision=0.001'], { stdio: 'inherit' });

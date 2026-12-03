@@ -36,6 +36,21 @@ const liveN = n => EVENTS.filter(e => e.who.includes(n) && !(e.post || []).inclu
 // BOOK 顶层键重复时后一个静默覆盖前一个（如两个 regions），按源码缩进两格的键检查
 { const m = bookSrc.match(/\nconst BOOK = \{\n([\s\S]*?)\n\};/), seen = new Set();
   if (m) for (const [, k] of m[1].matchAll(/^  (\w+)\s*:/gm)) seen.has(k) ? problems.push(`BOOK 的「${k}」重复定义`) : seen.add(k); }
+// FACTIONS、UNIT_OVERRIDES 与 BOOK.outer 的键重复时同样静默覆盖（曾致摩尔曼斯克归挪威），逐字扫描对象字面量第一层的键
+{ const dupKeys = (src, start, label) => {
+    let i = src.indexOf('{', start), d = 0, q = null, key = '', expectKey = true; const seen = new Set();
+    for (; i < src.length; i++) { const ch = src[i];
+      if (q) { if (ch === '\\') { i++; continue; } if (ch === q) { q = null; } else if (d === 1 && expectKey) key += ch; continue; }
+      if (ch === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { q = ch; if (d === 1 && expectKey) key = ''; continue; }
+      if ('{[('.includes(ch)) { d++; continue; } if ('}])'.includes(ch)) { if (--d === 0) break; continue; }
+      if (d !== 1) continue;
+      if (ch === ':' && expectKey) { const k = key.trim(); if (k) seen.has(k) ? problems.push(`${label} 的「${k}」重复定义`) : seen.add(k); expectKey = false; key = ''; continue; }
+      if (ch === ',') { expectKey = true; key = ''; continue; }
+      if (expectKey && /[\w$一-鿿]/.test(ch)) key += ch;
+    } };
+  for (const [re, label] of [[/\nconst FACTIONS = \{/, 'FACTIONS'], [/\nconst UNIT_OVERRIDES = \{/, 'UNIT_OVERRIDES'], [/\n  outer: \{/, 'BOOK.outer']]) {
+    const m = re.exec(bookSrc); if (m) dupKeys(bookSrc, m.index, label); } }
 // 阶段按闭区间 [起年, 止年] 归入事件，相邻阶段不能共用同一年，否则该年的事件在大事记里出现两次
 PHASES.forEach((ph, i) => { if (i && ph[0] <= PHASES[i - 1][1]) problems.push(`阶段「${PHASES[i - 1][2]}」与「${ph[2]}」在 ${ph[0]} 年重叠`); });
 // 不落在任何阶段里的事件不会出现在大事记中（阶段之间留了空档）

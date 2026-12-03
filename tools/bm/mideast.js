@@ -13,7 +13,7 @@ module.exports = {
     ZH: { Nile: '尼罗河', 'Rosetta Branch': '尼罗河', 'Damietta Branch': '尼罗河', 'El Bahr el Abyad': '白尼罗河', 'Bahr el Jebel': '白尼罗河', 'Albert Nile': '白尼罗河', 'Victoria Nile': '维多利亚尼罗河',
       'El Bahr el Azraq': '青尼罗河', Abay: '青尼罗河', Atbara: '阿特巴拉河', Tekeze: '特克泽河', Setit: '特克泽河', Sobat: '索巴特河', Pibor: '皮博尔河', Akobo: '阿科博河', 'Bahr el  Zeraf': '杰拉夫河',
       Awash: '阿瓦什河', Omo: '奥莫河', Genale: '朱巴河', Jubba: '朱巴河', Shebele: '谢贝利河', Shabeelle: '谢贝利河', Euphrates: '幼发拉底河', Firat: '幼发拉底河', 'Al Furat': '幼发拉底河',
-      Tigris: '底格里斯河', Dicle: '底格里斯河', 'Shatt al Arab': '阿拉伯河', Jordan: '约旦河', Karkheh: '卡尔黑河', Kangen: '卡伦河', Ceyhan: '杰伊汉河', 'Kiz?lirmak': '克孜勒河',
+      Tigris: '底格里斯河', Dicle: '底格里斯河', 'Shatt al Arab': '阿拉伯河', Jordan: '约旦河', Karkheh: '卡尔黑河', Karun: '卡伦河', Ceyhan: '杰伊汉河', 'Kiz?lirmak': '克孜勒河',
       Sakarya: '萨卡里亚河', Murat: '穆拉特河', Aras: '阿拉斯河', Kura: '库拉河', 'Qezel Owzan': '克孜勒乌宗河', Sefid: '塞菲德河', Helmand: '赫尔曼德河', Harirud: '哈里河', Atrek: '阿特拉克河',
       'Byk Menderes': '大门德雷斯河', Chari: '沙里河', Logone: '洛贡河' },
     MAJOR: ['尼罗河', '白尼罗河', '青尼罗河', '幼发拉底河', '底格里斯河'],

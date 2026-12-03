@@ -248,7 +248,9 @@ if (WORLD_LAND) {
   d.append('clipPath').attr('id', 'worldclip').append('path').attr('d', path(WORLD_LAND));
   const tm = d.append('mask').attr('id', 'terrout').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
   tm.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', '#fff');
-  BASEMAP.terrain.filter(t => !t.world && t.layer === 'base').forEach(t => tm.append('rect').attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1]).attr('fill', '#000'));
+  // 底图自带的地形图边缘有约 50 个单位的羽化渐隐，挖空的范围向内缩 25，让全球地形垫在渐隐带下面，不留淡色缝
+  const IN = 25;
+  BASEMAP.terrain.filter(t => !t.world && t.layer === 'base').forEach(t => tm.append('rect').attr('x', t.ext[0] + IN).attr('y', t.ext[1] + IN).attr('width', Math.max(0, t.ext[2] - t.ext[0] - 2 * IN)).attr('height', Math.max(0, t.ext[3] - t.ext[1] - 2 * IN)).attr('fill', '#000'));
 }
 terrainLayer = (g, layer) => BASEMAP.terrain.filter(t => t.layer === layer && (!t.world || WORLD_LAND)).flatMap(t => t.world ? [[t, 'worldclip', 'outcover'], [t, 'landclip', 'terrout']] : [[t, 'landclip', null]]).forEach(([t, clip, mask]) => g.append('image').attr('class', 'terrain')
   .attr('clip-path', `url(#${clip})`).attr('mask', mask && `url(#${mask})`).attr('href', t.href)
@@ -269,13 +271,24 @@ const GAPS = (() => { const out = []; if (!WORLD_LAND || typeof WORLDC === 'unde
   return out; })();
 // 拼块外缘里与周边陆地只是贴着、没有共用边界的一段（如西伯利亚拼块北缘与周边的俄罗斯）两侧都是陆地，不画：
 // 把全部拼块与周边陆地按经纬度画到一张 0.1° 的屏外位图上，外缘每一小段的中点向两侧各偏 0.15°，两侧都落在陆地上就略去
-function landGap(m) { const fc = { type: 'FeatureCollection', features: [...topojson.feature(UNITS, UNITS.objects.units).features.filter(f => f.geometry), ...topojson.feature(UNITS, UNITS.objects.nb).features.filter(f => f.geometry), ...GAPS] };
+// 陆地位图只画一次、多次调用共用（世界底图约 3600×1400 像素，每次重画要几十 MB 内存），用完即只留 alpha 一个通道
+let LAND_BITS;
+function landBits() {
+  if (LAND_BITS !== undefined) return LAND_BITS;
+  const fc = { type: 'FeatureCollection', features: [...topojson.feature(UNITS, UNITS.objects.units).features.filter(f => f.geometry), ...topojson.feature(UNITS, UNITS.objects.nb).features.filter(f => f.geometry), ...GAPS] };
   const cb = BASEMAP.globeCover || [], [[x0, y0], [x1, y1]] = cb.length ? [[d3.min(cb, b => b[0]), d3.min(cb, b => b[1])], [d3.max(cb, b => b[2]), d3.max(cb, b => b[3])]] : d3.geoBounds(fc), R = 10, cw = Math.ceil((x1 - x0) * R) + 4, ch = Math.ceil((y1 - y0) * R) + 4;
-  if (!(cw > 0 && ch > 0 && cw * ch < 6e6)) return m;
+  if (!(cw > 0 && ch > 0 && cw * ch < 6e6)) return (LAND_BITS = null);
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d');
   const pj = d3.geoEquirectangular().scale(180 / Math.PI * R).translate([-(x0 - 0.2) * R, (y1 + 0.2) * R]);
   c.beginPath(); d3.geoPath(pj, c)(fc); c.fill();
-  const px = c.getImageData(0, 0, cw, ch).data, land = ll => { const [x, y] = pj(ll).map(Math.floor); return x >= 0 && y >= 0 && x < cw && y < ch && px[(y * cw + x) * 4 + 3] > 128; };
+  const rgba = c.getImageData(0, 0, cw, ch).data, a = new Uint8Array(cw * ch); for (let i = 0; i < a.length; i++) a[i] = rgba[i * 4 + 3] > 128 ? 1 : 0;
+  cv.width = cv.height = 0;
+  // 横跨整圈经度的底图（世界底图），偏移点越过 ±180° 时绕回另一侧
+  const wrap = x1 - x0 >= 359;
+  return (LAND_BITS = { a, cw, ch, pj, wrap });
+}
+function landGap(m) { const L = landBits(); if (!L) return m;
+  const { a, cw, ch, pj, wrap } = L, land = ll => { if (wrap) ll = [((ll[0] + 180) % 360 + 360) % 360 - 180, ll[1]]; const [x, y] = pj(ll).map(Math.floor); return x >= 0 && y >= 0 && x < cw && y < ch && a[y * cw + x] === 1; };
   const out = [];
   for (const l of m.coordinates) { let cur = [l[0]];
     for (let i = 1; i < l.length; i++) { const p = l[i - 1], q = l[i], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, o = 0.15;
@@ -348,6 +361,16 @@ rewind({ features: OUTF });
 const outerCells = root.append('g').selectAll('path').data(OUTF).join('path').attr('class', 'cell').attr('fill', 'transparent').attr('mask', d => (d.w ? `url(#${GLOBE ? 'outcoverG' : 'outcover'})` : null)).call(setD);
 const gTerr = root.append('g');
 const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class', 'cell').call(setD);
+// 底图简化时被删空几何的微型国家与小岛（图瓦卢、梵蒂冈、马尔代夫各环礁等，拼块只剩名字，经 UNIT_OVERRIDES 指到种子点）：
+// 该种子点没有别的拼块时，在种子点画一个随势力上色的小圆点代替
+const MICRO = (() => { const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, out = new Set();
+  for (const f of UALL.features) { if (f.geometry) continue; const { n, p } = f.properties;
+    if (!((SC.provinces || []).includes(p) || ((SC.partial || {})[p] || []).includes(n))) continue;
+    const o = UO[p + '/' + n] ?? UO[n], j = o != null ? byName.get(o) : null;
+    if (j != null && j >= 0 && !HAS_LAND.has(j)) out.add(j); }
+  return [...out]; })();
+const microG = setT(gTerr.append('g').attr('class', 'micro').selectAll('g').data(MICRO).join('g'), j => [SEEDS[j].lon, SEEDS[j].lat]);
+microG.append('g').attr('class', 'sc').append('circle').attr('r', 3.4).attr('stroke', 'var(--ink2)').attr('stroke-width', 0.7);
 // 存疑的地块：势力色上叠一层斜线纹（线宽随缩放保持不变）
 const hatch = svg.append('defs').append('pattern').attr('id', 'yutu-hatch').attr('patternUnits', 'userSpaceOnUse').attr('width', 7).attr('height', 7);
 hatch.append('path').attr('d', 'M-1,1 l2,-2 M0,7 l7,-7 M6,8 l2,-2').attr('class', 'hatch-ln');
@@ -476,9 +499,13 @@ function globeHome() {
   let k = 1;
   for (let it = 0; it < 3; it++) {
     const pj = d3.geoOrthographic().clipAngle(90).rotate(rot).scale(R0).translate([0, 0]);
-    const ps = B.view.map(v => pj(v)), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+    // 只取正面半球上的 view 点：背面的点会被正射投影折回正面，把缩放算错（世界底图的 view 横跨半个地球以上）
+    const fr = B.view.filter(v => d3.geoDistance(v, [-rot[0], -rot[1]]) < Math.PI / 2 - 0.02);
+    if (fr.length < 2) break;
+    const ps = fr.map(v => pj(v)), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     k = Math.min((ax1 - ax0) / (x1 - x0), (ay1 - ay0) / (y1 - y0));
+    if (fr.length < B.view.length) k = Math.min(k, 1);   // 视野超过半个地球：整球放进可见范围
     const m = pj.invert([(x0 + x1) / 2, (y0 + y1) / 2]); rot[0] = -m[0]; rot[1] = -m[1];
   }
   return { rot, k, tr: [(ax0 + ax1) / 2, (ay0 + ay1) / 2] };
@@ -518,6 +545,7 @@ let LZ = d3.zoomIdentity;
 function globeZoom(e) {
   const t = e.transform;
   if (e.sourceEvent) {
+    if (GT) { GT.stop(); GT = null; }   // 用户拖动、缩放时停下正在进行的转动动画
     if (Math.abs(t.k - LZ.k) < 1e-9) {
       const sc = 180 / Math.PI / (R0 * GS.k), dx = t.x - LZ.x, dy = t.y - LZ.y;
       GS.rot = [GS.rot[0] + dx * sc, Math.max(-85, Math.min(85, GS.rot[1] - dy * sc)), 0];
@@ -545,6 +573,7 @@ function reprojectNow() {
   gEv.selectAll('g.ev').attr('transform', d => tp(d.ll));
   pts = SEEDS.map(s => proj([s.lon, s.lat]));
   facLabels();
+  cityDeclutter();
   renderPersonPath();
   zhouLbl.style('font-size', `${15 * Math.sqrt(K)}px`);
   provLbl.style('font-size', '13px');
@@ -643,7 +672,8 @@ function drawGlobe() {
   const terr = (i, c, alpha) => { if (!showT || !GLR[i] || !GLR[i](cx, cy, sc)) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = alpha;
     // 先在屏外画布上按蒙版裁好，再贴上来
-    MKT.width = pw; MKT.height = ph; const t2 = MKT.getContext('2d'); t2.drawImage(GC[i], 0, 0); t2.globalCompositeOperation = 'destination-in'; t2.drawImage(MK, 0, 0);
+    if (MKT.width !== pw || MKT.height !== ph) { MKT.width = pw; MKT.height = ph; }
+    const t2 = MKT.getContext('2d'); t2.globalCompositeOperation = 'source-over'; t2.clearRect(0, 0, pw, ph); t2.drawImage(GC[i], 0, 0); t2.globalCompositeOperation = 'destination-in'; t2.drawImage(MK, 0, 0);
     c.drawImage(MKT, 0, 0); c.restore(); };
   terr(0, ctx, to);
   // 海岸线
@@ -662,7 +692,7 @@ function focusPoint(p, ll) {
     // 落点在背面或离可见范围边缘太近时转过去
     const q = proj(ll), [ax0, ax1, ay0, ay1] = visibleArea(), m = 40;
     if (vis(ll) && q[0] > ax0 + m && q[0] < ax1 - m && q[1] > ay0 + m && q[1] < ay1 - m) return;
-    const c = gCenter(), sp = proj.invert([(ax0 + ax1) / 2, (ay0 + ay1) / 2]) || c;
+    const c = gCenter(), iv = proj.invert([(ax0 + ax1) / 2, (ay0 + ay1) / 2]), sp = iv && isFinite(iv[0]) && isFinite(iv[1]) ? iv : c;
     // 让落点转到可见范围的中央：旋转量取落点与当前可见中心之差
     globeTo({ rot: [GS.rot[0] - (ll[0] - sp[0]), Math.max(-85, Math.min(85, GS.rot[1] - (ll[1] - sp[1]))), 0] }, 600);
     return;
@@ -712,6 +742,8 @@ const curT = () => STEPS[state.step].t;
 function renderTerritory() {
   const y = state.year, st = curSt(), T = curT();
   cells.transition().duration(450).attr('fill', d => fillOf(st[d.properties.j]));
+  microG.select('circle').attr('fill', j => fillOf(st[j]));
+  microG.select('.sc').attr('transform', `scale(${kS()})`);
   const Q = QSET[state.step];
   qCells.style('display', d => (Q.has(d.properties.j) && HAS_LAND.has(d.properties.j) ? null : 'none'));
   outerCells.transition().duration(450).attr('fill', d => { const f = outerOf(d.properties.n, T); return f ? fillOf(f) : 'transparent'; });
@@ -730,7 +762,7 @@ function renderTerritory() {
 // 球面：只用朝向读者一面的种子点，整个势力都在背面时不标
 function facLabels() {
   const y = state.year, st = curSt(), T = curT();
-  const evPts = EVENTS.filter(e => e.y === y && EV_STEP[e.i] <= state.step && onLine(e)).map(e => proj(e.ll));
+  const evPts = EVENTS.filter(e => e.y === y && EV_STEP[e.i] <= state.step && onLine(e) && vis(e.ll)).map(e => proj(e.ll));
   const groups = d3.group(st.map((f, i) => [f, i]).filter(([f, i]) => HAS_LAND.has(i) && !(typeof FACTIONS[f].hideLabel === 'function' ? FACTIONS[f].hideLabel(T) : FACTIONS[f].hideLabel)), d => d[0]);
   const labels = [];
   for (const [f, arr] of groups) {
@@ -768,15 +800,18 @@ function LEGEND() {
 // 城邑分级：都城为 0 级，本卷有事件落在附近（0.35°内）的为 1 级，其余为 2 级。
 // 2 级只在放大到 CITY_K2 以后显示；显示的城名按级别与都城优先、在屏幕上互相避让，挤不下的只留圆点
 const CITY_K2 = 2.4;
-const CITY_EV = CITIES.map(c => EVENTS.some(e => e.ll && Math.hypot(e.ll[0] - c.ll[0], e.ll[1] - c.ll[1]) < 0.35));
+// 事件点在城邑 0.35° 以内算作该城有事件；经度差乘 cos(纬度)，高纬度不至于把东西方向的半径缩小
+const CITY_EV = CITIES.map(c => EVENTS.some(e => e.ll && Math.hypot((e.ll[0] - c.ll[0]) * Math.cos(c.ll[1] * Math.PI / 180), e.ll[1] - c.ll[1]) < 0.35));
+let syncGlobe = () => {};
 function cityDeclutter() {
-  const T = curT(), t = d3.zoomTransform(svg.node()), boxes = [];
+  // 球面模式下投影本身已含缩放旋转，不再叠 zoom 变换；转到背面的城邑不参与避让（正射投影会把背面点折到正面）
+  const T = curT(), t = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node()), boxes = [];
   const rank = (d, i) => (cityCap(d, T) ? 0 : CITY_EV[i] ? 1 : 2);
   const items = [];
   cityG.each(function (d, i) {
     const r = rank(d, i), nm = cityName(d, T), on = !!nm && (r < 2 || K >= CITY_K2);
     this.style.display = on ? null : 'none';
-    if (on) items.push({ el: this, r, nm, p: t.apply(proj(d.ll)) });
+    if (on && vis(d.ll)) items.push({ el: this, r, nm, p: t.apply(proj(d.ll)) });
   });
   items.sort((a, b) => a.r - b.r || a.nm.length - b.nm.length);
   for (const it of items) {
@@ -798,7 +833,7 @@ function renderEvents() {
   const y = state.year, focusP = state.person ? new Set(PEOPLE.get(state.person).live) : null;
   const evs = visibleEvents();
   const sel = gEv.selectAll('g.ev').data(evs, d => d.i).join(en => {
-    const g = en.append('g').attr('transform', d => `translate(${proj(d.ll)})`);
+    const g = en.append('g').attr('transform', d => tp(d.ll));
     const s = g.append('g').attr('class', 'sc').attr('transform', `scale(${kS()})`);
     s.append('circle').attr('class', 'hit').attr('r', 11);
     s.append('circle').attr('class', 'ring').attr('r', 9);
@@ -825,7 +860,7 @@ function placeLabels() {
   const y = state.year, t = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node());
   const focus = !!state.person;
   const boxes = [];
-  const items = gEv.selectAll('g.ev').filter(d => focus || d.y === y || state.sel === d.i).data()
+  const items = gEv.selectAll('g.ev').filter(d => (focus || d.y === y || state.sel === d.i) && vis(d.ll)).data()
     .sort((a, b) => (b.i === state.sel) - (a.i === state.sel) || a.ll[0] - b.ll[0]);
   // markers themselves are obstacles
   items.forEach(d => { const [x, yy] = t.apply(proj(d.ll)); boxes.push([x - 7, yy - 7, x + 7, yy + 7]); });
@@ -927,8 +962,14 @@ if (SER) {
     + (prev ? `<a class="btn" href="${bookHref(prev, 'end')}" title="上一卷：${esc(prev.brand)}（${esc(prev.years)}），从结尾读起">‹ ${esc(prev.brand)}</a>` : '')
     + (SER.globe ? `<a class="btn" id="toGlobe" href="${esc(SER.globe)}" target="_blank" rel="noopener" title="在地球上看本卷此年的疆域与各地区同年的形势">地球</a>` : '');
   // 地球页链接：带上当前年份与本卷地域中心（点开时才算，年份随读到的位置）
-  if (SER.globe) { const c = d3.geoCentroid(UF).map(v => Math.round(v * 10) / 10);
-    $('#toGlobe').addEventListener('click', e => { e.currentTarget.href = SER.globe.split('#')[0] + `#y=${state.year}&ll=${c[0]},${c[1]}&k=3`; }); }
+  // 中心优先取 BOOK.view 的中心，放大倍数按视野的角半径估算（全球卷约 1，局部卷放大）；href 随 setStep 同步，右键、中键打开也带当前年份
+  if (SER.globe) {
+    const V = B.view ? { type: 'MultiPoint', coordinates: B.view } : UF, c0 = d3.geoCentroid(V), c = c0.map(v => Math.round(v * 10) / 10);
+    const pts = B.view || [], r = pts.length ? Math.max(...pts.map(p => d3.geoDistance(c0, p))) * 180 / Math.PI : 30;
+    const gk = Math.round(Math.max(1, Math.min(4, 60 / Math.max(r, 10))) * 10) / 10;
+    syncGlobe = () => { const a = $('#toGlobe'); if (a) a.href = SER.globe.split('#')[0] + `#y=${state.year}&ll=${c[0]},${c[1]}&k=${gk}`; };
+    syncGlobe();
+  }
   const ov = overlapNote(prev, SER.books[serIdx]);
   if (ov) nav.insertAdjacentHTML('beforeend', `<span class="ovl" title="与上一卷《${esc(prev.brand)}》${esc(ov)}">与上卷重叠 ${ovSpan(SER.books[serIdx], prev)}</span>`);
   if (next) {
@@ -944,6 +985,7 @@ function setStep(k, toYearView) {
   k = Math.max(0, Math.min(NS, k));
   const changed = k !== state.step;
   state.step = k; state.year = STEPS[k].y; range.value = k;
+  syncGlobe();
   // 人物页拖动滑块：只选中与此人有关的事件，免得无关事件画进人物轨迹
   if (state.view.t === 'person' && state.person) { const L = PEOPLE.get(state.person).live; state.sel = STEPS[k].ev != null && L.includes(STEPS[k].ev) ? STEPS[k].ev : null; }
   else if (STEPS[k].ev != null || state.view.t === 'year' || state.view.t === 'events') state.sel = STEPS[k].ev;
@@ -1246,7 +1288,7 @@ if (HAS_CUL) {
 { let l = 'main'; try { l = localStorage.getItem('yutu-line') || 'main'; } catch (e) {} setLine(l === 'cul' ? 'cul' : 'main', true); }
 
 // 主题切换时重算填充色
-const refill = () => { FILL = {}; cells.interrupt().attr('fill', d => fillOf(curSt()[d.properties.j])); outerCells.interrupt().attr('fill', d => { const f = outerOf(d.properties.n, curT()); return f ? fillOf(f) : 'transparent'; }); if (GLOBE) reproject(); };
+const refill = () => { FILL = {}; cells.interrupt().attr('fill', d => fillOf(curSt()[d.properties.j])); microG.select('circle').attr('fill', j => fillOf(curSt()[j])); outerCells.interrupt().attr('fill', d => { const f = outerOf(d.properties.n, curT()); return f ? fillOf(f) : 'transparent'; }); if (GLOBE) reproject(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refill);
 new MutationObserver(refill).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 

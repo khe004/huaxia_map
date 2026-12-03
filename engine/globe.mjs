@@ -67,6 +67,11 @@ export function globeData(SERIES) {
     L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; const [lo, la] = U[a.i].c.map(d => d * Math.PI / 180);
       vx += Math.cos(la) * Math.cos(lo); vy += Math.cos(la) * Math.sin(lo); vz += Math.sin(la); });
     const ctr = [Math.atan2(vy, vx) * 180 / Math.PI, Math.atan2(vz, Math.hypot(vx, vy)) * 180 / Math.PI].map(d => Math.round(d * 10) / 10);
+    const gdist = (p, q) => { const R = Math.PI / 180, [a, b, c, d] = [p[0] * R, p[1] * R, q[0] * R, q[1] * R];
+      return Math.acos(Math.max(-1, Math.min(1, Math.sin(b) * Math.sin(d) + Math.cos(b) * Math.cos(d) * Math.cos(c - a)))) / R; };
+    // 卷的地域半径：着色拼块质心到中心的最大角距离（度），全球卷大、地区卷小，选卷时按它把距离归一
+    const ds = []; L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; ds.push(gdist(ctr, U[a.i].c)); });
+    ds.sort((a, b) => a - b); const rad = Math.round(ds.length ? ds[ds.length - 1] : 20);
     // 城邑：[名随年, 经, 纬, 都城（1 或 [[阈值, 0|1], …]）, 今地]
     const cities = X.CITIES.map(C => [C.n, r2(C.ll[0]), r2(C.ll[1]), C.cap || 0, C.m || '']);
     // 底图范围以外的周边陆地（拓扑 nb）按 BOOK.outer 上色：[[nb 序号, [[时刻, 势力], …]], …]（与引擎的 outerOf 同一规则）
@@ -77,7 +82,7 @@ export function globeData(SERIES) {
       NBN.forEach((m, k) => { if (m === n) outer.push([k, seq]); });
     }
     const vi = vols.length;
-    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0: r3(t0), t1: r3(t1), c: ctr, bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
+    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0: r3(t0), t1: r3(t1), c: ctr, r: rad, bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
     for (const e of X.EVENTS) events.push([vi, e.y, Math.floor(e.mo), e.t, r2(e.ll[0]), r2(e.ll[1]), e.k]);
   }));
   const topo = BMS.map(TOPO);
