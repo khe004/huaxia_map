@@ -103,7 +103,6 @@ const FACTIONS = {
   dashi:      { color: '#3d5a80', realm: 'fan', mapName: t => (t < 1000 ? '萨曼' : '喀喇汗'), name: t => (t < 1000 ? '萨曼王朝（大食）' : '喀喇汗王朝（大食）') },
   heishui:    { of: 'qidan', color: '#a3685a', realm: 'fan', mapName: () => '女真', name: () => '女真诸部（五国部等）' },
   shiwei:     { of: 'qidan', color: '#c98a4f', realm: 'fan', mapName: () => '室韦', name: () => '室韦' },
-  dayuan:     { color: '#9aa860', realm: 'fan', name: () => '拔汗那' },
   taifeng:    { color: '#4f5a8f', realm: 'fan', name: () => '高丽' },
 };
 
@@ -124,7 +123,7 @@ const SNAPSHOTS = [
     ['taifeng', '乐浪 带方 马韩 辰韩 弁韩'],
     ['shiwei', '鲜卑山'],
     ['xiajiasi', '单于庭 姑衍 左地 右地 浚稽山 弓卢水 坚昆 鬲昆 阿尔泰'], ['dingling', '丁零 呼揭 东丁零'],
-    ['xiyu', '疏勒 于阗 捐毒 休循 莎车 鄯善'], ['dayuan', '贵山 郁成 大宛西'],
+    ['xiyu', '疏勒 于阗 捐毒 休循 莎车 鄯善'], ['dashi', '贵山 郁成 大宛西'],
     ['dashi', '卑阗 康居北 康居东 苏薤 月氏王庭 监氏 妫水北'],
     ['annan', '交趾 九真 日南'],
     ['zhancheng', '乌里'],

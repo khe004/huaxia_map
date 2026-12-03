@@ -106,7 +106,6 @@ const FACTIONS = {
   nanzhao:    { color: '#c46a7a', realm: 'fan', mapName: () => '大理', name: () => '大理（段氏）' },
   xiyu:       { color: '#d8b26e', realm: 'fan', mapName: () => '东喀喇汗', name: () => '东喀喇汗王朝（疏勒 · 于阗）' },
   dashi:      { color: '#3d5a80', realm: 'fan', mapName: () => '西喀喇汗', name: () => '西喀喇汗王朝（撒马尔罕）' },
-  dayuan:     { color: '#9aa860', realm: 'fan', name: () => '拔汗那' },
   taifeng:    { color: '#4f5a8f', realm: 'fan', mapName: () => '高丽', name: () => '高丽' },
 };
 
@@ -130,7 +129,7 @@ const SNAPSHOTS = [
     ['huihu', '车师 伊吾 焉耆 龟兹 金满'],
     ['xiyu', '疏勒 于阗 捐毒 休循 莎车 鄯善'],
     ['xiliao', '塔城 伊犁 七河 热海 碎叶 赤谷'],
-    ['dayuan', '贵山 郁成 大宛西'],
+    ['xiliao', '贵山 郁成 大宛西'],
     ['dashi', '卑阗 康居北 康居东 苏薤 月氏王庭 监氏 妫水北'],
     ['qingtang', '西海'],
     ['annan', '交趾 九真 日南'],
