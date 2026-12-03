@@ -113,7 +113,7 @@ const FACTIONS = {
   mongols:    { color: '#8a6a9a', name: () => '蒙古帝国', mapName: () => '蒙古帝国' },
   ilkhans:    { color: '#c0a0e0', name: t => (t < 1335.833 ? '伊儿汗国' : '伊儿汗国（分裂）'), mapName: () => '伊儿汗国' },
   goldenhorde:{ color: '#b8a060', name: () => '金帐汗国', mapName: () => '金帐汗国' },
-  chagatai:   { color: '#a08870', name: t => (t >= 1271 && t < 1302 ? '海都（扶立察合台汗）' : '察合台汗国'), mapName: t => (t >= 1271 && t < 1302 ? '海都' : '察合台汗国') },
+  chagatai:   { color: '#a08870', name: t => (t >= 1271 && t < 1301.999 ? '海都（扶立察合台汗）' : '察合台汗国'), mapName: t => (t >= 1271 && t < 1301.999 ? '海都' : '察合台汗国') },
   atabegs:    { color: '#98a878', name: () => '阿塞拜疆与法尔斯诸阿塔贝格', mapName: () => '诸阿塔贝格' },
   rum:        { color: '#588058', name: () => '罗姆苏丹国（伊儿汗国的附庸）', mapName: () => '罗姆苏丹国' },
   beyliks:    { color: '#78a088', name: () => '安纳托利亚诸贝伊国', mapName: () => '诸贝伊国' },
