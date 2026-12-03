@@ -44,7 +44,6 @@ jobs:
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/lieguo/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
-      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/globe/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/series

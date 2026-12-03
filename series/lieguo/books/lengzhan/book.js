@@ -21,7 +21,8 @@ const BOOK = {
   view: [[-10, 37], [-8, 58], [16, 60], [30, 58], [36, 35], [14, 35]],
   scope: { provinces: ['德国', '奥地利', '波兰', '捷克', '斯洛伐克', '匈牙利', '罗马尼亚', '保加利亚', '斯洛文尼亚', '克罗地亚', '波黑', '塞尔维亚', '黑山', '北马其顿', '科索沃', '阿尔巴尼亚', '希腊', '意大利',
     '法国', '比利时', '荷兰', '卢森堡', '瑞士', '丹麦', '芬兰', '俄罗斯', '乌克兰', '白俄罗斯', '摩尔多瓦', '立陶宛', '拉脱维亚', '爱沙尼亚', '英国', '爱尔兰', '西班牙', '葡萄牙', '瑞典', '挪威', '冰岛',
-    '塞浦路斯', '马耳他', '土耳其'] },
+    '塞浦路斯', '马耳他', '土耳其', '哈萨克斯坦',
+    '格鲁吉亚', '亚美尼亚', '阿塞拜疆', '乌兹别克斯坦', '土库曼斯坦', '吉尔吉斯斯坦', '塔吉克斯坦'] },
   regions: {
     toggle: '今国界',
     unit: '地区', group: '',
@@ -164,6 +165,8 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['加里宁格勒', ['Kaliningrad']],
   // 欧洲底图增补的哈萨克斯坦各州与西伯利亚、远东各州：均属苏联
   ['苏联', ['Mangghystau', 'Atyrau', 'West Kazakhstan', 'Aqtöbe', 'Qostanay', 'North Kazakhstan', 'Aqmola', 'Qaraghandy', 'Pavlodar', 'Qyzylorda', 'East Kazakhstan', 'Almaty', 'Zhambyl', 'South Kazakhstan', "Tyumen'", 'Khanty-Mansiy', 'Yamal-Nenets', 'Kurgan', 'Omsk', 'Tomsk', 'Novosibirsk', 'Altay', 'Kemerovo', 'Gorno-Altay', 'Krasnoyarsk', 'Irkutsk', 'Buryat', 'Chita', 'Sakha (Yakutia)', 'Magadan', 'Chukotka', 'Kamchatka', 'Okhotsk', 'Tuva']],
+  // 外高加索与中亚各加盟共和国
+  ['苏联', ['Ferghana', 'Leninabad', 'Abkhazia', 'Samegrelo-Zemo Svaneti', 'Shida Kartli', 'Racha-Lechkhumi-Kvemo Svaneti', 'Mtskheta-Mtianeti', 'Kakheti', 'Qazax', 'Samtskhe-Javakheti', 'Ajaria', 'Ysyk-Köl', 'Naryn', 'Osh', 'Tavush', 'Kvemo Kartli', 'Lori', 'Shirak', 'Chuy', 'Talas', 'Ağstafa', 'Tovuz', 'Gədəbəy', 'Gegharkunik', 'Daşkəsən', 'Kəlbəcər', 'Vayots Dzor', 'Syunik', 'Lankaran', 'Qubadli', 'Zəngilan', 'Şərur', 'Ararat', 'Sədərək', 'Kangarli', 'Babək', 'Şahbuz', 'Culfa', 'Ordubad', 'Jalal-Abad', 'Tashkent', 'Namangan', 'Andijon', 'Batken', 'Tadzhikistan Territories', 'Gorno-Badakhshan', 'Balakən', 'Zaqatala', 'Xaçmaz', 'Qusar', 'Oğuz', 'Şəki', 'Qax', 'Qəbələ', 'Samux', 'Aragatsotn', 'Armavir', 'İmişli', 'Biləsuvar', 'Cəlilabad', 'Yardımlı', 'Lerik', 'Cəbrayıl', 'Füzuli', 'Beyləqan', 'Astara', 'Sirdaryo', 'Jizzakh', 'Samarkand', 'Kashkadarya', 'Surkhandarya', 'Khatlon', 'Chardzhou', 'Mary', 'Ahal', 'Balkan', 'Karakalpakstan', 'Navoi', 'Tashauz', 'Khorezm', 'Bukhoro', 'Guria', 'Dəvəçi', 'Siyəzən', 'Xizı', 'Sumqayıt', 'Bakı', 'Salyan', 'Neftçala', 'Masallı', 'Naxçıvan', 'Şuşa', 'Xocalı', 'Ağdam', 'Tərtər', 'Goranboy', 'Xocavənd', 'Hajigabul', 'Abşeron', 'Xanlar', 'Kürdəmir', 'Zərdab', 'Sabirabad', 'Bishkek', 'Saatlı', 'Bərdə', 'Şəmkir', 'Ağsu', 'Şamaxı', 'Quba', 'Ucar', 'Qobustan', 'İsmayıllı', 'Yevlakh Rayon', 'Gəncə', 'Mingəçevir', 'Göyçay', 'Ağdaş', 'Ağcabədi', 'Kotayk', 'Erevan', 'Tbilisi', 'Imereti', 'Stepanakert', 'Yevlakh', 'Dushanbe']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）
