@@ -65,9 +65,9 @@ const FACTIONS = {
   delhi:      { color: '#7657d0', name: t => (t < 1290.416 ? '德里苏丹国（奴隶王朝）' : t < 1320.666 ? '德里苏丹国（卡尔吉王朝）' : '德里苏丹国（图格鲁克王朝）'), mapName: () => '德里苏丹国' },
   yildiz:     { color: '#d8c890', name: () => '加兹尼（雅尔迪兹）', mapName: () => '加兹尼' },
   qubacha:    { color: '#70c8b8', name: () => '木尔坦与信德（盖巴杰）', mapName: () => '木尔坦' },
-  bengal:     { color: '#20a0c0', name: () => '孟加拉（勒克瑙蒂）', mapName: () => '勒克瑙蒂' },
+  bengal:     { color: '#20a0c0', name: () => '孟加拉（勒克瑙蒂）', mapName: () => '孟加拉' },
   sind:       { color: '#60d0e0', name: () => '信德（苏姆拉家族）', mapName: () => '信德' },
-  karakhanids:{ color: '#b89060', name: () => '喀喇汗王朝（西辽的附庸）', mapName: () => '喀喇汗' },
+  karakhanids:{ color: '#b89060', name: () => '西喀喇汗王朝（西辽的附庸）', mapName: () => '西喀喇汗' },
   khwarazm:   { color: '#b0c0f0', name: t => (t < 1220.916 ? '花剌子模沙王朝' : '花剌子模（札兰丁）'), mapName: () => '花剌子模' },
   mongols:    { color: '#8a6a9a', name: () => '蒙古帝国', mapName: () => '蒙古帝国' },
   chagatai:   { color: '#7a6040', name: () => '察合台汗国', mapName: () => '察合台汗国' },
@@ -79,7 +79,7 @@ const FACTIONS = {
   chahamana:  { color: '#b05070', name: t => (t < 1193.416 ? '乔汉王朝（阿杰梅尔与德里）' : '乔汉王朝（伦滕波尔）'), mapName: () => '乔汉' },
   gahadavala: { color: '#e0a040', name: () => '伽哈达瓦拉王朝（曲女城）', mapName: () => '伽哈达瓦拉' },
   sena:       { color: '#a0c060', name: t => (t < 1204.416 ? '森那王朝（孟加拉）' : '森那王朝（东孟加拉）'), mapName: () => '森那' },
-  kamarupa:   { color: '#2f6a8a', name: () => '迦摩缕波', mapName: () => '迦摩缕波' },
+  kamarupa:   { color: '#2f6a8a', name: t => (t < 1258.416 ? '迦摩缕波' : '迦摩塔（迦摩缕波）'), mapName: t => (t < 1258.416 ? '迦摩缕波' : '迦摩塔') },
   ahom:       { color: '#d0a0a0', name: () => '阿霍姆王国', mapName: () => '阿霍姆' },
   licchavi:   { color: '#b080c0', name: t => (t < 1200.416 ? '尼泊尔' : '尼泊尔（马拉王朝）'), mapName: () => '尼泊尔' },
   chandela:   { color: '#5aa070', name: () => '金德拉王朝（克久拉霍）', mapName: () => '金德拉' },
@@ -98,8 +98,8 @@ const FACTIONS = {
   magha:      { color: '#c87070', name: () => '摩伽（羯陵伽人）的政权', mapName: () => '摩伽' },
   jaffna:     { color: '#e0c090', name: () => '贾夫纳王国', mapName: () => '贾夫纳' },
   maldives:   { color: '#60a0c0', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#d08a6a', name: t => (t < 1287.666 ? '蒲甘王朝' : '缅（敏象三兄弟等）'), mapName: t => (t < 1287.666 ? '蒲甘' : '缅') },
-  mon:        { color: '#a0c8a0', name: () => '马都八（伐丽流的孟人王国）', mapName: () => '马都八' },
+  pagan:      { color: '#d08a6a', name: t => (t < 1287.666 ? '蒲甘王朝' : '缅（敏象三兄弟等）'), mapName: t => (t < 1260.416 ? '蒲甘' : '缅') },
+  mon:        { color: '#a0c8a0', name: () => '马都八（伐丽流的孟人王国，即白古）', mapName: () => '白古' },
 };
 
 const SEEDS_RAW = `

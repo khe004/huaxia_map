@@ -63,7 +63,7 @@ const FACTIONS = {
   local:      { color: '#a09888', name: () => '各地的王公（归属不明）', mapName: () => '各地' },
   delhi:      { color: '#7657d0', name: t => (t < 1414.416 ? '德里苏丹国（图格鲁克王朝）' : t < 1451.25 ? '德里苏丹国（赛义德王朝）' : '德里苏丹国（洛迪王朝）'), mapName: () => '德里苏丹国' },
   chagatai:   { color: '#7a6040', name: t => (t < 1405.083 ? '帖木儿帝国（帖木儿）' : t < 1469.416 ? '帖木儿帝国（帖木儿的后裔）' : '帖木儿王朝（赫拉特的侯赛因·拜哈拉等）'), mapName: t => (t < 1469.416 ? '帖木儿帝国' : '帖木儿王朝') },
-  babur:      { color: '#c09040', name: () => '帖木儿的后裔（巴布尔）', mapName: () => '巴布尔' },
+  babur:      { color: '#c09040', name: t => (t < 1526.25 ? '喀布尔王国（帖木儿的后裔巴布尔）' : '莫卧儿帝国（巴布尔）'), mapName: t => (t < 1526.25 ? '喀布尔' : '莫卧儿') },
   uzbeks:     { color: '#e09890', name: () => '昔班尼王朝（乌兹别克人）', mapName: () => '乌兹别克' },
   turkmen:    { color: '#c0a0e0', name: t => (t < 1467.833 ? '黑羊王朝' : '白羊王朝'), mapName: t => (t < 1467.833 ? '黑羊王朝' : '白羊王朝') },
   safavid:    { color: '#60c0a0', name: t => (t < 1524.333 ? '萨法维王朝（伊斯迈尔一世）' : '萨法维王朝（塔赫马斯普一世）'), mapName: () => '萨法维' },
@@ -101,8 +101,8 @@ const FACTIONS = {
   kandy:      { color: '#b0d090', name: () => '康提王国', mapName: () => '康提' },
   jaffna:     { color: '#e0c090', name: () => '贾夫纳王国', mapName: () => '贾夫纳' },
   maldives:   { color: '#60a0c0', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#d08a6a', name: () => '阿瓦王国', mapName: () => '阿瓦' },
-  mon:        { color: '#a0c8a0', name: () => '汉达瓦底（勃固）', mapName: () => '勃固' },
+  pagan:      { color: '#d08a6a', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
+  mon:        { color: '#a0c8a0', name: () => '汉达瓦底（勃固，即白古）', mapName: () => '白古' },
 };
 
 const SEEDS_RAW = `

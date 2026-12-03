@@ -97,8 +97,8 @@ const FACTIONS = {
   kandy:      { color: '#b0d090', name: () => '康提王国', mapName: () => '康提' },
   jaffna:     { color: '#e0c090', name: () => '贾夫纳王国', mapName: () => '贾夫纳', of: t => (t < 1591.75 ? null : 'portugal') },
   maldives:   { color: '#60a0c0', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#d08a6a', name: () => '阿瓦王国', mapName: () => '阿瓦' },
-  mon:        { color: '#a0c8a0', name: () => '汉达瓦底（勃固）', mapName: () => '勃固' },
+  pagan:      { color: '#d08a6a', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
+  mon:        { color: '#a0c8a0', name: () => '汉达瓦底（勃固，即白古）', mapName: () => '白古' },
   toungoo:    { color: '#b45f8a', name: () => '东吁（洞吾）', mapName: () => '东吁' },
 };
 const SEEDS_RAW = `
