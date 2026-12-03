@@ -83,7 +83,7 @@ const FACTIONS = {
   riben:     { color: '#e36bd2', realm: 'fan', mapName: () => '日本', name: () => '日本（盟军占领）' },
   yingguo:   { color: '#7f1d4e', realm: 'fan', mapName: () => '英国', name: () => '英国' },
   miandian:  { color: '#b9a36a', realm: 'fan', mapName: () => '缅甸', name: () => '缅甸联邦' },
-  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法国', name: () => '法国（印度支那）' },
+  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法属印度支那', name: () => '法属印度支那（法国）' },
   yuemeng:   { color: '#c9b03a', realm: 'fan', mapName: () => '越南', name: () => '越南民主共和国' },
   putaoya:   { color: '#2a9d8f', realm: 'fan', mapName: () => '葡萄牙', name: () => '葡萄牙' },
   xifan:     { color: '#a34a5a', realm: 'fan', mapName: () => '西藏', name: () => '西藏（噶厦）' },

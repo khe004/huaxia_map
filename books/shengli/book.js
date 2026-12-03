@@ -85,7 +85,7 @@ const FACTIONS = {
   tuwa:      { color: '#9bb7a0', realm: 'fan', mapName: () => '唐努图瓦', name: () => '唐努图瓦人民共和国' },
   menggu:    { color: '#1b2a49', realm: 'fan', mapName: () => '外蒙古', name: () => '蒙古人民共和国（乌兰巴托）' },
   yingguo:   { color: '#7f1d4e', realm: 'fan', mapName: () => '英国', name: () => '英国' },
-  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法国', name: t => (t < 1945.6666 ? '法属印度支那（维希政府，日军进驻）' : '法国（南越）') },
+  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法属印度支那', name: t => (t < 1945.6666 ? '法属印度支那（维希政府，日军进驻）' : '法国（南越）') },
   yuemeng:   { color: '#c9b03a', realm: 'fan', mapName: () => '越南', name: () => '越南民主共和国（北纬十六度以北为中国军队受降区）' },
   putaoya:   { color: '#2a9d8f', realm: 'fan', mapName: () => '葡萄牙', name: () => '葡萄牙' },
   xifan:     { color: '#a34a5a', realm: 'fan', mapName: () => '西藏', name: () => '西藏（噶厦）' },
