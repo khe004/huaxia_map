@@ -67,7 +67,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '国民政府', name: () => '国民政府（重庆）' },
+  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '中华民国', name: () => '国民政府（重庆）' },
   jinxi:     { color: '#7f8f2a', realm: 'zhong', mapName: () => '第二战区', name: () => '第二、第十二战区（晋绥军）' },
   majia:     { color: '#6a4fa0', realm: 'zhong', mapName: () => '诸马', name: () => '宁夏、青海与河西（马鸿逵、马步芳等）' },
   chuanjun:  { color: '#8c6d46', realm: 'zhong', mapName: () => '川康', name: () => '四川与西康（川康军）' },
@@ -81,11 +81,11 @@ const FACTIONS = {
   mengjiang: { color: '#c7a3c9', realm: 'ri', mapName: () => '伪蒙疆', name: () => '伪“蒙古自治邦”（张家口）' },
   manzhou:   { color: '#f2a7b0', realm: 'ri', mapName: () => '伪满', name: () => '“满洲帝国”（溥仪，日本扶植）' },
   eluosi:    { color: '#5e8fb8', realm: 'fan', mapName: () => '苏联', name: t => (t < 1945.5833 ? '苏联' : '苏联（含红军占领的东北、朝鲜北部）') },
-  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军', name: () => '美军占领区（冲绳、朝鲜南部）' },
+  meiguo:    { color: '#7f9f4f', realm: 'fan', mapName: () => '美军占领区', name: () => '美军占领区（冲绳、朝鲜南部）' },
   tuwa:      { color: '#9bb7a0', realm: 'fan', mapName: () => '唐努图瓦', name: () => '唐努图瓦人民共和国' },
   menggu:    { color: '#1b2a49', realm: 'fan', mapName: () => '外蒙古', name: () => '蒙古人民共和国（乌兰巴托）' },
   yingguo:   { color: '#7f1d4e', realm: 'fan', mapName: () => '英国', name: () => '英国' },
-  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法国', name: t => (t < 1945.6666 ? '法属印度支那（维希政府，日军进驻）' : '法国（南越）') },
+  faguo:     { color: '#3a5fa8', realm: 'fan', mapName: () => '法属印度支那', name: t => (t < 1945.6666 ? '法属印度支那（维希政府，日军进驻）' : '法国（南越）') },
   yuemeng:   { color: '#c9b03a', realm: 'fan', mapName: () => '越南', name: () => '越南民主共和国（北纬十六度以北为中国军队受降区）' },
   putaoya:   { color: '#2a9d8f', realm: 'fan', mapName: () => '葡萄牙', name: () => '葡萄牙' },
   xifan:     { color: '#a34a5a', realm: 'fan', mapName: () => '西藏', name: () => '西藏（噶厦）' },

@@ -82,7 +82,7 @@ const FACTIONS = {
   shang:     { color: '#3fa0a0', realm: 'zhong', mapName: () => '尚之信', name: () => '尚之信（广州）' },
   wangfuchen:{ color: '#c04f8a', realm: 'zhong', mapName: () => '王辅臣', name: () => '王辅臣（平凉）' },
   zheng:     { color: '#2f6f8f', realm: 'zhong', mapName: () => '郑氏', name: t => (t < 1681.0833 ? '郑氏（郑经 · 东宁）' : '郑氏（郑克塽 · 东宁）') },
-  eluosi:    { color: '#5e8fb8', realm: 'fan', mapName: () => '罗刹', name: () => '罗刹（俄罗斯）' },
+  eluosi:    { color: '#5e8fb8', realm: 'fan', mapName: () => '俄罗斯', name: () => '俄罗斯（清人称罗刹）' },
   menggu:    { color: '#1b2a49', realm: 'fan', mapName: () => '喀尔喀', name: () => '喀尔喀诸部' },
   wala:      { color: '#6b4c8a', realm: 'fan', mapName: t => (t < 1677.4583 ? '厄鲁特' : '准噶尔'), name: t => (t < 1677.4583 ? '厄鲁特诸部（准噶尔等）' : '准噶尔（噶尔丹 · 伊犁）') },
   anda:      { color: '#b5651d', realm: 'fan', mapName: () => '和硕特', name: () => '和硕特（青海）' },

@@ -56,7 +56,7 @@ const BOOK = {
 
 const FACTIONS = {
   uzbeks:     { color: '#e8d0a0', name: () => '乌兹别克汗国（阿布海尔汗）', mapName: () => '乌兹别克' },
-  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '蒙兀儿斯坦' },
+  moghul:     { color: '#c8b0a8', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: () => '东察合台汗国' },
   kazakh:     { color: '#88a098', name: () => '哈萨克汗国', mapName: () => '哈萨克' },
   eastmongol: { color: '#9080a0', name: () => '蒙古与卫拉特诸部', mapName: () => '蒙古', hideLabel: () => true },
   tribes:     { color: '#c8e8c0', name: () => '伏尔加—乌拉尔与北方诸部', mapName: () => '北方诸部', hideLabel: () => true },

@@ -67,7 +67,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '国民政府', name: t => (t < 1932.2083 ? '国民政府（南京，蒋介石）' : '国民政府（南京，蒋汪合作）') },
+  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '中华民国', name: t => (t < 1932.2083 ? '国民政府（南京，蒋介石）' : '国民政府（南京，蒋汪合作）') },
   xingui:    { color: '#6fae5a', realm: 'zhong', mapName: () => '桂系', name: () => '新桂系（李宗仁、白崇禧）' },
   xinan:     { color: '#a6c34a', realm: 'zhong', mapName: () => '西南', name: t => (t < 1931.9166 ? '广州国民政府（陈济棠、李宗仁等）' : '西南政务委员会（陈济棠、李宗仁）') },
   guominjun: { color: '#9aa5b1', realm: 'zhong', mapName: t => (t < 1933.3333 ? '西北军' : '同盟军'), name: t => (t < 1933.3333 ? '西北军（冯玉祥）' : '察哈尔民众抗日同盟军（冯玉祥）') },

@@ -68,7 +68,7 @@ const BOOK = {
 };
 
 const FACTIONS = {
-  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '国民政府', name: () => '国民政府（南京）' },
+  nanjing:   { color: '#e6953a', realm: 'zhong', mapName: () => '中华民国', name: () => '国民政府（南京）' },
   guominjun: { color: '#9aa5b1', realm: 'zhong', mapName: () => '同盟军', name: () => '察哈尔民众抗日同盟军（冯玉祥）' },
   jicha:     { color: '#4d7f63', realm: 'zhong', mapName: t => (t < 1935.9583 ? '察哈尔' : '冀察'), name: t => (t < 1935.9583 ? '察哈尔（宋哲元，第二十九军）' : '冀察政务委员会（宋哲元）') },
   zhangyang: { color: '#1f6f78', realm: 'zhong', mapName: () => '东北军', name: () => '东北军与第十七路军（张学良、杨虎城）' },

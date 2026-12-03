@@ -80,7 +80,7 @@ const BOOK = {
 const FACTIONS = {
   menggu:     { color: '#1b2a49', realm: 'zhong', mapName: () => '元', name: t => (t < 1294.08 ? '元（世祖忽必烈 · 大都）' : t < 1294.33 ? '元（世祖死后 · 大都）' : t < 1307.08 ? '元（成宗铁穆耳 · 大都）' : t < 1307.41 ? '元（成宗死后 · 大都）' : '元（武宗海山 · 大都）') },
   naiyan:     { color: '#b5651d', realm: 'fan', mapName: () => '乃颜', name: () => '东道诸王（乃颜）' },
-  haidu:      { color: '#6d8a4e', realm: 'fan', mapName: t => (t < 1301.66 ? '海都' : '都哇'), name: t => (t < 1301.66 ? '西北诸王（海都）' : t < 1306.66 ? '西北诸王（都哇、察八儿）' : '西北诸王（都哇）') },
+  haidu:      { color: '#6d8a4e', realm: 'fan', mapName: t => (t < 1301.66 ? '海都' : '察合台汗国'), name: t => (t < 1301.66 ? '西北诸王（海都）' : t < 1306.66 ? '西北诸王（都哇、察八儿）' : '西北诸王（都哇）') },
   beisong:    { color: '#8e2b4e', realm: 'zhong', mapName: () => '宋', name: () => '宋遗民与江南起事' },
   tuguan:     { of: 'menggu', color: '#9c6b4e', realm: 'fan', mapName: () => '西南诸蛮', name: () => '西南诸蛮' },
   taifeng:    { color: '#4f5a8f', realm: 'fan', mapName: () => '高丽', name: () => '高丽' },

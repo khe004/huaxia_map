@@ -83,7 +83,7 @@ const FACTIONS = {
   caledonii:  { color: '#8070c0', name: t => (t < 843.333 ? '皮克特人' : '皮克特与苏格兰人的王国（肯尼思·麦卡尔平）'), mapName: () => '皮克特' },
   avars:      { color: '#3a3a6a', name: () => '阿瓦尔汗国', mapName: () => '阿瓦尔' },
   slavs:      { color: '#b8a8d8', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
-  moravia:    { color: '#a080b0', name: () => '摩拉维亚公国（莫伊米尔一世）', mapName: () => '摩拉维亚' },
+  moravia:    { color: '#a080b0', name: () => '摩拉维亚公国（莫伊米尔一世）', mapName: () => '大摩拉维亚' },
   bulgaria:   { color: '#5a4a3a', name: t => (t < 804.333 ? '保加利亚汗国' : t < 814.25 ? '保加利亚汗国（克鲁姆）' : '保加利亚汗国'), mapName: () => '保加利亚' },
   khazars:    { color: '#a06a3a', name: () => '可萨汗国', mapName: () => '可萨' },
   sogd:       { color: '#c8a068', name: () => '费尔干纳诸王', mapName: () => '费尔干纳', hideLabel: () => true },
