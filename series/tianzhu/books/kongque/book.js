@@ -61,7 +61,7 @@ const BOOK = {
   quoteLabel: '古代文献原文（英译）',
   linesToggle: '古代道路',
   ziLabel: '',
-  peopleGroups: [['maurya', '孔雀王朝'], ['alex', '亚历山大与马其顿人'], ['seleucid', '塞琉古王国'], ['nanda', '难陀王朝']],
+  peopleGroups: [['maurya', '孔雀王朝'], ['alex', '马其顿'], ['seleucid', '塞琉古王国'], ['nanda', '难陀王朝']],
   otherGroup: '诸国',
   storyDefault: ['旃陀罗笈多', '宾头娑罗', '阿育王', '塞琉古一世', '亚历山大大帝'],
   searchHint: '搜索人物或地点，如：阿育王、华氏城、羯陵伽',
@@ -71,7 +71,7 @@ const BOOK = {
 
 const FACTIONS = {
   wild:      { color: '#e6e2d6', blank: true, name: () => '史料不详之地', mapName: () => '', hideLabel: () => true },
-  alex:      { color: '#e07080', name: t => (t < -322.584 ? '亚历山大的帝国' : '马其顿诸总督（亚历山大身后）'), mapName: t => (t < -322.584 ? '亚历山大' : '马其顿诸总督') },
+  alex:      { color: '#e07080', name: t => (t < -322.584 ? '马其顿（亚历山大的王国与征服地）' : '马其顿诸总督（亚历山大身后）'), mapName: t => (t < -322.584 ? '马其顿' : '马其顿诸总督') },
   seleucid:  { color: '#9a70b8', name: () => '塞琉古王国', mapName: () => '塞琉古' },
   gandh:     { color: '#b89ad0', name: () => '犍陀罗诸部（阿萨塞诺伊人等）', mapName: () => '犍陀罗诸部' },
   taxila:    { color: '#8fc0a0', name: () => '塔克西拉（安比）', mapName: () => '塔克西拉', of: () => 'alex' },
