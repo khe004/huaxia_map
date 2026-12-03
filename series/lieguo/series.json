@@ -2,7 +2,7 @@
   "title": "列国舆图",
   "seal": "列",
   "subtitle": "1945 年以来的国家与疆界 · 据各国的宣言与法令、国际条约与联合国记录 · 只记疆域变动与文化、科技大事",
-  "globe": "https://khe004.github.io/huaxia_map/globe/index.html#y=1991&ll=60,55&k=1.6",
+  "globe": "https://khe004.github.io/huaxia_map/globe/index.html#y=1945&ll=40,25&k=1.2",
   "basemap": "eurasia",
   "ziLabel": "",
   "out": "series/lieguo",

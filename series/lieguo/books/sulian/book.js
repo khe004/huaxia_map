@@ -52,25 +52,25 @@ const BOOK = {
 // 颜色：同一国家在列国舆图各卷用同一颜色。苏联解体之前各加盟共和国都归 ussr，宣布独立而未获承认的地块叠斜线。
 const FACTIONS = {
   ussr: { color: '#b8483e', name: () => '苏联（苏维埃社会主义共和国联盟）', mapName: () => '苏联' },
-  ru:   { color: '#c76a5a', name: () => '俄罗斯联邦', mapName: () => '俄罗斯' },
-  ua:   { color: '#e3bf45', name: () => '乌克兰', mapName: () => '乌克兰' },
-  by:   { color: '#8fb45a', name: () => '白俄罗斯共和国', mapName: () => '白俄罗斯' },
-  md:   { color: '#7aa8d0', name: () => '摩尔多瓦共和国', mapName: () => '摩尔多瓦' },
-  ee:   { color: '#4a86b8', name: () => '爱沙尼亚共和国', mapName: () => '爱沙尼亚' },
+  ru:   { color: '#d17761', name: () => '俄罗斯联邦', mapName: () => '俄罗斯' },
+  ua:   { color: '#d0b72a', name: () => '乌克兰', mapName: () => '乌克兰' },
+  by:   { color: '#8fc577', name: () => '白俄罗斯共和国', mapName: () => '白俄罗斯' },
+  md:   { color: '#8361d1', name: () => '摩尔多瓦共和国', mapName: () => '摩尔多瓦' },
+  ee:   { color: '#bb61d1', name: () => '爱沙尼亚共和国', mapName: () => '爱沙尼亚' },
   lv:   { color: '#9a4a6a', name: () => '拉脱维亚共和国', mapName: () => '拉脱维亚' },
-  lt:   { color: '#e08a3a', name: () => '立陶宛共和国', mapName: () => '立陶宛' },
-  ge:   { color: '#8a6ab0', name: () => '格鲁吉亚共和国', mapName: () => '格鲁吉亚' },
-  am:   { color: '#c98a6a', name: () => '亚美尼亚共和国', mapName: () => '亚美尼亚' },
-  az:   { color: '#3a9e8a', name: () => '阿塞拜疆共和国', mapName: () => '阿塞拜疆' },
-  kz:   { color: '#4ab4cc', name: () => '哈萨克斯坦共和国', mapName: () => '哈萨克斯坦' },
-  uz:   { color: '#5f8f4f', name: () => '乌兹别克斯坦共和国', mapName: () => '乌兹别克斯坦' },
+  lt:   { color: '#d98cc2', name: () => '立陶宛共和国', mapName: () => '立陶宛' },
+  ge:   { color: '#6060be', name: () => '格鲁吉亚共和国', mapName: () => '格鲁吉亚' },
+  am:   { color: '#c58f77', name: () => '亚美尼亚共和国', mapName: () => '亚美尼亚' },
+  az:   { color: '#64b143', name: () => '阿塞拜疆共和国', mapName: () => '阿塞拜疆' },
+  kz:   { color: '#369ba6', name: () => '哈萨克斯坦共和国', mapName: () => '哈萨克斯坦' },
+  uz:   { color: '#61d199', name: () => '乌兹别克斯坦共和国', mapName: () => '乌兹别克斯坦' },
   tm:   { color: '#d4b88a', name: () => '土库曼斯坦', mapName: () => '土库曼斯坦' },
-  kg:   { color: '#d06080', name: () => '吉尔吉斯斯坦共和国', mapName: () => '吉尔吉斯斯坦' },
+  kg:   { color: '#bcdcbc', name: () => '吉尔吉斯斯坦共和国', mapName: () => '吉尔吉斯斯坦' },
   tj:   { color: '#a89a40', name: () => '塔吉克斯坦共和国', mapName: () => '塔吉克斯坦' },
   // 只用于人物的国籍，不上地图
-  jp:   { color: '#d8d0c8', name: () => '日本', mapName: () => '日本' },
+  jp:   { color: '#e2a4ac', name: () => '日本', mapName: () => '日本' },
   gb:   { color: '#8fa0b8', name: () => '英国', mapName: () => '英国' },
-  at:   { color: '#d8c8c8', name: () => '奥地利', mapName: () => '奥地利' },
+  at:   { color: '#e08890', name: () => '奥地利', mapName: () => '奥地利' },
 };
 
 // 种子点：每个加盟共和国一个（在首都），另有三处单独标斜线的地区；地块一律按 UNIT_OVERRIDES 归属，不靠“最近”
@@ -110,7 +110,7 @@ const KURIL = decl('苏联管辖；日本主张对择捉、国后、色丹、齿
 
 const SNAPSHOTS = [
   // 开局：1990 年初，十五个加盟共和国都在苏联之内
-  [1990, 1, [['ussr', '*'], ['ussr', '南千岛群岛', KURIL]]],
+  [1990, 1, [['ussr', '*'], ['ussr', '南千岛群岛', KURIL], ['ussr', '爱沙尼亚 拉脱维亚 立陶宛', decl('1940 年并入苏联；美国等国不承认这一并入')]]],
   [1990, md(3, 11), [['ussr', '立陶宛', decl('1990 年 3 月 11 日宣布恢复独立，苏联当时不承认')]]],
   [1990, md(3, 30), [['ussr', '爱沙尼亚', decl('1990 年 3 月 30 日宣布进入恢复独立的过渡期')]]],
   [1990, md(5, 4), [['ussr', '拉脱维亚', decl('1990 年 5 月 4 日通过恢复独立宣言，设过渡期')]]],
