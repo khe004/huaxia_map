@@ -387,11 +387,11 @@ rootT.append('g').selectAll('path').data(GEO.lk.features.filter(f => !(f.propert
 rootT.append('g').selectAll('path').data(GEO.rv.features).join('path')
   .attr('class', d => 'river' + (d.properties.m ? ' major' : '')).call(setD)
   .append('title').text(d => d.properties.n);
-// 线状图层（books/_lines.js，构建时按本卷年代注入 LINES）：长城与边墙、运河、道路、丝路、航线，按当前时刻显示 y[0] ≤ t < y[1] + 1 的各条，可在页头关掉
+// 线状图层（books/_lines.js，构建时按本卷年代注入 LINES）：长城与边墙、运河、道路、丝路、航线，按当前时刻显示 y[0] ≤ t < y[1] + 1 的各条（带 x 的到 y[1] 为止），可在页头关掉
 const LK = { wall: '长城', canal: '运河', road: '道路', silk: '丝路', sea: '航线' };
 const lineName = (l, t) => { if (typeof l.n === 'string') return l.n; let n = l.n[0][1]; for (const [yy, nn] of l.n) if (yy <= t + 1e-9) n = nn; return n; };
 const yrTxt = y => (y < 0 ? '前' + -y : '' + y);
-const lineOn = (l, t) => l.y[0] <= t + 1e-9 && t < l.y[1] + 1;
+const lineOn = (l, t) => l.y[0] <= t + 1e-9 && t < l.y[1] + (l.x ? 0 : 1);  // x：被后继线路在 y[1] 年接替，该年起不再画
 const lineG = rootT.append('g').attr('class', 'lines').selectAll('g').data(LINES).join('g').attr('class', d => 'ln ln-' + d.k);
 lineG.each(function (d) {
   const g = d3.select(this), dd = { type: 'MultiLineString', coordinates: d.p };

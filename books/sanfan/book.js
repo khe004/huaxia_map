@@ -95,7 +95,7 @@ const FACTIONS = {
   lechao:    { color: '#8fb3d9', realm: 'fan', mapName: () => '安南', name: () => '安南（黎氏，郑氏专权）' },
   zhancheng: { color: '#d4a03c', realm: 'fan', mapName: () => '占城', name: () => '占城' },
   zhenla:    { color: '#7fa98b', realm: 'fan', mapName: () => '真腊', name: () => '真腊' },
-  dongyu:     { color: '#b45f8a', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
+  dongyu:     { color: '#cf70a8', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
   ruokai:     { color: '#6f9fb8', realm: 'fan', mapName: () => '若开', name: () => '若开（阿拉干）' },
 };
 
