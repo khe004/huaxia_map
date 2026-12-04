@@ -41,16 +41,27 @@ const liveN = n => EVENTS.filter(e => e.who.includes(n) && !(e.post || []).inclu
     let i = src.indexOf('{', start), d = 0, q = null, key = '', expectKey = true; const seen = new Set();
     for (; i < src.length; i++) { const ch = src[i];
       if (q) { if (ch === '\\') { i++; continue; } if (ch === q) { q = null; } else if (d === 1 && expectKey) key += ch; continue; }
-      if (ch === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); continue; }
+      if (ch === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; }
+      if (ch === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i + 2); if (i < 0) break; i++; continue; }
       if (ch === "'" || ch === '"' || ch === '`') { q = ch; if (d === 1 && expectKey) key = ''; continue; }
       if ('{[('.includes(ch)) { d++; continue; } if ('}])'.includes(ch)) { if (--d === 0) break; continue; }
       if (d !== 1) continue;
       if (ch === ':' && expectKey) { const k = key.trim(); if (k) seen.has(k) ? problems.push(`${label} 的「${k}」重复定义`) : seen.add(k); expectKey = false; key = ''; continue; }
       if (ch === ',') { expectKey = true; key = ''; continue; }
-      if (expectKey && /[\w$一-鿿]/.test(ch)) key += ch;
+      if (expectKey && /[\p{L}\p{N}_$]/u.test(ch)) key += ch;
     } };
   for (const [re, label] of [[/\nconst FACTIONS = \{/, 'FACTIONS'], [/\nconst UNIT_OVERRIDES = \{/, 'UNIT_OVERRIDES'], [/\n  outer: \{/, 'BOOK.outer']]) {
-    const m = re.exec(bookSrc); if (m) dupKeys(bookSrc, m.index, label); } }
+    const m = re.exec(bookSrc); if (m) dupKeys(bookSrc, m.index, label); }
+  // 列国舆图的 UNIT_OVERRIDES 写成 Object.fromEntries([[种子, [拼块名…]], …].flatMap(…))：同一拼块名列了两次时后一个覆盖前一个
+  const fe = /\nconst UNIT_OVERRIDES = Object\.fromEntries\(\[/.exec(bookSrc);
+  if (fe) { const seen = new Map(); let d = 0, q = null, str = '';
+    for (let i = fe.index + fe[0].length - 1; i < bookSrc.length; i++) { const ch = bookSrc[i];
+      if (q) { if (ch === '\\') { str += bookSrc[++i]; continue; } if (ch === q) { q = null; if (d === 3) { seen.has(str) ? problems.push(`UNIT_OVERRIDES 的拼块「${str}」重复列出`) : seen.set(str, 1); } } else str += ch; continue; }
+      if (ch === '/' && bookSrc[i + 1] === '/') { i = bookSrc.indexOf('\n', i); if (i < 0) break; continue; }
+      if (ch === '/' && bookSrc[i + 1] === '*') { i = bookSrc.indexOf('*/', i + 2); if (i < 0) break; i++; continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { q = ch; str = ''; continue; }
+      if (ch === '[') d++; else if (ch === ']' && --d === 0) break;
+    } } }
 // 阶段按闭区间 [起年, 止年] 归入事件，相邻阶段不能共用同一年，否则该年的事件在大事记里出现两次
 PHASES.forEach((ph, i) => { if (i && ph[0] <= PHASES[i - 1][1]) problems.push(`阶段「${PHASES[i - 1][2]}」与「${ph[2]}」在 ${ph[0]} 年重叠`); });
 // 不落在任何阶段里的事件不会出现在大事记中（阶段之间留了空档）

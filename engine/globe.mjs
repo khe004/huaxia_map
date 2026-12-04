@@ -72,6 +72,9 @@ export function globeData(SERIES) {
     // 卷的地域半径：着色拼块质心到中心的最大角距离（度），全球卷大、地区卷小，选卷时按它把距离归一
     const ds = []; L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; ds.push(gdist(ctr, U[a.i].c)); });
     ds.sort((a, b) => a - b); const rad = Math.round(ds.length ? ds[ds.length - 1] : 20);
+    // 卷的覆盖范围：着色拼块质心所在的 5° 经纬格（含四周一圈），选卷时先看焦点是否落在卷的覆盖范围内
+    const grid = new Set(); L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; const [lo, la] = U[a.i].c, y0 = Math.floor((la + 90) / 5), x0 = Math.floor((lo + 180) / 5);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const y = y0 + dy; if (y >= 0 && y < 36) grid.add(y * 72 + (x0 + dx + 72) % 72); } });
     // 城邑：[名随年, 经, 纬, 都城（1 或 [[阈值, 0|1], …]）, 今地]
     const cities = X.CITIES.map(C => [C.n, r2(C.ll[0]), r2(C.ll[1]), C.cap || 0, C.m || '']);
     // 底图范围以外的周边陆地（拓扑 nb）按 BOOK.outer 上色：[[nb 序号, [[时刻, 势力], …]], …]（与引擎的 outerOf 同一规则）
@@ -82,7 +85,7 @@ export function globeData(SERIES) {
       NBN.forEach((m, k) => { if (m === n) outer.push([k, seq]); });
     }
     const vi = vols.length;
-    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0: r3(t0), t1: r3(t1), c: ctr, r: rad, bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
+    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0: r3(t0), t1: r3(t1), c: ctr, r: rad, g: [...grid].sort((a, b) => a - b), bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
     for (const e of X.EVENTS) events.push([vi, e.y, Math.floor(e.mo), e.t, r2(e.ll[0]), r2(e.ll[1]), e.k]);
   }));
   const topo = BMS.map(TOPO);
