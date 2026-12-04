@@ -33,6 +33,7 @@ for (const f of rd('ne_10m_admin_0_countries.geojson').features) {
 }
 
 const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sa-'));
+process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));   // 退出时清掉临时目录
 const all = { type: 'FeatureCollection', features: [...units.map(f => ({ ...f, properties: { ...f.properties, k: 'u' } })), ...nb.map(f => ({ ...f, properties: { ...f.properties, k: 'nb' } }))] };
 fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all));
 console.log('拼块', units.length, '· 范围外', nb.length);

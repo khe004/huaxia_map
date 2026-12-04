@@ -12,6 +12,7 @@ const OUT = path.join(__dirname, '..', 'basemaps', 'dongya');
 const rd = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const MS = path.join(__dirname, 'node_modules', '.bin', 'mapshaper');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'dy-'));
+process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));   // 退出时清掉临时目录
 
 const CN = { CHN: '中国', TWN: '中国台湾', HKG: '中国香港', MAC: '中国澳门', MNG: '蒙古', PRK: '朝鲜', KOR: '韩国', JPN: '日本', VNM: '越南', LAO: '老挝', KHM: '柬埔寨',
   THA: '泰国', MYS: '马来西亚', SGP: '新加坡', BRN: '文莱', IDN: '印度尼西亚', PHL: '菲律宾', TLS: '东帝汶', MMR: '缅甸' };

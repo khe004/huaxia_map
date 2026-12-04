@@ -153,7 +153,8 @@ const CONF = {{CONF}};
   const fy = y => (y < 0 ? '前 ' + -y : '' + y);
   let G;
   try { G = await (await fetch(CONF.data)).json(); } catch (e) { $('#ld').textContent = '疆域数据没有载入：' + e.message; return; }
-  const V = G.vols, SER = G.series.map((s, i) => ({ ...s, ...CONF.series[i] }));
+  const V = G.vols; V.forEach(v => { v.G = new Set(v.g || []); });
+  const SER = G.series.map((s, i) => ({ ...s, ...CONF.series[i] }));
   const KN = { war: '战事', pol: '政事', dip: '外交', eco: '民生', cul: '文化' };
 
   // 与引擎一致：面积超过半球的多边形是绕向反了，翻过来
@@ -240,7 +241,7 @@ const CONF = {{CONF}};
         float cz = sqrt(1.0 - r2); float lam = atan(q.x, cz), phi = asin(clamp(q.y, -1.0, 1.0));
         float x = cos(phi) * cos(lam), y = cos(phi) * sin(lam), z = sin(phi);
         float cp = cos(rot.y), sp = sin(rot.y);
-        float lon = atan(y, x * cp + z * sp) - rot.x, lat = asin(clamp(z * cp - x * sp, -1.0, 1.0));
+        float xx = x * cp + z * sp; float lon = (abs(y) + abs(xx) < 1e-6 ? 0.0 : atan(y, xx)) - rot.x, lat = asin(clamp(z * cp - x * sp, -1.0, 1.0));
         lon = degrees(lon); lat = degrees(lat); lon = mod(lon + 180.0, 360.0) - 180.0;
         vec4 c = hasW > 0.5 ? texture2D(tw, vec2((lon + 180.0) / 360.0, (90.0 - lat) / 180.0)) : vec4(0.0);
         if (hasH > 0.5) {
@@ -280,6 +281,11 @@ const CONF = {{CONF}};
   }
   const TW = G.terrain.world || {}, tsrc = f => f && CONF.terrain + f;
   const GL = [terrainGL(GC[0], tsrc(TW.base), tsrc(G.terrain.base)), terrainGL(GC[1], tsrc(TW.relief), tsrc(G.terrain.relief))];
+  // 显卡上下文丢失（休眠唤醒、驱动重置）后重建地形着色器与贴图
+  [[0, TW.base, G.terrain.base], [1, TW.relief, G.terrain.relief]].forEach(([i, w, h]) => {
+    GC[i].addEventListener('webglcontextlost', e => e.preventDefault());
+    GC[i].addEventListener('webglcontextrestored', () => { GL[i] = terrainGL(GC[i], tsrc(w), tsrc(h)); draw(); });
+  });
 
   function resize() {
     const r = cv[4].getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -292,7 +298,10 @@ const CONF = {{CONF}};
   // —— 年份、焦点与选卷
   const focus = () => [-rot[0], -rot[1]];
   const dist = (a, b) => d3.geoDistance(a, b) * 180 / Math.PI;
-  function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span; return dist(f, v.c) - 5 * Math.max(0, mid); }
+  // 选卷：焦点落在卷的覆盖范围（着色拼块所在的 5° 格）内的卷优先，其中地域半径小的专卷优先于全球卷；都不覆盖时取地域中心最近的卷
+  const cellOf = f => { const y = Math.floor((f[1] + 90) / 5), x = Math.floor((((f[0] + 180) % 360 + 360) % 360) / 5); return Math.min(35, Math.max(0, y)) * 72 + x; };
+  function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span, r = Math.max(8, v.r || 20), d = dist(f, v.c);
+    return (v.G.has(cellOf(f)) ? r / 4 + Math.min(10, d * 10 / r) : 60 + d) - 5 * Math.max(0, mid); }
   let picks = [];
   function choose() {
     const f = focus();
@@ -308,7 +317,8 @@ const CONF = {{CONF}};
   let layers = [];
   const T = () => Y + 0.5;
   function layerFor(vi) {
-    const v = V[vi], t = T(), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
+    // 卷末那一年取卷末时刻（年中取不到岁末的快照，如 1949 年底的渡江卷）；卷首那一年不早于卷首时刻
+    const v = V[vi], t = Math.floor(v.t1) === Y ? v.t1 : Math.max(T(), v.t0), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
     v.assign.forEach((j, ui) => {
       if (j < 0 || !B.units[ui]) return;
       const fk = st[j]; if (!fk || fk === 'x') return;
@@ -351,9 +361,11 @@ const CONF = {{CONF}};
     // 同一卷里两个势力同名（如宁汉分裂时的两个国民政府、两个刚果）是有意分开的，不合并
     const best = new Map(), inLayers = new Map();
     layers.forEach((L, li) => { L.amb = new Set(); const fks = new Map();
-      for (const lb of L.labels) { const n = canon(lb.name); if (!fks.has(n)) fks.set(n, new Set()); fks.get(n).add(lb.fk); if (!inLayers.has(n)) inLayers.set(n, new Set()); inLayers.get(n).add(li); }
+      // 只画在底图外周边陆地（BOOK.outer）的势力没有标签，也算进来，好与别卷同名势力统一取色
+      const named = [...L.labels.map(lb => [lb.name, lb.fk]), ...[...L.byFac].filter(([, o]) => o.name && o.gs.length && !o.us.length).map(([fk, o]) => [o.name, fk])];
+      for (const [nm, fk] of named) { const n = canon(nm); if (!fks.has(n)) fks.set(n, new Set()); fks.get(n).add(fk); if (!inLayers.has(n)) inLayers.set(n, new Set()); inLayers.get(n).add(li); }
       for (const [n, fs] of fks) if (fs.size > 1) L.amb.add(n); });
-    for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (L.amb.has(n) || inLayers.get(n).size < 2) continue; if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
+    for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (L.amb.has(n) || (inLayers.get(n) || new Set()).size < 2) continue; if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
     for (const L of layers) {
       // 不标名的势力（各卷对本区域以外的周边部族、附庸等只着色不标名，如西方卷的漠北、草原诸部）另记为“弱”着色：
       // 先画各层的弱着色，再画有名势力，这样别的合集在同一地方画的有名势力（如华夏卷的元、鞑靼）总能盖住它，不会一地两色
@@ -462,7 +474,7 @@ const CONF = {{CONF}};
     c4.beginPath();
     for (const [a, b] of [[[-9, 0], [-3, 0]], [[3, 0], [9, 0]], [[0, -9], [0, -3]], [[0, 3], [0, 9]]]) { c4.moveTo(W / 2 + a[0], H / 2 + a[1]); c4.lineTo(W / 2 + b[0], H / 2 + b[1]); }
     c4.strokeStyle = C.seal; c4.lineWidth = 1.6; c4.stroke();
-    const [lo, la] = f, lo2 = ((lo + 540) % 360) - 180;
+    const [lo, la] = f, lo2 = wrapLon(lo);
     $('#fb').textContent = '焦点 ' + (la >= 0 ? '北纬 ' : '南纬 ') + Math.abs(la).toFixed(1) + '°　' + (lo2 >= 0 ? '东经 ' : '西经 ') + Math.abs(lo2).toFixed(1) + '°';
   }
 
@@ -528,16 +540,17 @@ const CONF = {{CONF}};
     timer = setInterval(() => { if (Y >= Y1) return stop(); let y = Y + +$('#spd').value; if (Y < 0 && y >= 0) y += 1; setYear(y); }, 700); });
 
   // —— 转动：拖动改经纬，滚轮/双指缩放（d3.zoom 只用来取手势增量）；点一下（没拖动）选事件点
-  let last = d3.zoomIdentity.scale(zoomK), raf = 0;
+  let last = d3.zoomIdentity.scale(zoomK), raf = 0, dragged = 0, dragEnd = 0;
   const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi; choose(); if ((active && active.vi) !== before) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
   const zoom = d3.zoom().scaleExtent([0.8, 14]).on('zoom', ev => {
     const t = ev.transform, dk = t.k / last.k;
     if (Math.abs(dk - 1) > 1e-6) zoomK = t.k;
-    else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); }
+    else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); dragged += Math.abs(t.x - last.x) + Math.abs(t.y - last.y); }
     last = t; redraw();
-  }).on('end', saveHash);
+  }).on('start', () => { dragged = 0; }).on('end', () => { if (dragged > 4) dragEnd = Date.now(); saveHash(); });
   const sel4 = d3.select(cv[4]).call(zoom).call(zoom.transform, last).on('dblclick.zoom', null);
   cv[4].addEventListener('click', ev => {
+    if (Date.now() - dragEnd < 300) return;   // 拖动转球松手时不当作点选事件点
     const r = cv[4].getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     let best = null, bd = 100; for (const [hx, hy, e] of hits) { const d = (hx - x) ** 2 + (hy - y) ** 2; if (d < bd) { bd = d; best = e; } }
     if (best) showEvent(best);
@@ -554,7 +567,17 @@ const CONF = {{CONF}};
   $('#oth').addEventListener('click', e => { const b = e.target.closest('button[data-vi]'); if (b) flyTo(V[+b.dataset.vi].c); });
 
   // —— 地址：#y=年份&ll=经,纬&k=缩放，复制地址可回到这一视角（artifact 查看器里不生效，不影响使用）
-  function saveHash() { try { history.replaceState(null, '', '#y=' + Y + '&ll=' + (-rot[0]).toFixed(1) + ',' + (-rot[1]).toFixed(1) + '&k=' + zoomK.toFixed(2)); } catch (e) {} }
+  const wrapLon = x => ((x + 180) % 360 + 360) % 360 - 180;
+  function saveHash() { try { history.replaceState(null, '', '#y=' + Y + '&ll=' + wrapLon(-rot[0]).toFixed(1) + ',' + (-rot[1]).toFixed(1) + '&k=' + zoomK.toFixed(2)); } catch (e) {} }
+  // 手动改地址栏的 #y=…&ll=…&k=…（或从卷页再点“地球”）时跳到该年份与视角
+  window.addEventListener('hashchange', () => {
+    try {
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('y') && !isNaN(+h.get('y')) && +h.get('y') !== Y) setYear(+h.get('y'));
+      if (h.get('ll')) { const [a, b] = h.get('ll').split(',').map(Number); if (isFinite(a) && isFinite(b)) flyTo([a, b]); }
+      if (h.get('k') && +h.get('k') > 0) sel4.call(zoom.scaleTo, Math.min(14, Math.max(0.8, +h.get('k'))));
+    } catch (e) {}
+  });
   // —— 主题
   const retheme = () => { readColors(); rebuild(); draw(); panel(); document.querySelectorAll('#strip .lane').forEach((l, si) => l.style.setProperty('--sc', scol(si))); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
