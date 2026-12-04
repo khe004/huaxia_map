@@ -60,21 +60,21 @@ const FACTIONS = {
   arabs:      { color: '#e8d0a8', name: () => '阿拉伯诸部', mapName: () => '阿拉伯诸部' },
   mecca:      { color: '#c89a50', name: () => '麦加（古莱什部落）', mapName: () => '麦加' },
   caliph:     { color: '#2a7a4a', name: t => (t < 632.416 ? '麦地那（穆罕默德）' : t < 634.583 ? '哈里发国（艾布·伯克尔）' : t < 644.833 ? '哈里发国（欧麦尔）' : t < 656.416 ? '哈里发国（奥斯曼）' : t < 661.0 ? '哈里发国（阿里）' : t < 661.5 ? '哈里发国' : '倭马亚王朝（穆阿维叶）'), mapName: t => (t < 632.416 ? '麦地那' : '哈里发国') },
-  muawiya:    { color: '#6aa070', name: () => '叙利亚与埃及（穆阿维叶）', mapName: () => '穆阿维叶' },
+  muawiya:    { color: '#87b572', name: () => '叙利亚与埃及（穆阿维叶）', mapName: () => '穆阿维叶' },
   lombards:   { color: '#6a9a4a', name: t => (t < 572.416 ? '伦巴第王国（阿尔博因）' : '伦巴第王国'), mapName: () => '伦巴第王国' },
   goths:      { color: '#8aa060', name: () => '西哥特王国', mapName: () => '西哥特' },
   suebi:      { color: '#c06a90', name: () => '苏维汇王国', mapName: () => '苏维汇' },
-  franks:     { color: '#5a8ac0', name: () => '法兰克诸王国', mapName: () => '法兰克王国' },
-  mauri:      { color: '#c8b088', name: () => '摩尔人诸王国', mapName: () => '摩尔人' },
-  libyes:     { color: '#d0d8b8', name: () => '利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
+  franks:     { color: '#4f77e1', name: () => '法兰克诸王国', mapName: () => '法兰克王国' },
+  mauri:      { color: '#fbc8c5', name: () => '摩尔人诸王国', mapName: () => '摩尔人' },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   germani:    { color: '#a8c0d8', name: () => '易北河外的日耳曼诸部', mapName: () => '日耳曼' },
   saxons:     { color: '#7a6a50', name: () => '盎格鲁—撒克逊诸王国', mapName: () => '盎格鲁—撒克逊' },
   britons:    { color: '#9090c0', name: () => '不列颠人', mapName: () => '不列颠' },
   britanni:   { color: '#986088', name: () => '不列颠北部诸王国', mapName: () => '不列颠北部' },
   caledonii:  { color: '#8070c0', name: () => '皮克特人', mapName: () => '皮克特' },
-  gepids:     { color: '#78c0c8', name: () => '格皮德王国', mapName: () => '格皮德' },
+  gepids:     { color: '#55c5c8', name: () => '格皮德王国', mapName: () => '格皮德' },
   avars:      { color: '#3a3a6a', name: () => '阿瓦尔汗国', mapName: () => '阿瓦尔' },
-  slavs:      { color: '#b8a8d8', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
+  slavs:      { color: '#a5b8ff', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
   samo:       { color: '#9078b0', name: () => '萨摩的斯拉夫王国', mapName: () => '萨摩' },
   bulgars:    { color: '#5a4a3a', name: t => (t < 632.333 ? '保加尔诸部' : '大保加利亚（库布拉特）'), mapName: t => (t < 632.333 ? '保加尔' : '大保加利亚') },
   caucasus:   { color: '#bca4a4', name: () => '高加索伊比利亚与阿尔巴尼亚', mapName: () => '高加索诸部', hideLabel: () => true },
@@ -114,7 +114,10 @@ const SEEDS_RAW = `
 x|爱尔兰|-6.7,54.6
 `;
 
-const UNIT_OVERRIDES = { 'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  'As Suways': '培琉喜阿姆', Braunschweig: '日耳曼', Mittelfranken: '赫西尼亚', 'Severnobačka oblast': '蒂萨平原', 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原', Münster: '北海日耳曼', 'Zuidwest-Drenthe': '北海日耳曼', 'Zuidoost-Friesland': '北海日耳曼', 'Noord-Friesland': '北海日耳曼', Mittelburgenland: '潘诺尼亚', 'Komárom-Esztergom': '潘诺尼亚' };
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]
 const SNAPSHOTS = [
@@ -172,8 +175,6 @@ const SNAPSHOTS = [
   [630, 10, [['caliph', '杜马']]],
   // “代表团之年”，半岛各部归附
   [631, 6, [['caliph', '纳季德 叶麻麦 哈萨 阿曼 纳季兰']]],
-  // 库布拉特建立大保加利亚
-  [632, 5, [['bulgars', '斯基泰 萨尔马提亚']]],
   // 穆罕默德死后半岛各部背离
   [632, 9, [['arabs', '纳季德 叶麻麦 哈萨 阿曼 也门 哈德拉毛']]],
   // 叶麻麦之战以后，叛教战争结束

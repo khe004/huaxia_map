@@ -75,7 +75,7 @@ const FACTIONS = {
   galli:      { color: '#9ab07a', name: () => '高卢诸部（凯尔特人）', mapName: () => '高卢诸部' },
   aedui:      { color: '#c8b070', name: () => '埃杜伊人（“罗马人民的兄弟”）', mapName: () => '埃杜伊' },
   helvetii:   { color: '#b8c8e0', name: () => '赫尔维蒂人', mapName: () => '赫尔维蒂' },
-  belgae:     { color: '#7a8a4a', name: () => '比利时高卢诸部（内尔维人、雷米人、特雷维里人等）', mapName: () => '比利时诸部' },
+  belgae:     { color: '#596c37', name: () => '比利时高卢诸部（内尔维人、雷米人、特雷维里人等）', mapName: () => '比利时诸部' },
   armorici:   { color: '#6a98a8', name: () => '阿莫里卡诸部', mapName: () => '阿莫里卡' },
   aquitani:   { color: '#e8c8c8', name: () => '阿奎塔尼人', mapName: () => '阿奎塔尼' },
   arverni:    { color: '#5a7a30', name: () => '维钦托利的高卢联军', mapName: () => '维钦托利' },
@@ -88,7 +88,7 @@ const FACTIONS = {
   massyli:    { color: '#c08a40', name: t => (t < -45.75 ? '努米底亚（希耶姆普萨尔二世、尤巴一世）' : '努米底亚'), mapName: () => '努米底亚' },
   mauri:      { color: '#f8a078', name: () => '毛里塔尼亚王国', mapName: () => '毛里' },
   libyes:     { color: '#d0d8b8', name: () => '盖图利人、加拉曼特人等利比亚诸部', mapName: () => '利比亚诸部', hideLabel: () => true },
-  ptolemy:    { color: '#d9b84a', name: t => (t < -46.834 ? '托勒密埃及（托勒密十二世及其子女）' : '托勒密埃及（克娄巴特拉七世）'), mapName: () => '托勒密埃及' },
+  ptolemy:    { color: '#dcb830', name: t => (t < -46.834 ? '托勒密埃及（托勒密十二世及其子女）' : '托勒密埃及（克娄巴特拉七世）'), mapName: () => '托勒密埃及' },
   seleucid:   { color: '#3f8a5a', name: () => '塞琉古王国（安条克十三世）', mapName: () => '塞琉古' },
   judaea:     { color: '#e0d080', name: t => (t < -62.584 ? '犹太（哈斯蒙尼王朝）' : '犹太（许尔堪二世，罗马附庸）'), mapName: () => '犹太', of: t => (t >= -62.584 ? 'rome' : null) },
   nabataea:   { color: '#f0c8a0', name: () => '纳巴泰人', mapName: () => '纳巴泰' },
@@ -98,7 +98,7 @@ const FACTIONS = {
   poleis:     { color: '#d4dce4', name: () => '希腊诸城邦', mapName: () => '希腊诸城', hideLabel: () => true },
   thraces:    { color: '#b8b060', name: () => '色雷斯诸部', mapName: () => '色雷斯' },
   bithynia:   { color: '#9c6fa0', name: () => '比提尼亚（尼科美德四世）', mapName: () => '比提尼亚' },
-  pontus:     { color: '#b5654a', name: () => '本都（米特拉达梯六世）', mapName: () => '本都' },
+  pontus:     { color: '#935924', name: () => '本都（米特拉达梯六世）', mapName: () => '本都' },
   cappadocia: { color: '#d8a86e', name: () => '卡帕多西亚王国', mapName: () => '卡帕多西亚', of: 'rome' },
   galatia:    { color: '#808060', name: t => (t < -65.584 ? '加拉太人（迁入小亚细亚的凯尔特人）' : '加拉太（德奥塔鲁斯）'), mapName: () => '加拉太', of: t => (t >= -65.584 ? 'rome' : null) },
   piratae:    { color: '#4a4a6a', name: () => '西里西亚海盗', mapName: () => '海盗' },
@@ -110,7 +110,7 @@ const FACTIONS = {
   caucasus:   { color: '#bca4a4', name: () => '科尔基斯与高加索诸部', mapName: () => '高加索诸部', hideLabel: () => true },
   bosporus:   { color: '#c090c0', name: t => (t < -62.5 ? '博斯普鲁斯王国' : '博斯普鲁斯（法纳西斯二世）'), mapName: () => '博斯普鲁斯', of: t => (t >= -62.5 && t < -47.084 ? 'rome' : null) },
   scythae:    { color: '#9aa0a8', name: () => '斯基泰人', mapName: () => '斯基泰' },
-  sarmatae:   { color: '#b0a8c8', name: () => '萨尔马提亚人', mapName: () => '萨尔马提亚' },
+  sarmatae:   { color: '#c4ade6', name: () => '萨尔马提亚人', mapName: () => '萨尔马提亚' },
   wild:       { color: '#e6e2d6', name: () => '沙漠中的部族', mapName: () => '', hideLabel: () => true },
   // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色
   x:          { color: '#e6e2d6', blank: true, name: () => '', mapName: () => '', hideLabel: () => true },
@@ -143,7 +143,11 @@ const SEEDS_RAW = `
 x|爱尔兰|-6.7,54.6
 `;
 // 雷焦卡拉布里亚按质心会归入海峡对岸的墨西拿，指定归布鲁提乌姆；伊拉克几个跨底格里斯河、幼发拉底河的二级行政区按河岸指定；格拉鲁斯、图尔高在莱茵河以南，归赫尔维蒂
-const UNIT_OVERRIDES = { 'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原' };
+const UNIT_OVERRIDES = {
+  // 苏格兰西岸的拼块离爱尔兰种子更近，归回苏格兰
+  'South Ayrshire': '喀里多尼亚',
+  'Lochaber, Skye & Lochalsh, Arran & Cumbrae and Argyll & Bute': '喀里多尼亚',
+  'Reggio di Calabria': '布鲁提乌姆', 'Peiraias, Nisoi': '阿提卡', Glarus: '赫尔维蒂', Thurgau: '赫尔维蒂', Khanaqin: '阿迪亚贝尼', 'Al-Hatra': '幼发拉底中游', 'Al-Rifai': '巴比伦尼亚', 'Al-Rutba': '帕尔米拉', Sinjar: '幼发拉底中游', 'Timiş': '蒂萨平原', 'Severnobanatska oblast': '蒂萨平原' };
 
 
 // 疆域变迁：[年, 月, [[势力, '种子名 / @分组 / #势力 / *'], ...]]

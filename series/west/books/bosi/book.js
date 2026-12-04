@@ -64,7 +64,7 @@ const BOOK = {
 
 const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
-  assur:      { color: '#c06070', name: () => '亚述（哈兰残余）', mapName: () => '亚述' },
+  assur:      { color: '#ab344c', name: () => '亚述（哈兰残余）', mapName: () => '亚述' },
   babylon:    { color: '#2a3a80', name: () => '新巴比伦王国', mapName: () => '巴比伦' },
   media:      { color: '#6a8a4a', name: () => '米底王国', mapName: () => '米底' },
   persia:     { color: '#9a70b8', name: t => (t < -549.584 ? '波斯（安善王国，米底的属国）' : '波斯帝国（阿契美尼德王朝）'), mapName: () => '波斯', of: t => (t < -549.584 ? 'media' : null) },

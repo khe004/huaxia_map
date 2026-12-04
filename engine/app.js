@@ -489,6 +489,9 @@ const PAN = (() => {
   // 有全球陆地时可以拖到底图范围以外：放宽到全球陆地的投影范围，但不超过底图四周各 1.5 倍
   if (WORLD_LAND) { const b = path.bounds(WORLD_LAND);
     p = [[Math.min(p[0][0], Math.max(b[0][0], -1.5 * W)), Math.min(p[0][1], Math.max(b[0][1], -1.5 * H))], [Math.max(p[1][0], Math.min(b[1][0], 2.5 * W)), Math.max(p[1][1], Math.min(b[1][1], 2.5 * H))]]; }
+  // 本卷事件点（如白令海峡、夏威夷）超出上面范围时也放宽到能拖过去（四周留 60）
+  const ev = EVENTS.filter(e => e.ll).map(e => proj(e.ll)).filter(q => q && isFinite(q[0]) && isFinite(q[1]));
+  if (ev.length) p = [[Math.min(p[0][0], ...ev.map(q => q[0] - 60)), Math.min(p[0][1], ...ev.map(q => q[1] - 60))], [Math.max(p[1][0], ...ev.map(q => q[0] + 60)), Math.max(p[1][1], ...ev.map(q => q[1] + 60))]];
   if (!B.view) return p;
   const ps = B.view.map(c => proj(c)), xs = ps.map(q => q[0]), ys = ps.map(q => q[1]);
   return [[Math.min(p[0][0], ...xs), Math.min(p[0][1], ...ys)], [Math.max(p[1][0], ...xs), Math.max(p[1][1], ...ys)]];
