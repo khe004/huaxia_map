@@ -66,7 +66,7 @@ const FACTIONS = {
   suebi:      { color: '#c06a90', name: () => '苏维汇王国', mapName: () => '苏维汇' },
   franks:     { color: '#4f77e1', name: () => '法兰克诸王国', mapName: () => '法兰克王国' },
   mauri:      { color: '#fbc8c5', name: () => '摩尔人诸王国', mapName: () => '摩尔人' },
-  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   germani:    { color: '#a8c0d8', name: () => '易北河外的日耳曼诸部', mapName: () => '日耳曼' },
   saxons:     { color: '#7a6a50', name: () => '盎格鲁—撒克逊诸王国', mapName: () => '盎格鲁—撒克逊' },
   britons:    { color: '#9090c0', name: () => '不列颠人', mapName: () => '不列颠' },

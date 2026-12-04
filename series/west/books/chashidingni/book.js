@@ -76,7 +76,7 @@ const FACTIONS = {
   avars:      { color: '#3a3a6a', name: () => '阿瓦尔人', mapName: () => '阿瓦尔' },
   slavs:      { color: '#c0b0e0', name: () => '斯拉夫人', mapName: () => '斯拉夫' },
   persia:     { color: '#5a3a5a', name: t => (t < 531.666 ? '萨珊波斯' : '萨珊波斯（霍斯劳一世）'), mapName: () => '萨珊波斯' },
-  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   caucasus:   { color: '#bca4a4', name: () => '高加索伊比利亚与阿尔巴尼亚', mapName: () => '高加索诸部', hideLabel: () => true },
   bosporus:   { color: '#c090c0', name: () => '博斯普鲁斯', mapName: () => '博斯普鲁斯' },
   // 种子分组 x（爱尔兰）不参与疆域，引擎仍按势力 x 给它的拼块取色，这里定义为不着色

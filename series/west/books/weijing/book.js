@@ -103,7 +103,7 @@ const FACTIONS = {
   rustamids:  { color: '#96d89b', name: () => '鲁斯塔姆王朝', mapName: () => '鲁斯塔姆' },
   idrisids:   { color: '#98a070', name: () => '伊德里斯王朝', mapName: () => '伊德里斯' },
   mauri:      { color: '#fbc8c5', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
-  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   crete:      { color: '#b0d098', name: () => '克里特埃米尔国', mapName: () => '克里特' },
   abbasid:    { color: '#303030', name: () => '阿拔斯王朝', mapName: () => '阿拔斯王朝' },
   georgia:    { color: '#853c59', name: () => '阿布哈兹与伊比利亚诸王国', mapName: () => '阿布哈兹与伊比利亚' },

@@ -111,7 +111,7 @@ const FACTIONS = {
   idrisids:   { color: '#98a070', name: () => '伊德里斯王朝', mapName: () => '伊德里斯' },
   mauri:      { color: '#fbc8c5', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
   almoravids: { color: '#b07848', name: () => '穆拉比特王朝', mapName: () => '穆拉比特' },
-  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
+  libyes:     { color: '#d0d8b8', name: t => (t < 1050 ? '撒哈拉诸部（柏柏尔人）' : '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）'), mapName: () => '撒哈拉诸部', hideLabel: () => true },
   ikhshidids: { color: '#988070', name: () => '伊赫希德王朝', mapName: () => '伊赫希德' },
   hamdanids:  { color: '#506878', name: t => (t < 978.333 ? '哈姆丹王朝（阿勒颇与摩苏尔）' : '阿勒颇埃米尔国'), mapName: t => (t < 978.333 ? '哈姆丹' : '阿勒颇') },
   uqaylids:   { color: '#70a0c8', name: () => '欧盖勒王朝（摩苏尔）', mapName: () => '欧盖勒' },

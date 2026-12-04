@@ -76,7 +76,7 @@ const FACTIONS = {
   pamplona:   { color: '#766810', name: () => '潘普洛纳王国', mapName: () => '潘普洛纳' },
   oldsaxons:  { color: '#a89070', name: () => '大陆撒克逊人', mapName: () => '撒克逊' },
   mauri:      { color: '#fbc8c5', name: () => '柏柏尔诸部', mapName: () => '柏柏尔' },
-  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
+  libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   saxons:     { color: '#7a6a50', name: t => (t < 829.333 ? '盎格鲁—撒克逊诸王国' : '盎格鲁—撒克逊诸王国（威塞克斯称霸）'), mapName: () => '盎格鲁—撒克逊' },
   britons:    { color: '#9090c0', name: () => '不列颠人', mapName: () => '不列颠' },
   britanni:   { color: '#986088', name: () => '不列颠北部诸王国', mapName: () => '不列颠北部' },
