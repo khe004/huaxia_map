@@ -90,14 +90,15 @@ const FACTIONS = {
   tuoba:      { color: '#7a6446', name: () => '代（拓跋部）', mapName: () => '代' },
   yuwen:      { color: '#8c9a6a', name: () => '鲜卑宇文部', mapName: () => '宇文' },
   dingling:   { color: '#7d8a99', name: () => '丁零 · 坚昆' },
-  wusun:      { color: '#5f9e88', name: () => '乌孙' },
-  dayuan:     { color: '#9aa860', name: () => '大宛' },
-  kangju:     { color: '#7f9cc7', name: () => '康居' },
-  yuezhi:     { color: '#c9a0dc', name: () => '贵霜（大月氏）', mapName: () => '贵霜' },
-  qiang:      { color: '#c4917a', name: () => '羌' },
+  wusun:      { color: '#5f9e88', name: t => (t < 450 ? '乌孙' : t < 558 ? '七河诸部（先后附柔然、嚈哒）' : t < 583 ? '西面突厥（室点密、达头）' : '西突厥'), mapName: t => (t < 450 ? '乌孙' : t < 558 ? '七河诸部' : t < 583 ? '西面突厥' : '西突厥') },
+  dayuan:     { color: '#9aa860', name: t => (t < 437 ? '大宛' : '破洛那（大宛）'), mapName: t => (t < 437 ? '大宛' : '破洛那') },
+  kangju:     { color: '#7f9cc7', name: t => (t < 437 ? '康居' : '粟特诸国（康国等）'), mapName: t => (t < 437 ? '康居' : '粟特') },
+  yuezhi:     { color: '#c9a0dc', name: t => (t < 360 ? '贵霜（大月氏）' : t < 460 ? '寄多罗（大月氏）' : t < 560 ? '嚈哒' : '吐火罗（附突厥）'), mapName: t => (t < 360 ? '贵霜' : t < 460 ? '寄多罗' : t < 560 ? '嚈哒' : '吐火罗') },
+  qiang:      { color: '#c4917a', name: t => (t < 328.999 ? '羌（吐谷浑部等）' : '吐谷浑（及诸羌）'), mapName: t => (t < 328.999 ? '羌' : '吐谷浑') },
   gouli:      { color: '#9c7f9e', name: () => '高句丽 · 濊貊', mapName: () => '高句丽' },
   fuyu:       { color: '#88ddd7', name: () => '夫余' },
-  sanhan:     { color: '#9fbf8a', name: () => '三韩' },
+  baiji:      { color: '#4aa3a3', name: () => '百济' },
+  sanhan:     { color: '#9fbf8a', name: t => (t < 346 ? '三韩' : t < 562 ? '新罗、加耶诸国' : '新罗'), mapName: t => (t < 346 ? '三韩' : '新罗') },
   yue:        { color: '#b8c8a0', name: () => '珠厓', mapName: () => '珠厓' },
 };
 
@@ -155,6 +156,8 @@ const SNAPSHOTS = [
   [338, 3, [['shile', '#duan']]],
   // 慕容皝灭宇文部
   [344, 6, [['murong', '#yuwen']]],
+  // 近肖古王即位（346），马韩故地为百济；辰韩、弁韩为新罗（斯卢）与加耶诸国
+  [346, 1, [['baiji', '马韩'], ['sanhan', '辰韩 弁韩']]],
   // 慕容儁、慕容恪东袭夫余
   [346, 2, [['murong', '夫余']]],
   // 桓温灭成汉

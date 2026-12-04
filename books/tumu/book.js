@@ -76,7 +76,7 @@ const FACTIONS = {
   wala:      { color: '#6b4c8a', realm: 'fan', mapName: () => '瓦剌', name: t => (t < 1439.4166 ? '瓦剌（脱懽）' : '瓦剌（也先，奉脱脱不花为可汗）') },
   wulianghai:{ of: 'ming', color: '#cc7a8a', realm: 'fan', mapName: () => '兀良哈', name: () => '兀良哈三卫（泰宁、朵颜、福余）' },
   nvzhen:    { of: 'ming', color: '#4a9a9a', realm: 'fan', mapName: () => '女真', name: () => '女真诸部' },
-  guanxi:    { of: 'ming', color: '#8fa35a', realm: 'fan', mapName: () => '关西诸卫', name: () => '关西诸卫（沙州、赤斤蒙古等）' },
+  guanxi:    { of: 'ming', color: '#bcc16f', realm: 'fan', mapName: () => '关西诸卫', name: () => '关西诸卫（沙州、赤斤蒙古等）' },
   hami:      { of: 'ming', color: '#c49a6c', realm: 'fan', mapName: () => '哈密', name: () => '哈密（忠顺王）' },
   xifan:     { of: 'ming', color: '#a34a5a', realm: 'fan', mapName: () => '乌思藏', name: () => '乌思藏、朵甘（受明官号）' },
   haidu:     { color: '#6d8a4e', realm: 'fan', mapName: () => '东察合台汗国', name: () => '东察合台汗国（别失八里、亦力把里）' },
@@ -85,11 +85,11 @@ const FACTIONS = {
   annan:     { color: '#c9a0dc', realm: 'fan', mapName: () => '安南', name: () => '安南（黎氏）' },
   zhancheng: { color: '#d4a03c', realm: 'fan', mapName: () => '占城', name: () => '占城' },
   zhenla:    { color: '#7fa98b', realm: 'fan', mapName: () => '真腊', name: () => '真腊' },
-  luchuan:   { color: '#b07a4f', realm: 'fan', mapName: () => '麓川', name: () => '麓川（思任发）' },
+  luchuan:   { color: '#7a563b', realm: 'fan', mapName: () => '麓川', name: () => '麓川（思任发）' },
   mian:       { of: 'ming', color: '#d08a6a', realm: 'fan', mapName: () => '缅', name: () => '缅甸（阿瓦）' },
   ruokai:     { color: '#6f9fb8', realm: 'fan', mapName: () => '若开', name: () => '若开（阿拉干）' },
   baigu:      { color: '#c7a64a', realm: 'fan', mapName: () => '白古', name: () => '白古（勃固 · 孟人）' },
-  tusi:       { of: 'ming', color: '#a87f5a', realm: 'fan', mapName: () => '孟养木邦', name: () => '孟养、木邦诸土司' },
+  tusi:       { of: 'ming', color: '#897b61', realm: 'fan', mapName: () => '孟养木邦', name: () => '孟养、木邦诸土司' },
 };
 
 // 与卷五十五相同：黔东南仍归零陵，牡丹江、鸡西归沃沮，宿迁归彭城；池州、铜陵归池州，黄冈归蕲州，
