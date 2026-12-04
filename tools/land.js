@@ -31,7 +31,9 @@ function land(X) {
   const SC = X.BOOK.scope || {}, O = X.UNIT_OVERRIDES || {};
   const inScope = u => (SC.provinces || []).includes(u.p) || ((SC.partial || {})[u.p] ? SC.partial[u.p].includes(u.n) : (SC.minLat || {})[u.p] != null && u.c[1] >= SC.minLat[u.p]);
   const assign = units(X.BOOK.basemap).map((u, i) => ({ ...u, i })).filter(inScope).map(u => {
-    let j = O[u.n] != null && by.has(O[u.n]) ? by.get(O[u.n]) : -1;
+    // 「国家/区名」的键优先于只写区名（与引擎一致，用于不同国家的同名一级区）
+    const o = O[u.p + '/' + u.n] ?? O[u.n];
+    let j = o != null && by.has(o) ? by.get(o) : -1;
     if (j < 0) { let bd = Infinity; seeds.forEach((s, i) => { const dx = (s.lon - u.c[0]) * Math.cos(u.c[1] * Math.PI / 180), dy = s.lat - u.c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } }); }
     return { n: u.n, p: u.p, j, i: u.i };
   });

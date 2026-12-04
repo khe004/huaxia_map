@@ -20,8 +20,8 @@ function renderO() {
   const ticks = []; for (let y = Math.ceil((Y0 + 1) / TS) * TS; y <= Y1; y += TS) ticks.push(y);
   $('#ovstrip').innerHTML = '<svg width="' + SW + '" height="' + SH + '" viewBox="0 0 ' + SW + ' ' + SH + '">' +
     ticks.map(y => '<line class="tk" x1="' + X(y) + '" x2="' + X(y) + '" y1="14" y2="' + SH + '"/><text class="tkl" x="' + (X(y) + 3) + '" y="11">' + fy(y) + '</text>').join('') +
-    DY.rows.map(([n, a, b, g, l]) => { const x = X(Math.max(a, Y0)), w = Math.max(2, X(b) - x), y = TOP + l * LH, fits = w > n.length * 12 + 6;
-      return '<g class="db ' + g + '" data-a="' + a + '" data-b="' + b + '"><title>' + E(n) + '　' + fy(a) + '–' + fy(b) + '</title><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (LH - 3) + '" rx="2"/>' +
+    DY.rows.map(([n, a, b, g, l, v]) => { const x = X(Math.max(a, Y0)), w = Math.max(2, X(b) - x, a === b ? PX : 0), y = TOP + l * LH, fits = w > n.length * 12 + 6;
+      return '<g class="db ' + g + '" data-a="' + a + '" data-b="' + b + '"' + (v ? ' data-v="' + v + '"' : '') + '><title>' + E(n) + '　' + fy(a) + '–' + fy(b) + '</title><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (LH - 3) + '" rx="2"/>' +
         (fits ? '<text x="' + (x + w / 2) + '" y="' + (y + LH - 7.5) + '">' + E(n) + '</text>' : '') + '</g>'; }).join('') +
     '<line class="cur" id="ovcur" y1="14" y2="' + SH + '"/></svg>';
   const strip = $('#ovstrip'), curL = $('#ovcur');
@@ -53,13 +53,16 @@ function renderO() {
   $('#ovprev').addEventListener('click', () => { stop(); draw(Math.max(0, cur - 1)); });
   $('#ovnext').addEventListener('click', () => { stop(); draw(Math.min(N - 1, cur + 1)); });
   $('#ovrep').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); draw(+b.dataset.i); } });
-  // 点条带上的朝代：跳到落在它年代里的第一帧（总图之年优先），没有就跳到最近的一帧
+  // 点条带上的朝代：跳到落在它年代里的第一帧（总图之年优先），没有就跳到最近的一帧；
+  // 条带注明了卷（data-v，如列国舆图各卷地理范围不同）时只在该卷的帧里挑
   strip.addEventListener('click', e => {
-    const g = e.target.closest('.db'); let y;
-    if (g) { const a = +g.dataset.a, b = +g.dataset.b, inside = O.frames.map((f, i) => [f, i]).filter(([f]) => f.y >= a && f.y <= b);
+    const g = e.target.closest('.db'); let y, pool = O.frames.map((f, i) => [f, i]);
+    if (g) { const a = +g.dataset.a, b = +g.dataset.b, v = g.dataset.v, vk = v ? O.books.findIndex(B => B[0] === v) : -1;
+      if (vk >= 0) pool = pool.filter(([f]) => f.k === vk);
+      const inside = pool.filter(([f]) => f.y >= a && f.y <= b);
       if (inside.length) { const p = inside.find(([f]) => f.rep) || inside[0]; stop(); draw(p[1], true); return; } y = (a + b) / 2; }
     else { const r = strip.querySelector('svg').getBoundingClientRect(); y = (e.clientX - r.left) / PX + Y0; }
-    let bi = 0, bd = Infinity; O.frames.forEach((f, i) => { const d = Math.abs(f.y - y); if (d < bd) { bd = d; bi = i; } }); stop(); draw(bi, true);
+    let bi = 0, bd = Infinity; pool.forEach(([f, i]) => { const d = Math.abs(f.y - y); if (d < bd) { bd = d; bi = i; } }); stop(); draw(bi, true);
   });
   let timer = null; const pb = $('#ovplay');
   function stop() { if (timer) { clearInterval(timer); timer = null; pb.textContent = '▶ 播放'; pb.setAttribute('aria-pressed', 'false'); } }

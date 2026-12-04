@@ -92,7 +92,7 @@ const SEEDS_RAW = `
 伊拉克|伊拉克|44.36,33.31  伊朗|伊朗|51.39,35.69  土耳其|土耳其|32.85,39.93  塞浦路斯|塞浦路斯|33.36,35.17  塞浦路斯|英军基地|33.75,35.0
 `;
 
-// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；同名的几块（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf、阿曼与阿联酋之间的 Neutral Zone）不写，按最近的种子点归属
+// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；不同国家的同名区（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf）写成「国家/区名」
 const UNIT_OVERRIDES = Object.fromEntries([
   ['塞浦路斯', ['Larnaca', 'Northern Cyprus', 'Famagusta', 'Nicosia', 'Limassol', 'Paphos', 'United Nations Buffer Zone in Cyprus']],
   ['以色列', ['HaDarom', 'HaZafon', 'Haifa', 'HaMerkaz', 'Jerusalem', 'Tel Aviv']],
@@ -125,6 +125,12 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['埃及', ['Aswan', 'Al Bahr al Ahmar', 'Matruh', 'Al Wadi at Jadid', 'As Suways', 'Bur Sa`id', 'Ad Daqahliyah', 'Al Isma`iliyah', 'Dumyat', 'Kafr ash Shaykh', 'Al Buhayrah', 'Al Iskandariyah', 'Al Qahirah', 'Al Jizah', 'Al Minya', 'Al Fayyum', 'Bani Suwayf', 'Al Minufiyah', 'Al Qalyubiyah', 'Al Gharbiyah', 'Suhaj', 'Qina', 'Asyut', 'Luxor']],
   ['巴林', ['Al Manāmah', 'Ash Shamālīyah', 'Al Janūbīyah', 'Al Wusţá', 'Al Muḩarraq']],
   ['英军基地', ['Dhekelia Cantonment', 'Akrotiri Sovereign Base Area']],
+  ['阿布扎比', ['Neutral Zone']],
+  // 不同国家的同名一级区写成「国家/区名」
+  ['沙特', ['沙特阿拉伯/Ash Sharqiyah']],
+  ['沙特', ['沙特阿拉伯/Al Jawf']],
+  ['埃及', ['埃及/Ash Sharqiyah']],
+  ['萨那', ['也门/Al Jawf']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）：战时的范围，或主权有争议、尚待条约确定

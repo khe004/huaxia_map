@@ -221,7 +221,9 @@ if (!GLOBE) root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width'
 const gLand = root.append('g');
 // 底图范围（basemap.json 的 globeCover 各框）以外的全球陆地：画成不上色的陆地，地图不在框边截断。
 // 框内由底图自己的拼块与周边陆地负责，全球陆地用遮罩挡掉；南极洲不画（圆锥投影里会变形成一圈）
-const BOXES = WORLD ? (BASEMAP.globeCover || []).map(([x0, y0, x1, y1]) => ({ type: 'Polygon', coordinates: [d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(0.5).outline().coordinates[0]] })) : [];
+// 经度跨度超过 120° 的框按经度切成几段（如 world 底图的全经度框）：整框的球面面积超过半球，会被 rewind 当成反向的补集
+const splitBox = ([x0, y0, x1, y1]) => { const n = Math.ceil((x1 - x0) / 120), w = (x1 - x0) / n; return d3.range(n).map(i => [x0 + i * w, y0, i === n - 1 ? x1 : x0 + (i + 1) * w, y1]); };
+const BOXES = WORLD ? (BASEMAP.globeCover || []).flatMap(splitBox).map(([x0, y0, x1, y1]) => ({ type: 'Polygon', coordinates: [d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(0.5).outline().coordinates[0]] })) : [];
 BOXES.forEach(g => { if (d3.geoArea(g) > 2 * Math.PI) g.coordinates[0].reverse(); });
 const WORLD_LAND = WORLD ? (() => { const f = topojson.feature(WORLD, WORLD.objects.land), polys = [];
   for (const x of f.features) { const g = x.geometry; for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) if (d3.max(p[0], c => c[1]) > -55) polys.push(p); }
@@ -315,7 +317,8 @@ const keep = UALL.features.map(inScope);
 const UOBJ = { type: 'GeometryCollection', geometries: UNITS.objects.units.geometries.filter((g, k) => keep[k]) };
 const UF = { type: 'FeatureCollection', features: UALL.features.filter((f, k) => keep[k]) };
 UF.features.forEach((f, k) => {
-  const o = (typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {})[f.properties.n];
+  // 不同国家有同名一级区（如沙特阿拉伯与埃及的 Ash Sharqiyah）时，可写成「国家/区名」精确指定，优先于只写区名
+  const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, o = UO[f.properties.p + '/' + f.properties.n] ?? UO[f.properties.n];
   let j = o != null ? byName.get(o) : -1;
   if (j == null || j < 0) {
     const c = d3.geoCentroid(f); let bd = Infinity;
