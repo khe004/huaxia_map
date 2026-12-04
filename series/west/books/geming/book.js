@@ -49,7 +49,7 @@ const BOOK = {
   searchHint: '搜索人物或地点，如：巴士底、瓦尔米',
   notes: '1789 年，财政破产的法兰西王国召开三级会议，第三等级自称国民议会，巴黎人攻占巴士底狱，议会废除封建特权，发表《人权宣言》。国王出逃未成，1792 年对奥地利开战，八月王权被推翻，九月共和国成立，次年一月路易十六被处决。在内外战争的压力下，救国委员会实行恐怖统治，直到热月政变推翻罗伯斯庇尔。督政府时期，年轻的波拿巴在意大利连战连胜，又远征埃及，1799 年发动雾月政变掌握了权力。在东方，俄罗斯、普鲁士与奥地利两次瓜分，让波兰从地图上消失。这也是伯克与潘恩论战、沃斯通克拉夫特、康德、歌德与席勒、海顿与贝多芬、詹纳的牛痘与罗塞塔石碑的时代。',
   musicTitle: '原创合成的背景音。\n\n“水啊，水，到处都是水，却没有一滴可以喝。”\n—— 柯尔律治《古舟子咏》',
-  outer: { Haiti: 'franks', 'Dominican Republic': 'castile', 'Puerto Rico': 'castile', Cuba: 'castile' },
+  outer: { Haiti: 'franks', 'Dominican Republic': [[0, 'castile'], [1795.25, 'franks']], 'Puerto Rico': 'castile', Cuba: 'castile' },
 };
 
 const FACTIONS = {

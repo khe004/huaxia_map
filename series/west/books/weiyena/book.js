@@ -51,7 +51,7 @@ const BOOK = {
   searchHint: '搜索人物或地点，如：纳瓦里诺、法兰克福',
   notes: '拿破仑失败后，梅特涅主导的维也纳体系与神圣同盟力图维持君主的正统与列强的均势，镇压了德意志的学生运动与西班牙、意大利的革命。拉丁美洲在玻利瓦尔与圣马丁的领导下独立，希腊在英、法、俄的干预下摆脱了奥斯曼。1830 年的七月革命推翻了法兰西的波旁王朝，比利时独立，波兰起义失败。英国通过议会改革、废除奴隶制与谷物法，铁路与工厂改变了西欧，爱尔兰的大饥荒夺去了一百万人的生命。奥斯曼的马哈茂德二世消灭禁卫军，开始坦齐马特改革，埃及的穆罕默德·阿里一度夺取叙利亚。1848 年，革命从巴勒莫、巴黎蔓延到维也纳、柏林、米兰与布达佩斯，次年全部被镇压。这也是雪莱、拜伦、普希金、雨果、狄更斯、贝多芬、舒伯特、肖邦、法拉第与达尔文的时代。',
   musicTitle: '原创合成的背景音。\n\n“看看我的功业吧，强大的人们，然后绝望吧！”\n—— 珀西·雪莱《奥西曼提斯》',
-  outer: { Haiti: 'haiti', 'Dominican Republic': 'haiti', 'Puerto Rico': 'castile', Cuba: 'castile', Bangladesh: 'raj', India: [[1818.666, 'raj']], 'Sri Lanka': 'anjou' },
+  outer: { Haiti: 'haiti', 'Dominican Republic': [[0, 'castile'], [1821.666, 'haiti'], [1844.166, 'dominica']], 'Puerto Rico': 'castile', Cuba: 'castile', Bangladesh: 'raj', India: [[1818.666, 'raj']], 'Sri Lanka': 'anjou' },
 };
 
 const FACTIONS = {
@@ -95,6 +95,7 @@ const FACTIONS = {
   illyria:   { color: '#88a8d8', name: () => '伊利里亚诸省（法兰西帝国）', mapName: () => '伊利里亚' },
   serbia:    { color: '#b06868', name: () => '塞尔维亚公国（奥斯曼的自治公国）', mapName: () => '塞尔维亚' },
   egypt:     { color: '#c8a868', name: () => '埃及（穆罕默德·阿里家族）', mapName: () => '埃及' },
+  dominica:  { color: '#a8c0d8', name: () => '多米尼加共和国', mapName: () => '多米尼加', hideLabel: true },
   haiti:     { color: '#70b090', name: () => '海地', mapName: () => '海地' },
   belgium:   { color: '#a08030', name: () => '比利时王国（利奥波德一世）', mapName: () => '比利时' },
   greece:    { color: '#30b0d0', name: t => (t < 1830.083 ? '希腊（起义政府）' : '希腊王国'), mapName: () => '希腊' },

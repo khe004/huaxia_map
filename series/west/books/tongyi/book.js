@@ -51,7 +51,7 @@ const BOOK = {
   searchHint: '搜索人物或地点，如：索尔费里诺、色当',
   notes: '1848 年革命失败后，欧洲进入反动的年代，但铁路、电报与工厂飞速扩展。拿破仑三世建立第二帝国，联合英国在克里米亚击败俄罗斯，打破了维也纳体系。撒丁首相加富尔借法兰西之力把奥地利逐出伦巴第，加里波第的千人团征服了两西西里，意大利王国在 1861 年成立，1866 年得到威尼西亚，1870 年攻进罗马。普鲁士首相俾斯麦以“铁与血”先后战胜丹麦、奥地利与法兰西，1871 年在凡尔赛宣告德意志帝国成立，巴黎随即爆发公社起义。奥地利被迫与匈牙利妥协，组成奥匈帝国；俄罗斯在战败后废除农奴制，又征服了高加索与中亚。大西洋彼岸，美国经过内战废除了奴隶制。这一时期，达尔文、孟德尔、巴斯德与门捷列夫改变了人们对生命与物质的认识，狄更斯、雨果、托尔斯泰与陀思妥耶夫斯基写出了他们最重要的小说。',
   musicTitle: '原创合成的背景音。\n\n“八十七年前，我们的先辈在这片大陆上创建了一个新的国家。”\n—— 林肯《葛底斯堡演说》',
-  outer: { Haiti: 'haiti', 'Dominican Republic': 'haiti', 'Puerto Rico': 'castile', Cuba: 'castile', Bangladesh: 'raj', India: 'raj', 'Sri Lanka': 'anjou' },
+  outer: { Haiti: 'haiti', 'Dominican Republic': [[0, 'dominica'], [1861.166, 'castile'], [1865.416, 'dominica']], 'Puerto Rico': 'castile', Cuba: 'castile', Bangladesh: 'raj', India: 'raj', 'Sri Lanka': 'anjou' },
 };
 
 const FACTIONS = {
@@ -92,6 +92,7 @@ const FACTIONS = {
   illyria:   { color: '#88a8d8', name: () => '伊利里亚诸省（法兰西帝国）', mapName: () => '伊利里亚' },
   serbia:    { color: '#b06868', name: () => '塞尔维亚公国（奥斯曼的自治公国）', mapName: () => '塞尔维亚' },
   egypt:     { color: '#c8a868', name: () => '埃及（穆罕默德·阿里家族）', mapName: () => '埃及' },
+  dominica:  { color: '#a8c0d8', name: () => '多米尼加共和国', mapName: () => '多米尼加', hideLabel: true },
   haiti:     { color: '#70b090', name: () => '海地', mapName: () => '海地' },
   belgium:   { color: '#a08030', name: t => (t < 1865.916 ? '比利时王国（利奥波德一世）' : '比利时王国（利奥波德二世）'), mapName: () => '比利时' },
   greece:    { color: '#30b0d0', name: t => (t < 1862.75 ? '希腊王国（奥托）' : '希腊王国'), mapName: () => '希腊' },

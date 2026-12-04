@@ -49,7 +49,7 @@ const BOOK = {
   searchHint: '搜索人物或地点，如：普列文、萨拉热窝',
   notes: '德意志统一后，俾斯麦以三皇同盟、德奥同盟与三国同盟孤立法兰西，在 1878 年的柏林会议上调解了俄土战争后的东方危机，巴尔干出现了独立的罗马尼亚、塞尔维亚、黑山与保加利亚。欧洲列强在非洲与亚洲展开瓜分，法国取得突尼斯与摩洛哥，英国占领埃及，意大利夺取利比亚。俾斯麦下台后，威廉二世奉行“世界政策”，扩建海军，法俄、英法与英俄先后结约，欧洲分成协约与同盟两大集团。奥斯曼帝国在阿卜杜勒哈米德二世的专制与青年土耳其党的革命中衰落，两次巴尔干战争后几乎失去了全部欧洲领土。这一时期电力、内燃机、电话、无线电、汽车与飞机相继出现，达尔文之后的科学与尼采、弗洛伊德、易卜生等人的思想动摇了旧的观念，1914 年萨拉热窝的枪声把欧洲拖进了大战。',
   musicTitle: '原创合成的背景音。\n\n“幸福的家庭都是相似的，不幸的家庭各有各的不幸。”\n—— 托尔斯泰《安娜·卡列尼娜》',
-  outer: { Haiti: 'haiti', 'Dominican Republic': 'haiti', 'Puerto Rico': 'castile', Cuba: 'castile', Bangladesh: 'raj', India: 'raj', 'Sri Lanka': 'anjou', 'South Sudan': [[1899, 'condo']], Mauritania: [[1905, 'franks']], Mali: [[1894, 'franks']], Niger: [[1900.5, 'franks']], Chad: [[1900.5, 'franks']], Eritrea: [[1890, 'savoy']], Djibouti: [[1884.833, 'franks']], Somaliland: [[1884.833, 'anjou']], Somalia: [[1889.333, 'savoy']] },
+  outer: { Haiti: 'haiti', 'Dominican Republic': 'dominica', 'Puerto Rico': [[0, 'castile'], [1898.666, 'usa']], Cuba: [[0, 'castile'], [1898.666, 'usa'], [1902.375, 'cuba']], Bangladesh: 'raj', India: 'raj', 'Sri Lanka': 'anjou', 'South Sudan': [[1899, 'condo']], Mauritania: [[1905, 'franks']], Mali: [[1894, 'franks']], Niger: [[1900.5, 'franks']], Chad: [[1900.5, 'franks']], Eritrea: [[1890, 'savoy']], Djibouti: [[1884.833, 'franks']], Somaliland: [[1884.833, 'anjou']], Somalia: [[1889.333, 'savoy']] },
 };
 
 const FACTIONS = {
@@ -57,7 +57,7 @@ const FACTIONS = {
   finland:    { color: '#98c8f0', name: t => (t < 1917.93 ? '芬兰大公国（俄罗斯沙皇兼任大公）' : '芬兰共和国'), mapName: () => '芬兰', of: t => (t < 1917.93 ? 'vladimir' : null) },
   darfur:     { color: '#b8783c', name: () => '达尔富尔苏丹国', mapName: () => '达尔富尔' },
   condo:      { color: '#f8c8d8', name: () => '英埃苏丹（英国与埃及共管）', mapName: () => '英埃苏丹' },
-  tannu:      { color: '#b0b8a0', name: () => '图瓦（唐努乌梁海，1914 年起受俄国保护）', mapName: () => '图瓦' },
+  tannu:      { color: '#b0b8a0', name: t => (t < 1914 ? '图瓦（唐努乌梁海）' : '图瓦（唐努乌梁海，1914 年起受俄国保护）'), mapName: () => '图瓦' },
   qing:       { color: '#e8d880', name: t => (t < 1912 ? '清朝' : '中华民国'), mapName: t => (t < 1912 ? '清' : '中华民国') },
   afghan:     { color: '#95dcf0', name: () => '阿富汗埃米尔国', mapName: () => '阿富汗' },
   franks:    { color: '#4f77e1', name: () => '法兰西第三共和国', mapName: () => '法兰西' },
@@ -89,6 +89,9 @@ const FACTIONS = {
   illyria:   { color: '#88a8d8', name: () => '伊利里亚诸省（法兰西帝国）', mapName: () => '伊利里亚' },
   serbia:    { color: '#b06868', name: t => (t < 1878.5 ? '塞尔维亚公国（奥斯曼的自治公国）' : t < 1882.333 ? '塞尔维亚公国' : '塞尔维亚王国'), mapName: () => '塞尔维亚' },
   egypt:     { color: '#c8a868', name: t => (t < 1882.666 ? '埃及赫迪夫国' : '埃及赫迪夫国（英国占领）'), mapName: () => '埃及' },
+  dominica:  { color: '#a8c0d8', name: () => '多米尼加共和国', mapName: () => '多米尼加', hideLabel: true },
+  usa:       { color: '#3c5aa0', name: () => '美利坚合众国', mapName: () => '美国', hideLabel: true },
+  cuba:      { color: '#c8a0b8', name: () => '古巴共和国', mapName: () => '古巴', hideLabel: true },
   haiti:     { color: '#70b090', name: () => '海地', mapName: () => '海地' },
   belgium:   { color: '#a08030', name: () => '比利时王国', mapName: () => '比利时' },
   greece:    { color: '#30b0d0', name: t => (t < 1913.166 ? '希腊王国（乔治一世）' : '希腊王国（君士坦丁一世）'), mapName: () => '希腊' },
@@ -905,6 +908,9 @@ const EVENTS = [
   { y: 1902, mo: 1, t: '伊本·沙特夺回利雅得', p: '利雅得', m: '今沙特阿拉伯首都', ll: [46.72, 24.63], k: 'war', refs: ['后世文献'],
     d: '1891 年，沙特家族被拉希德家族逐出利雅得，流亡科威特。一月，二十多岁的伊本·沙特只带着几十个人夜袭利雅得，杀死拉希德家族的总督，夺回了祖先的都城，此后逐步统一了内志。',
     who: ['伊本·沙特'] },
+  { y: 1902, mo: 5.5, t: '古巴共和国成立', p: '哈瓦那', m: '今古巴首都', ll: [-82.37, 23.13], k: 'pol', refs: ['后世文献'],
+    d: '美西战争后美国军队占领古巴三年多。古巴制宪会议在美国压力下把普拉特修正案写进宪法，允许美国出兵干涉，并把关塔那摩湾租给美国作海军基地。五月二十日美军撤出，古巴共和国成立。',
+    who: [] },
   { y: 1903, mo: 4, t: '基希讷乌屠杀', p: '基希讷乌', m: '今摩尔多瓦首都', ll: [28.83, 47.02], k: 'war', refs: ['后世文献'],
     d: '比萨拉比亚首府基希讷乌的报纸散布犹太人杀害基督徒儿童的谣言。复活节期间的四月十九日至二十日，暴徒屠杀犹太居民，四十九人死亡，数百人受伤，七百多所房屋被毁，警察袖手旁观。尼古拉二世的政府被普遍认为纵容了暴行。此后俄国犹太人移民美国与巴勒斯坦的人数大增。',
     who: ['尼古拉二世'] },

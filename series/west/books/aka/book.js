@@ -86,7 +86,7 @@ const FACTIONS = {
   rus:        { color: '#a05050', name: t => (t < 1260 ? '罗斯诸公国（基辅，蒙古的附庸）' : '罗斯诸公国（基辅，金帐汗国的附庸）'), mapName: () => '基辅', of: t => (t < 1260 ? 'mongols' : 'goldenhorde') },
   galicia:    { color: '#f09898', name: t => (t < 1260 ? '加利奇—沃伦公国（蒙古的附庸）' : '加利奇—沃伦公国（金帐汗国的附庸）'), mapName: () => '加利奇—沃伦', of: t => (t < 1260 ? 'mongols' : 'goldenhorde') },
   // 诺夫哥罗德 1257–1259 年才接受蒙古人的户口调查、开始纳贡
-  novgorod:   { color: '#d09098', name: t => (t < 1259 ? '诺夫哥罗德' : '诺夫哥罗德（金帐汗国的附庸）'), mapName: () => '诺夫哥罗德', of: t => (t < 1259 ? null : t < 1260 ? 'mongols' : 'goldenhorde') },
+  novgorod:   { color: '#d09098', name: t => (t < 1259 ? '诺夫哥罗德' : t < 1260 ? '诺夫哥罗德（蒙古的附庸）' : '诺夫哥罗德（金帐汗国的附庸）'), mapName: () => '诺夫哥罗德', of: t => (t < 1259 ? null : t < 1260 ? 'mongols' : 'goldenhorde') },
   vladimir:   { color: '#8e4812', name: t => (t < 1260 ? '弗拉基米尔大公国（蒙古的附庸）' : '弗拉基米尔大公国（金帐汗国的附庸）'), mapName: () => '弗拉基米尔', of: t => (t < 1260 ? 'mongols' : 'goldenhorde') },
   norse:      { color: '#6080a0', name: () => '挪威王国', mapName: () => '挪威' },
   denmark:    { color: '#c86060', name: () => '丹麦王国', mapName: () => '丹麦' },
