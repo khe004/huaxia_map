@@ -361,9 +361,11 @@ const CONF = {{CONF}};
     // 同一卷里两个势力同名（如宁汉分裂时的两个国民政府、两个刚果）是有意分开的，不合并
     const best = new Map(), inLayers = new Map();
     layers.forEach((L, li) => { L.amb = new Set(); const fks = new Map();
-      for (const lb of L.labels) { const n = canon(lb.name); if (!fks.has(n)) fks.set(n, new Set()); fks.get(n).add(lb.fk); if (!inLayers.has(n)) inLayers.set(n, new Set()); inLayers.get(n).add(li); }
+      // 只画在底图外周边陆地（BOOK.outer）的势力没有标签，也算进来，好与别卷同名势力统一取色
+      const named = [...L.labels.map(lb => [lb.name, lb.fk]), ...[...L.byFac].filter(([, o]) => o.name && o.gs.length && !o.us.length).map(([fk, o]) => [o.name, fk])];
+      for (const [nm, fk] of named) { const n = canon(nm); if (!fks.has(n)) fks.set(n, new Set()); fks.get(n).add(fk); if (!inLayers.has(n)) inLayers.set(n, new Set()); inLayers.get(n).add(li); }
       for (const [n, fs] of fks) if (fs.size > 1) L.amb.add(n); });
-    for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (L.amb.has(n) || inLayers.get(n).size < 2) continue; if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
+    for (const L of layers) for (const lb of L.labels) { const n = canon(lb.name), b = best.get(n); if (L.amb.has(n) || (inLayers.get(n) || new Set()).size < 2) continue; if (!b || lb.A > b.A) best.set(n, { A: lb.A, col: lb.col }); }
     for (const L of layers) {
       // 不标名的势力（各卷对本区域以外的周边部族、附庸等只着色不标名，如西方卷的漠北、草原诸部）另记为“弱”着色：
       // 先画各层的弱着色，再画有名势力，这样别的合集在同一地方画的有名势力（如华夏卷的元、鞑靼）总能盖住它，不会一地两色
@@ -472,7 +474,7 @@ const CONF = {{CONF}};
     c4.beginPath();
     for (const [a, b] of [[[-9, 0], [-3, 0]], [[3, 0], [9, 0]], [[0, -9], [0, -3]], [[0, 3], [0, 9]]]) { c4.moveTo(W / 2 + a[0], H / 2 + a[1]); c4.lineTo(W / 2 + b[0], H / 2 + b[1]); }
     c4.strokeStyle = C.seal; c4.lineWidth = 1.6; c4.stroke();
-    const [lo, la] = f, lo2 = ((lo + 540) % 360) - 180;
+    const [lo, la] = f, lo2 = wrapLon(lo);
     $('#fb').textContent = '焦点 ' + (la >= 0 ? '北纬 ' : '南纬 ') + Math.abs(la).toFixed(1) + '°　' + (lo2 >= 0 ? '东经 ' : '西经 ') + Math.abs(lo2).toFixed(1) + '°';
   }
 

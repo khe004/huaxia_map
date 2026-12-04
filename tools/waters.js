@@ -29,6 +29,7 @@ const OSM = { 172308: ['鄂尔浑河'], 172373: ['土拉河'], 962066: ['克鲁�
   10674492: ['楚河'], 13034734: ['塔拉斯河'], 19745074: ['喀什噶尔河'] };
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'waters-'));
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));   // 退出时清掉临时目录
 const T = f => path.join(tmp, f);
 const ms = require.resolve('mapshaper/bin/mapshaper');
 const run = args => execFileSync(process.execPath, [ms, ...args], { stdio: ['ignore', 'ignore', 'inherit'] });

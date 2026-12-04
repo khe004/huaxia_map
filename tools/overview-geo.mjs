@@ -49,7 +49,8 @@ const torn = ps => ps.some(p => p.some(rr => { const pts = ringPts(rr, raw); ret
 const LL = T.arcs.map(a => { let x = 0, y = 0; return a.map(([ddx, ddy]) => { x += ddx; y += ddy; return [x * sx + tx, y * sy + ty]; }); });
 const gp = d3.geoPath(proj.precision(0.3)), poly = ps => ({ type: 'MultiPolygon', coordinates: ps.map(p => p.map(rr => ringPts(rr, LL))) });
 const rdD = d => (d || '').replace(/-?\d+\.?\d*(e-?\d+)?/g, v => String(r1(+v)));
-const geoUnit = ps => { const g = poly(ps), c = gp.centroid(g); return { d: rdD(gp(g)), c: [r1(c[0]), r1(c[1]), Math.round(gp.area(g))] }; };
+// 质心取球面质心再投影：被反子午线切成左右两片的块（格陵兰）按平面平均会落到两片之间的别国境内
+const geoUnit = ps => { const g = poly(ps), sc = proj(d3.geoCentroid(g)), c = sc && isFinite(sc[0]) ? sc : gp.centroid(g); return { d: rdD(gp(g)), c: [r1(c[0]), r1(c[1]), Math.round(gp.area(g))] }; };
 // 与 tools/land.js 的 units() 同序：MultiPolygon 拆块（属性 w 的整块），无几何的跳过
 const units = T.objects.units.geometries.flatMap(g => {
   const polys = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [];

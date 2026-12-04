@@ -13,9 +13,9 @@ module.exports = {
     BOX: [-180, -58, 180, 84],
     ZH: { Amazon: '亚马孙河', Amazonas: '亚马孙河', Mississippi: '密西西比河', Missouri: '密苏里河', Nile: '尼罗河', Congo: '刚果河', Niger: '尼日尔河', Yangtze: '长江', 'Chang Jiang': '长江', 'Huang He': '黄河', Ob: '鄂毕河', Yenisey: '叶尼塞河', Lena: '勒拿河', Amur: '黑龙江', Volga: '伏尔加河', Danube: '多瑙河', Rhine: '莱茵河', Elbe: '易北河', Ganges: '恒河', Indus: '印度河', Mekong: '湄公河', Euphrates: '幼发拉底河', Tigris: '底格里斯河', Paraná: '巴拉那河', Orinoco: '奥里诺科河', 'St. Lawrence': '圣劳伦斯河', Mackenzie: '马更些河', Yukon: '育空河', Murray: '墨累河', Zambezi: '赞比西河' },
     RV_MAXRANK: 4, // 世界图只画大河
-    MAJOR: ['亚马孙河', '密西西比河', '尼罗河', '长江', '刚果河'],
+    MAJOR: ['亚马孙河', '密西西比河', '尼罗河', '长江', '刚果河', '黄河'],
     SKIP_RV: [],
-    LZH: { 'Lake Superior': '苏必利尔湖', 'Lake Michigan': '密歇根湖', 'Lake Huron': '休伦湖', 'Lake Victoria': '维多利亚湖', 'Lake Baikal': '贝加尔湖', 'Lake Titicaca': '的的喀喀湖', 'Caspian Sea': '里海', 'Lake Tanganyika': '坦噶尼喀湖', 'Lake Malawi': '马拉维湖', 'Great Bear Lake': '大熊湖', 'Great Slave Lake': '大奴湖', 'Lake Ladoga': '拉多加湖', 'Aral Sea': '咸海', 'Lake Chad': '乍得湖' },
+    LZH: { 'Lake Superior': '苏必利尔湖', 'Lake Michigan': '密歇根湖', 'Lake Huron': '休伦湖', 'Lake Victoria': '维多利亚湖', 'Lake Baikal': '贝加尔湖', 'Lake Titicaca': '的的喀喀湖', 'Lago Titicaca': '的的喀喀湖', 'Tonle Sap': '洞里萨湖', 'Tonlé Sap': '洞里萨湖', 'Caspian Sea': '里海', 'Lake Tanganyika': '坦噶尼喀湖', 'Lake Malawi': '马拉维湖', 'Great Bear Lake': '大熊湖', 'Great Slave Lake': '大奴湖', 'Lake Ladoga': '拉多加湖', 'Aral Sea': '咸海', 'Lake Chad': '乍得湖' },
     SKIP_LK: 'Reservoir|Res\\.|Dam',
   },
 };

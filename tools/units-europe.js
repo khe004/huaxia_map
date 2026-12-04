@@ -90,6 +90,7 @@ for (const f of rd('ne_10m_admin_0_countries.geojson').features) {
 for (const [a3, fs0] of rest) for (const f of fs0) nb.push({ ...f, properties: { n: { RUS: 'Russia' }[a3] || a3, g: 'nb-' + a3 } });
 
 const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'eu-'));
+process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));   // 退出时清掉临时目录
 const all = { type: 'FeatureCollection', features: [...units.map(f => ({ ...f, properties: { ...f.properties, k: 'u' } })), ...nb.map(f => ({ ...f, properties: { ...f.properties, k: 'nb' } }))] };
 fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all));
 console.log('拼块', units.length, '（合并前）· 范围外', nb.length);
