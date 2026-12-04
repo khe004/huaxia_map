@@ -70,7 +70,7 @@ const FACTIONS = {
   jinxi:     { color: '#7f8f2a', realm: 'zhong', mapName: () => '第二战区', name: () => '第二战区（阎锡山、傅作义）' },
   hanfuqu:   { color: '#8a7fb5', realm: 'zhong', mapName: () => '韩复榘', name: () => '山东（韩复榘）' },
   majia:     { color: '#6a4fa0', realm: 'zhong', mapName: () => '诸马', name: () => '宁夏、青海与河西（马鸿逵、马步芳等）' },
-  chuanjun:  { color: '#8c6d46', realm: 'zhong', mapName: () => '川康', name: () => '四川与西康（川康军）' },
+  chuanjun:  { color: '#8c6d46', realm: 'zhong', mapName: t => (t < 1940 ? '川康' : '西康'), name: t => (t < 1940 ? '四川与西康（川康军）' : '西康省（川康地方部队）') },
   dianxi:    { color: '#d98fb0', realm: 'zhong', mapName: () => '云南', name: () => '云南（龙云）' },
   xingui:    { color: '#6fae5a', realm: 'zhong', mapName: () => '桂系', name: () => '广西（新桂系）' },
   xinjiang:  { color: '#b5835a', realm: 'zhong', mapName: () => '新疆', name: () => '新疆（盛世才）' },
@@ -174,6 +174,8 @@ const SNAPSHOTS = [
   // 南宁失守
   [1939, 11, [['riben', '郁林']]],
   // 汪伪“国民政府”成立，伪临时、维新政府并入，华北改设伪华北政务委员会
+  // 1939 年秋起蒋介石兼任四川省政府主席，四川归国民政府直辖，以年初近似
+  [1940, 1, [['nanjing', '蜀郡 犍为 广汉 汶山', { q: '1939 年秋起蒋介石兼任四川省政府主席；川军将领仍各领部队，以此近似' }]]],
   [1940, 3, [['wangwei', '广阳 河间 涿郡 渤海 中山 常山 安平 巨鹿 赵国 清河 魏郡 太原 朔州 渔阳 集庆 镇江 常州 吴郡 嘉兴 湖州 睦州 丹阳 太平 和州 滁州 广陵 济南 平原 乐安 青岛 齐国 北海 泰山 东平 山阳 东莱 河东 上党 河内 东郡 濠州 九江 彭城 东海 下邳 沛国 鲁国 济阴 琅邪 梁国 合肥 亳州 陈留 庐江 江州 南海 江夏 蕲州 安陆 豫章 潮州']]],
   // 宜昌、荆州失守
   [1940, 6, [['riben', '宜都 南郡']]],
