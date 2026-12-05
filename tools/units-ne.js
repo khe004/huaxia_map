@@ -20,6 +20,8 @@ const OUT = path.join(__dirname, '..', 'basemaps', bm);
 const rd = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const MS = path.join(__dirname, 'node_modules', '.bin', 'mapshaper');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), bm + '-'));
+// 临时目录在退出时删掉
+process.on('exit', () => { try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} });
 const CN = C.CN || {}, WHOLE = C.WHOLE || {}, ADM1 = C.ADM1 || {}, SKIP = new Set(C.SKIP || []), BIG = C.BIG;
 
 const bboxOf = g => { let a = [Infinity, Infinity, -Infinity, -Infinity];
@@ -51,7 +53,7 @@ for (const [a3, which, box, nn] of C.CUT || []) {
     if (u.a3 !== a3 || (which !== '*' && which !== u.properties.n)) return [u];
     const b = bboxOf(u.geometry); if (b[2] < box[0] || b[0] > box[2] || b[3] < box[1] || b[1] > box[3]) return [u];
     const inG = ms(one(u), ['-clip', 'bbox=' + box.join(',')])[0], outG = ms(one(u), ['-erase', 'bbox=' + box.join(',')])[0], r = [];
-    if (inG) r.push({ ...u, properties: { ...u.properties, n: nn.replace('{n}', u.properties.n), g: u.properties.g + '-a' + seq }, geometry: inG.geometry });
+    if (inG) r.push({ ...u, properties: { ...u.properties, n: nn.replace('{n}', u.properties.n), g: nn.includes('{n}') ? u.properties.g + '-a' + seq : 'cut-' + a3 + '-' + nn }, geometry: inG.geometry });
     if (outG) r.push({ ...u, properties: { ...u.properties, g: u.properties.g + '-b' + seq }, geometry: outG.geometry });
     return r; });
 }

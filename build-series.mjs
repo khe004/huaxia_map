@@ -47,8 +47,8 @@ const rows = S.books.map((b, i) => {
   for (const e of EVENTS) EXP.events.push([i, e, plain(e.d), calOf(e)]);
   EXP.territory.push(territory(b.id, BOOK, EVENTS, FACTIONS, SNAPSHOTS, SEEDS_RAW));
   for (const e of EVENTS) {
-    // 相邻两卷交界处重复收录的同一事件（同年同月同题）在检索里只列一次，指向前一卷
-    if (!IDX.events.some(x => x[0] === i - 1 && x[1] === e.y && x[2] === e.mo && x[3] === e.t)) IDX.events.push([i, e.y, e.mo, e.t, e.p, e.m, e.k, e.who.join('、'), plain(e.d), calOf(e)]);
+    // 多卷重复收录的同一事件（同年同月同题，如相邻两卷的交界，或地域重叠的两卷）在检索里只列一次，指向先出现的一卷
+    if (!IDX.events.some(x => x[0] < i && x[1] === e.y && x[2] === e.mo && x[3] === e.t)) IDX.events.push([i, e.y, e.mo, e.t, e.p, e.m, e.k, e.who.join('、'), plain(e.d), calOf(e)]);
     // 人物的各卷事件数只计在世时的事件（post 身后出场不算）
     for (const n of e.who) if (!(e.post || []).includes(n)) evOf.set(n, (evOf.get(n) || []).concat(e)); else postOf.set(n, (postOf.get(n) || 0) + 1);
   }

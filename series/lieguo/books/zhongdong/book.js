@@ -66,9 +66,9 @@ const FACTIONS = {
   bh:    { color: '#be8560', name: () => '巴林（英国保护）', mapName: () => '巴林', hideLabel: true },
   kw:    { color: '#5aa090', name: t => (t < 1961.465 ? '科威特（英国保护）' : '科威特国'), mapName: () => '科威特' },
   frfz:  { color: '#8aa0e0', name: () => '费赞（法国军事管理）', mapName: () => '费赞' },
-  frso:  { color: '#be6085', name: () => '法属索马里海岸', mapName: () => '法属索马里', hideLabel: true },
+  frso:  { color: '#e180a4', name: () => '法属索马里海岸', mapName: () => '法属索马里', hideLabel: true },
   itso:  { color: '#6098be', name: () => '索马里（意大利托管地）', mapName: () => '意属索马里' },
-  sol:   { color: '#86cba1', name: () => '索马里兰国', mapName: () => '索马里兰' },
+  sol:   { color: '#89b08c', name: () => '索马里兰国', mapName: () => '索马里兰' },
   so:    { color: '#bd86cb', name: () => '索马里共和国', mapName: () => '索马里' },
   is:    { color: '#5a7ec8', name: () => '以色列国', mapName: () => '以色列' },
   jo:    { color: '#e2cad4', name: () => '约旦哈希姆王国', mapName: () => '约旦' },
@@ -79,7 +79,7 @@ const FACTIONS = {
   sd:    { color: '#cae2e2', name: () => '苏丹共和国', mapName: () => '苏丹' },
   et:    { color: '#bebe60', name: () => '埃塞俄比亚帝国', mapName: () => '埃塞俄比亚' },
   erf:   { color: '#60be73', name: () => '厄立特里亚（与埃塞俄比亚组成联邦）', mapName: () => '厄立特里亚' },
-  sa:    { color: '#4f9a6a', name: () => '沙特阿拉伯王国', mapName: () => '沙特阿拉伯' },
+  sa:    { color: '#3f9c6a', name: () => '沙特阿拉伯王国', mapName: () => '沙特阿拉伯' },
   ye:    { color: '#d07878', name: () => '也门穆塔瓦基利亚王国', mapName: () => '也门' },
   om:    { color: '#86bdcb', name: () => '马斯喀特和阿曼苏丹国', mapName: () => '马斯喀特和阿曼' },
   iq:    { color: '#a8a060', name: () => '伊拉克', mapName: () => '伊拉克' },
@@ -101,7 +101,7 @@ const SEEDS_RAW = `
 伊拉克|伊拉克|44.36,33.31  伊朗|伊朗|51.39,35.69  伊朗|伊朗北部|46.29,38.08  土耳其|土耳其|32.85,39.93  塞浦路斯|塞浦路斯|33.36,35.17  塞浦路斯|英军基地|33.75,35.0
 `;
 
-// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；同名的几块（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf）不写，按最近的种子点归属
+// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；不同国家的同名区（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf）写成「国家/区名」
 const UNIT_OVERRIDES = Object.fromEntries([
   ['塞浦路斯', ['Larnaca', 'Northern Cyprus', 'Famagusta', 'Nicosia', 'Limassol', 'Paphos', 'United Nations Buffer Zone in Cyprus']],
   ['叙利亚', ['Golan Heights']],
@@ -139,6 +139,11 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['埃及', ['Aswan', 'Al Bahr al Ahmar', 'Matruh', 'Al Wadi at Jadid', 'As Suways', 'Bur Sa`id', 'Ad Daqahliyah', 'Al Isma`iliyah', 'Dumyat', 'Kafr ash Shaykh', 'Al Buhayrah', 'Al Iskandariyah', 'Al Qahirah', 'Al Jizah', 'Al Minya', 'Al Fayyum', 'Bani Suwayf', 'Al Minufiyah', 'Al Qalyubiyah', 'Al Gharbiyah', 'Suhaj', 'Qina', 'Asyut', 'Luxor']],
   ['巴林', ['Al Manāmah', 'Ash Shamālīyah', 'Al Janūbīyah', 'Al Wusţá', 'Al Muḩarraq']],
   ['英军基地', ['Dhekelia Cantonment', 'Akrotiri Sovereign Base Area']],
+  // 不同国家的同名一级区写成「国家/区名」
+  ['沙特', ['沙特阿拉伯/Ash Sharqiyah']],
+  ['焦夫', ['沙特阿拉伯/Al Jawf']],
+  ['埃及', ['埃及/Ash Sharqiyah']],
+  ['萨那', ['也门/Al Jawf']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）：战时的范围，或主权有争议、尚待条约确定
@@ -290,14 +295,14 @@ const PEOPLE_RAW = [
   ['戴维·本-古里安', 'is', '', '1886–1973', '1948 年 5 月至 1954 年 1 月、1955 年 11 月至 1963 年 6 月任以色列总理。'],
   ['阿卜杜拉一世', 'jo', '', '1882–1951', '1921 年起任外约旦埃米尔，1946 年 5 月起任外约旦（后称约旦）哈希姆王国国王，1951 年 7 月在耶路撒冷遇刺身亡。'],
   ['舒克里·库阿特利', 'sy', '', '1891–1967', '1943 年至 1949 年、1955 年至 1958 年任叙利亚总统，1958 年两国合并时让位于纳赛尔。'],
-  ['贾迈勒·阿卜杜勒·纳赛尔', 'eg', '', '1918–1970', '1954 年起主持埃及政府，1956 年 6 月起任埃及总统，1958 年至 1970 年 9 月去世任阿拉伯联合共和国总统。'],
+  ['贾迈勒·阿卜杜勒·纳赛尔', 'eg', '', '', ''],
   ['伊德里斯一世', 'ly', '', '1889–1983', '1951 年 12 月至 1969 年 9 月任利比亚国王。'],
   ['伊斯梅尔·阿扎里', 'sd', '', '1900–1969', '1954 年 1 月至 1956 年 7 月任苏丹总理，1965 年至 1969 年任国家元首。'],
-  ['海尔·塞拉西一世', 'et', '', '1892–1975', '1930 年至 1974 年任埃塞俄比亚皇帝（1936 年至 1941 年流亡）。'],
+  ['海尔·塞拉西一世', 'et', '', '', ''],
   ['阿丹·阿卜杜拉·奥斯曼', 'so', '', '1908–2007', '1960 年 7 月至 1967 年 6 月任索马里共和国第一任总统。'],
-  ['马卡里奥斯三世', 'cy', '', '1913–1977', '塞浦路斯正教会大主教，1960 年 8 月起任塞浦路斯共和国第一任总统，任职到 1977 年 8 月去世（1974 年曾短暂离任）。'],
-  ['阿卜杜拉·萨利姆·萨巴赫', 'kw', '', '1895–1965', '1950 年起任科威特埃米尔，1961 年独立后为科威特国第一任国家元首，任职到 1965 年去世。'],
-  ['穆罕默德·礼萨·巴列维', 'ir', '', '1919–1980', '1941 年 9 月至 1979 年 1 月任伊朗国王。'],
+  ['马卡里奥斯三世', 'cy', '', '', ''],
+  ['阿卜杜拉·萨利姆·萨巴赫', 'kw', '', '', ''],
+  ['穆罕默德·礼萨·巴列维', 'ir', '', '', ''],
   ['拉尔夫·本奇', 'un', '', '1904–1971', '美国外交官，联合国秘书处官员。1948 年 9 月起任联合国巴勒斯坦代理调解专员，主持 1949 年的停战谈判，1950 年获诺贝尔和平奖。'],
   // 考古
   ['卡迈勒·马拉赫', 'eg', '', '1918–1987', '埃及考古学家、建筑师与作家。1954 年在吉萨胡夫金字塔旁发现太阳船船坑，后来还发起创办开罗国际电影节。'],

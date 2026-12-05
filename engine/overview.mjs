@@ -52,15 +52,16 @@ export function overview(S, r, rd = r) {
   // 各卷卷末
   vols.forEach((V, k) => frames.push(frame(k, V.t1, Math.floor(V.t1), null)));
   // 谭图总图年份：落在哪卷就取哪卷（几卷都含时取离两端最远的一卷），取该年年中
-  // 第三项可指定卷 id（西方舆图几卷年代重叠而地理范围不同，按年份挑卷会挑错）
-  for (const [y, n, pin] of S.overviewYears || REP) {
+  // 第三项可指定卷 id（西方舆图几卷年代重叠而地理范围不同，按年份挑卷会挑错）；第四项可指定取哪一刻（默认该年年中，
+  // 如 1947 年 8 月印巴分治要取年末才看得到）
+  for (const [y, n, pin, at] of S.overviewYears || REP) {
     let best = pin ? vols.findIndex(V => V.id === pin) : -1, bd = -1;
     if (best < 0) vols.forEach((V, k) => { const a = V.X.BOOK.range[0], b = V.X.BOOK.range[1]; if (y >= a && y <= b) { const d = Math.min(y - a, b - y); if (d > bd) { bd = d; best = k; } } });
-    if (best >= 0) frames.push(frame(best, y + 0.5, y, n));
+    if (best >= 0) frames.push(frame(best, at ?? y + 0.5, y, n));
   }
   frames.sort((p, q) => p.t - q.t || (p.rep ? 1 : -1));
-  // 同一年的卷末帧与总图帧并存时只留总图帧
-  const out = frames.filter((f, i) => !(!f.rep && frames.some(g => g !== f && g.rep && g.y === f.y)));
+  // 同一年的卷末帧与总图帧并存时只留总图帧（几套底图的合集只在同一卷时去掉，别卷的卷末帧画的是另一片地方）
+  const out = frames.filter((f, i) => !(!f.rep && frames.some(g => g !== f && g.rep && g.y === f.y && (!multi || g.k === f.k))));
   const G = gOf(S.basemap || 'china');
   const o = { w: G.w, h: G.h, units: G.units, nb: G.nb, frames: out, books: vols.map(V => [V.id, V.X.BOOK.brand, V.X.BOOK.range]) };
   if (multi) { delete o.units; delete o.nb; o.maps = Object.fromEntries(Object.entries(GS).map(([k, g]) => [k, { units: g.units, nb: g.nb, vb: (S.overviewVb || {})[k] || g.vb || '-170 -110 1250 990' }])); }
@@ -79,15 +80,15 @@ export function dynasties(rd) {
   const order = ['p', 'z', 'n', 'b', 'x'], rows = [];
   for (const g of order) {
     const lanes = [];
-    for (const [n, a, b, k] of c.D.filter(d => d[3] === g).sort((p, q) => p[1] - q[1])) {
+    for (const [n, a, b, k, v] of c.D.filter(d => d[3] === g).sort((p, q) => p[1] - q[1])) {
       let li = lanes.findIndex(e => e < a); if (li < 0) { li = lanes.length; lanes.push(-Infinity); }
-      lanes[li] = b; rows.push([n, a, b, g, rows.filter(x => x[3] !== g).length ? 0 : 0, li]);
+      lanes[li] = b; rows.push([n, a, b, g, rows.filter(x => x[3] !== g).length ? 0 : 0, li, v]);
     }
     rows.forEach(x => { if (x[3] === g) x[4] = lanes.length; });
   }
   // 行号：各组依次排下去
   let base = 0; const out = [];
-  for (const g of order) { const rs = rows.filter(x => x[3] === g); const nl = rs.length ? Math.max(...rs.map(x => x[5])) + 1 : 0; rs.forEach(x => out.push([x[0], x[1], x[2], g, base + x[5]])); base += nl; }
+  for (const g of order) { const rs = rows.filter(x => x[3] === g); const nl = rs.length ? Math.max(...rs.map(x => x[5])) + 1 : 0; rs.forEach(x => out.push(x[6] ? [x[0], x[1], x[2], g, base + x[5], x[6]] : [x[0], x[1], x[2], g, base + x[5]])); base += nl; }
   return { rows: out, lanes: base };
 }
 export { fy };

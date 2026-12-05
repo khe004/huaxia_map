@@ -51,6 +51,7 @@ const lk = [...rd('ne_10m_lakes.geojson').features.filter(f => f.properties.feat
   .map(f => ({ type: 'Feature', properties: { n: LZH[f.properties.name] || f.properties.name || '' }, geometry: f.geometry }));
 // 简化：河流与湖泊各自用 mapshaper 简化、截取小数位
 const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'euw-'));
+process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));   // 退出时清掉临时目录
 const MS = path.join(__dirname, 'node_modules', '.bin', 'mapshaper');
 const simp = (name, fc, pct) => { fs.writeFileSync(path.join(T, name + '.json'), JSON.stringify({ type: 'FeatureCollection', features: fc }));
   execFileSync(MS, ['-i', path.join(T, name + '.json'), '-simplify', 'weighted', pct, 'keep-shapes', '-o', path.join(T, name + '.out.json'), 'format=geojson', 'precision=0.001'], { stdio: 'inherit' });

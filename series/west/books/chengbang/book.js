@@ -90,7 +90,7 @@ const FACTIONS = {
   lydia:      { color: '#d07a70', name: t => (t < -679.584 ? '迈俄尼亚' : '吕底亚（梅姆纳德王朝）'), mapName: t => (t < -679.584 ? '迈俄尼亚' : '吕底亚') },
   phrygia:    { color: '#b0a070', name: () => '弗里吉亚', mapName: () => '弗里吉亚' },
   lukka:      { color: '#c8c0d8', name: () => '卡里亚与吕基亚', mapName: () => '卡里亚', of: t => (t >= -559.584 && t < -545.584 ? 'lydia' : t >= -545.584 ? 'persia' : null) },
-  cilicia:    { color: '#a05a60', name: () => '西里西亚', mapName: () => '西里西亚', of: t => (t >= -545.584 ? 'persia' : null) },
+  cilicia:    { color: '#884755', name: () => '西里西亚', mapName: () => '西里西亚', of: t => (t >= -545.584 ? 'persia' : null) },
   eastanat:   { color: '#4a7a6a', name: () => '安纳托利亚东部诸国（乌拉尔图、塔巴勒、米底等）', mapName: () => '乌拉尔图' },
   aram:       { color: '#80c0a0', name: () => '叙利亚北部诸国（先后属亚述、巴比伦）', mapName: () => '叙利亚', hideLabel: () => true },
   persia:     { color: '#9a70b8', name: () => '波斯帝国', mapName: () => '波斯' },

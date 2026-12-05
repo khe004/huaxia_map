@@ -30,17 +30,20 @@ jobs:
       - run: node build.mjs sanguo
       # 页面冒烟测试：无头 Chrome 打开各卷与目录页，模拟翻页、切换页签，有脚本报错就不发布（tools/smoke.js）
       - run: node tools/smoke.js
+      - run: node tools/adjcolor.js --ci
       # 目录页按 artifact 片段输出（发布时由 artifact 套上文档骨架），挂到 Pages 上要自己补 doctype
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/index.html
       # 西方舆图（试点，series/west）：检查、构建到 dist/series/west/，随华夏舆图一起发布在 /west/
       - run: YUTU_SERIES=series/west sh tools/check.sh
       - run: YUTU_SERIES=series/west node build-series.mjs
       - run: YUTU_SERIES=series/west node tools/smoke.js
+      - run: YUTU_SERIES=series/west node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/west/index.html
       # 列国舆图（1945 年以来的国家与疆界，series/lieguo）：检查、构建到 dist/series/lieguo/，发布在 /lieguo/
       - run: YUTU_SERIES=series/lieguo sh tools/check.sh
       - run: YUTU_SERIES=series/lieguo node build-series.mjs
       - run: YUTU_SERIES=series/lieguo node tools/smoke.js
+      - run: YUTU_SERIES=series/lieguo node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/lieguo/index.html
       # 天竺舆图（南亚，series/tianzhu）：检查、构建到 dist/series/tianzhu/，发布在 /tianzhu/
       - run: YUTU_SERIES=series/tianzhu sh tools/check.sh
@@ -49,7 +52,6 @@ jobs:
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/tianzhu/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
-      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/globe/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/series

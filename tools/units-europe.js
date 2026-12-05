@@ -90,6 +90,7 @@ for (const f of rd('ne_10m_admin_0_countries.geojson').features) {
 for (const [a3, fs0] of rest) for (const f of fs0) nb.push({ ...f, properties: { n: { RUS: 'Russia' }[a3] || a3, g: 'nb-' + a3 } });
 
 const T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'eu-'));
+process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));   // 退出时清掉临时目录
 const all = { type: 'FeatureCollection', features: [...units.map(f => ({ ...f, properties: { ...f.properties, k: 'u' } })), ...nb.map(f => ({ ...f, properties: { ...f.properties, k: 'nb' } }))] };
 fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all));
 console.log('拼块', units.length, '（合并前）· 范围外', nb.length);
@@ -110,6 +111,8 @@ const topo = JSON.parse(fs.readFileSync(path.join(T, 'out.topo.json'), 'utf8'));
 // 层名按 split 的取值，统一改成 units 与 nb
 const o = topo.objects, key = v => Object.keys(o).find(k => k === v || k.endsWith('-' + v)), U = o[key('u')], N = o[key('nb')];
 if (!U || !N) { console.error('拆层失败：', Object.keys(o)); process.exit(1); }
+// 全部划进拼块的国家（如苏丹）在 nb 里只剩空几何，去掉
+N.geometries = N.geometries.filter(g => g.type);
 topo.objects = { units: U, nb: N };
 for (const g of N.geometries) g.properties = { n: g.properties.n };
 fs.mkdirSync(OUT, { recursive: true });

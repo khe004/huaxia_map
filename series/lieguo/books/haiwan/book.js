@@ -60,7 +60,7 @@ const FACTIONS = {
   bh:    { color: '#be8560', name: t => (t < 1971.621 ? '巴林（英国保护）' : '巴林国'), mapName: () => '巴林', hideLabel: true },
   kw:    { color: '#5aa090', name: () => '科威特国', mapName: () => '科威特' },
   ae:    { color: '#86cba1', name: () => '阿拉伯联合酋长国', mapName: () => '阿联酋' },
-  frso:  { color: '#be6085', name: t => (t < 1967.5107 ? '法属索马里海岸' : '法属阿法尔和伊萨领地'), mapName: () => '', hideLabel: true },
+  frso:  { color: '#e180a4', name: t => (t < 1967.5107 ? '法属索马里海岸' : '法属阿法尔和伊萨领地'), mapName: () => '', hideLabel: true },
   so:    { color: '#bd86cb', name: () => '索马里共和国', mapName: () => '索马里' },
   is:    { color: '#5a7ec8', name: () => '以色列国', mapName: () => '以色列' },
   jo:    { color: '#e2cad4', name: () => '约旦哈希姆王国', mapName: () => '约旦' },
@@ -71,9 +71,9 @@ const FACTIONS = {
   sd:    { color: '#cae2e2', name: () => '苏丹共和国', mapName: () => '苏丹' },
   et:    { color: '#bebe60', name: () => '埃塞俄比亚帝国', mapName: () => '埃塞俄比亚' },
   erf:   { color: '#60be73', name: () => '厄立特里亚（与埃塞俄比亚组成联邦）', mapName: () => '厄立特里亚' },
-  sa:    { color: '#4f9a6a', name: () => '沙特阿拉伯王国', mapName: () => '沙特阿拉伯' },
+  sa:    { color: '#3f9c6a', name: () => '沙特阿拉伯王国', mapName: () => '沙特阿拉伯' },
   ye:    { color: '#d07878', name: () => '也门穆塔瓦基利亚王国', mapName: () => '也门' },
-  yar:   { color: '#6098be', name: () => '也门阿拉伯共和国', mapName: () => '也门阿拉伯共和国' },
+  yar:   { color: '#5e8daa', name: () => '也门阿拉伯共和国', mapName: () => '也门阿拉伯共和国' },
   syd:   { color: '#be60be', name: t => (t < 1970.9112 ? '南也门人民共和国' : '也门民主人民共和国'), mapName: () => '南也门' },
   om:    { color: '#86bdcb', name: t => (t < 1970.6048 ? '马斯喀特和阿曼苏丹国' : '阿曼苏丹国'), mapName: t => (t < 1970.6048 ? '马斯喀特和阿曼' : '阿曼') },
   iq:    { color: '#a8a060', name: () => '伊拉克共和国', mapName: () => '伊拉克' },
@@ -92,7 +92,7 @@ const SEEDS_RAW = `
 伊拉克|伊拉克|44.36,33.31  伊朗|伊朗|51.39,35.69  土耳其|土耳其|32.85,39.93  塞浦路斯|塞浦路斯|33.36,35.17  塞浦路斯|英军基地|33.75,35.0
 `;
 
-// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；同名的几块（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf、阿曼与阿联酋之间的 Neutral Zone）不写，按最近的种子点归属
+// 每个今天的一级行政区（Natural Earth 英文名）归哪个种子点；不同国家的同名区（沙特阿拉伯与埃及的 Ash Sharqiyah、沙特阿拉伯与也门的 Al Jawf）写成「国家/区名」
 const UNIT_OVERRIDES = Object.fromEntries([
   ['塞浦路斯', ['Larnaca', 'Northern Cyprus', 'Famagusta', 'Nicosia', 'Limassol', 'Paphos', 'United Nations Buffer Zone in Cyprus']],
   ['以色列', ['HaDarom', 'HaZafon', 'Haifa', 'HaMerkaz', 'Jerusalem', 'Tel Aviv']],
@@ -103,7 +103,8 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['埃塞俄比亚', ['Southern Nations, Nationalities and Peoples', 'Afar', 'Amhara', 'Tigray', 'Benshangul-Gumaz', 'Gambela Peoples', 'Oromiya', 'Dire Dawa', 'Addis Ababa', 'Harari People', 'Somali']],
   ['南苏丹', ['Eastern Equatoria', 'Western Bahr el Ghazal', 'Western Equatoria', 'Central Equatoria', 'Upper Nile', 'Jonglei', 'Unity', 'Northern Bahr el Ghazal', 'Lakes', 'Warrap']],
   ['索马里', ['Somaliland', 'Nugaal', 'Mudug', 'Galguduud', 'Hiiraan', 'Bakool', 'Gedo', 'Bari', 'Jubbada Hoose', 'Jubbada Dhexe', 'Shabeellaha Hoose', 'Banaadir', 'Shabeellaha Dhexe', 'Bay']],
-  ['叙利亚', ['UNDOF', 'Homs (Hims)', 'Tartus', 'Rif Dimashq', 'Hasaka (Al Haksa)', 'Ar Raqqah', 'Aleppo', 'Idlib', 'Lattakia', 'As Suwayda\'', 'Dar`a', 'Dayr Az Zawr', 'Quneitra', 'Hamah', 'Damascus']],
+  ['戈兰', ['UNDOF']],
+  ['叙利亚', ['Homs (Hims)', 'Tartus', 'Rif Dimashq', 'Hasaka (Al Haksa)', 'Ar Raqqah', 'Aleppo', 'Idlib', 'Lattakia', 'As Suwayda\'', 'Dar`a', 'Dayr Az Zawr', 'Quneitra', 'Hamah', 'Damascus']],
   ['阿布扎比', ['Fujayrah', 'Sharjah', 'Dubay', 'Abu Dhabi', 'Umm Al Qaywayn', 'Ajman']],
   ['哈伊马角', ['Ras Al Khaymah']],
   ['阿曼', ['Musandam', 'Al Batnah North', 'Al Buraymi', 'Al Dhahira', 'Dhofar', 'Al Wusta', 'Ash Sharqiyah South', 'Ash Sharqiyah North', 'Muscat', 'Al Batnah South', 'Ad Dakhliyah']],
@@ -125,6 +126,12 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['埃及', ['Aswan', 'Al Bahr al Ahmar', 'Matruh', 'Al Wadi at Jadid', 'As Suways', 'Bur Sa`id', 'Ad Daqahliyah', 'Al Isma`iliyah', 'Dumyat', 'Kafr ash Shaykh', 'Al Buhayrah', 'Al Iskandariyah', 'Al Qahirah', 'Al Jizah', 'Al Minya', 'Al Fayyum', 'Bani Suwayf', 'Al Minufiyah', 'Al Qalyubiyah', 'Al Gharbiyah', 'Suhaj', 'Qina', 'Asyut', 'Luxor']],
   ['巴林', ['Al Manāmah', 'Ash Shamālīyah', 'Al Janūbīyah', 'Al Wusţá', 'Al Muḩarraq']],
   ['英军基地', ['Dhekelia Cantonment', 'Akrotiri Sovereign Base Area']],
+  ['阿布扎比', ['Neutral Zone']],
+  // 不同国家的同名一级区写成「国家/区名」
+  ['沙特', ['沙特阿拉伯/Ash Sharqiyah']],
+  ['沙特', ['沙特阿拉伯/Al Jawf']],
+  ['埃及', ['埃及/Ash Sharqiyah']],
+  ['萨那', ['也门/Al Jawf']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）：战时的范围，或主权有争议、尚待条约确定
@@ -133,7 +140,7 @@ const OCC = q('以色列 1967 年 6 月起控制；范围按 1967 年 6 月的�
 
 const SNAPSHOTS = [
   // 开局：1961 年 6 月 19 日，科威特独立
-  [1961, md(6, 19), [['is', '以色列'], ['jo', '约旦 西岸', ], ['eg', '加沙', q('埃及管理；范围按 1949 年停战协定')], ['eg', '埃及 西奈 叙利亚 戈兰'], ['lb', '黎巴嫩'],
+  [1961, md(6, 19), [['is', '以色列'], ['jo', '约旦'], ['jo', '西岸', q('约旦管理，1950 年 4 月宣布合并，只有少数国家承认；范围按 1949 年 4 月的约旦—以色列停战协定划定')], ['eg', '加沙', q('埃及管理；范围按 1949 年停战协定')], ['eg', '埃及 西奈 叙利亚 戈兰'], ['lb', '黎巴嫩'],
     ['ly', '利比亚'], ['sd', '苏丹 南苏丹'], ['erf', '厄立特里亚'], ['et', '埃塞俄比亚'], ['frso', '吉布提'], ['so', '索马里'],
     ['sa', '沙特 吉达'], ['ye', '萨那'], ['bradn', '亚丁'], ['om', '阿曼'], ['trs', '阿布扎比 哈伊马角'], ['qa', '卡塔尔'], ['bh', '巴林'], ['kw', '科威特', '条约与协定'],
     ['iq', '伊拉克'], ['ir', '伊朗'], ['tr', '土耳其'], ['cy', '塞浦路斯'], ['brsba', '英军基地']]],
@@ -263,7 +270,7 @@ const EVENTS = [
 
 const PEOPLE_RAW = [
   // 各国领导人：只写职务与任期，不作评价
-  ['阿卜杜拉·萨利姆·萨巴赫', 'kw', '', '1895–1965', '1950 年起任科威特埃米尔，1961 年独立后为科威特国第一任国家元首，任职到 1965 年去世。'],
+  ['阿卜杜拉·萨利姆·萨巴赫', 'kw', '', '', ''],
   ['费萨尔·本·阿卜杜勒-阿齐兹', 'sa', '', '1906–1975', '1964 年 11 月至 1975 年 3 月任沙特阿拉伯国王。'],
   ['阿卜杜拉·萨拉勒', 'yar', '', '1917–1994', '1962 年 9 月至 1967 年 11 月任也门阿拉伯共和国总统。'],
   ['盖哈坦·沙比', 'syd', '', '1920–1981', '1967 年 11 月至 1969 年 6 月任南也门人民共和国第一任总统。'],
@@ -272,11 +279,11 @@ const PEOPLE_RAW = [
   ['拉希德·本·赛义德·阿勒马克图姆', 'ae', '', '1912–1990', '1958 年起任迪拜统治者，1971 年 12 月起任阿拉伯联合酋长国副总统，任职到 1990 年去世。'],
   ['伊萨·本·萨勒曼·阿勒哈利法', 'bh', '', '1933–1999', '1961 年起任巴林统治者，1971 年独立后称埃米尔，任职到 1999 年去世。'],
   ['艾哈迈德·本·阿里·阿勒萨尼', 'qa', '', '1917–1977', '1960 年 10 月至 1972 年 2 月任卡塔尔统治者，1971 年独立后称埃米尔。'],
-  ['贾迈勒·阿卜杜勒·纳赛尔', 'eg', '', '1918–1970', '1956 年 6 月起任埃及总统，1958 年至 1970 年 9 月去世任阿拉伯联合共和国总统。'],
-  ['安瓦尔·萨达特', 'eg', '', '1918–1981', '1970 年 10 月至 1981 年 10 月任埃及总统。'],
+  ['贾迈勒·阿卜杜勒·纳赛尔', 'eg', '', '', ''],
+  ['安瓦尔·萨达特', 'eg', '', '', ''],
   ['列维·艾希科尔', 'is', '', '1895–1969', '1963 年 6 月至 1969 年 2 月任以色列总理。'],
   ['侯赛因·本·塔拉勒', 'jo', '', '1935–1999', '1952 年 8 月至 1999 年 2 月任约旦国王。'],
-  ['穆罕默德·礼萨·巴列维', 'ir', '', '1919–1980', '1941 年 9 月至 1979 年 1 月任伊朗国王。'],
+  ['穆罕默德·礼萨·巴列维', 'ir', '', '', ''],
   // 文化
   ['乌姆·库勒苏姆', 'eg', '', '1898–1975', '埃及歌唱家。20 世纪 20 年代起在开罗演唱，此后数十年间每月一次的音乐会经电台直播，听众遍及阿拉伯各国。'],
 ];

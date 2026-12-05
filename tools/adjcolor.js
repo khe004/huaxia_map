@@ -43,3 +43,5 @@ for (const id of ids) {
   bad += hit.length;
 }
 console.log(`共 ${bad} 对相邻势力 ΔE < ${th}`);
+// --ci：有撞色时以非零状态退出（CI 门禁用）
+if (args.includes('--ci') && bad) process.exitCode = 1;

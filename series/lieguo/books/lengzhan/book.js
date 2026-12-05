@@ -21,7 +21,8 @@ const BOOK = {
   view: [[-10, 37], [-8, 58], [16, 60], [30, 58], [36, 35], [14, 35]],
   scope: { provinces: ['德国', '奥地利', '波兰', '捷克', '斯洛伐克', '匈牙利', '罗马尼亚', '保加利亚', '斯洛文尼亚', '克罗地亚', '波黑', '塞尔维亚', '黑山', '北马其顿', '科索沃', '阿尔巴尼亚', '希腊', '意大利',
     '法国', '比利时', '荷兰', '卢森堡', '瑞士', '丹麦', '芬兰', '俄罗斯', '乌克兰', '白俄罗斯', '摩尔多瓦', '立陶宛', '拉脱维亚', '爱沙尼亚', '英国', '爱尔兰', '西班牙', '葡萄牙', '瑞典', '挪威', '冰岛',
-    '塞浦路斯', '马耳他', '土耳其'] },
+    '塞浦路斯', '马耳他', '土耳其', '哈萨克斯坦',
+    '格鲁吉亚', '亚美尼亚', '阿塞拜疆', '乌兹别克斯坦', '土库曼斯坦', '吉尔吉斯斯坦', '塔吉克斯坦'] },
   regions: {
     toggle: '今国界',
     unit: '地区', group: '',
@@ -63,10 +64,10 @@ const FACTIONS = {
   de:    { color: '#d9a63a', name: () => '德意志联邦共和国', mapName: () => '联邦德国' },
   dd:    { color: '#8c6a50', name: () => '德意志民主共和国', mapName: () => '民主德国' },
   at:    { color: '#e08890', name: () => '奥地利共和国', mapName: () => '奥地利' },
-  atus:  { color: '#4e43b1', name: () => '奥地利·美国占领区', mapName: () => '美占区', hideLabel: true },
+  atus:  { color: '#78abd4', name: () => '奥地利·美国占领区', mapName: () => '美占区', hideLabel: true },
   atgb:  { color: '#c0cc88', name: () => '奥地利·英国占领区', mapName: () => '英占区', hideLabel: true },
-  atfr:  { color: '#9961d1', name: () => '奥地利·法国占领区', mapName: () => '法占区', hideLabel: true },
-  atsu:  { color: '#d98cc9', name: () => '奥地利·苏联占领区', mapName: () => '奥地利' },
+  atfr:  { color: '#bea3da', name: () => '奥地利·法国占领区', mapName: () => '法占区', hideLabel: true },
+  atsu:  { color: '#e6a294', name: () => '奥地利·苏联占领区', mapName: () => '奥地利' },
   wien:  { color: '#cbb898', name: () => '维也纳（四国共管）', mapName: () => '维也纳', hideLabel: true },
   ussr:  { color: '#b8483e', name: () => '苏联（苏维埃社会主义共和国联盟）', mapName: () => '苏联' },
   pl:    { color: '#e2a0a8', name: () => '波兰人民共和国', mapName: () => '波兰' },
@@ -75,18 +76,18 @@ const FACTIONS = {
   ro:    { color: '#e8d070', name: () => '罗马尼亚', mapName: () => '罗马尼亚' },
   bg:    { color: '#4a9a7a', name: () => '保加利亚人民共和国', mapName: () => '保加利亚' },
   yu:    { color: '#9a6ab0', name: () => '南斯拉夫', mapName: () => '南斯拉夫' },
-  al:    { color: '#c87850', name: () => '阿尔巴尼亚', mapName: () => '阿尔巴尼亚' },
+  al:    { color: '#bc6e46', name: () => '阿尔巴尼亚', mapName: () => '阿尔巴尼亚' },
   gr:    { color: '#46b4d4', name: () => '希腊', mapName: () => '希腊' },
   it:    { color: '#5a9e5a', name: () => '意大利共和国', mapName: () => '意大利' },
   amg:   { color: '#a8b49c', name: () => '的里雅斯特自由区 A 区（英美军政府管理）', mapName: () => 'A 区', hideLabel: true },
   ftb:   { color: '#d161d1', name: () => '的里雅斯特自由区 B 区（南斯拉夫军队管理）', mapName: () => 'B 区', hideLabel: true },
   fr:    { color: '#3f63a8', name: () => '法兰西共和国', mapName: () => '法国' },
   be:    { color: '#b87c3a', name: () => '比利时王国', mapName: () => '比利时' },
-  nl:    { color: '#ef9a3a', name: () => '荷兰王国', mapName: () => '荷兰' },
+  nl:    { color: '#fe922f', name: () => '荷兰王国', mapName: () => '荷兰' },
   lu:    { color: '#6ab0b0', name: () => '卢森堡大公国', mapName: () => '卢森堡' },
   ch:    { color: '#a8608c', name: () => '瑞士联邦', mapName: () => '瑞士' },
-  dk:    { color: '#d4507a', name: () => '丹麦王国', mapName: () => '丹麦' },
-  fi:    { color: '#c4e0d8', name: () => '芬兰共和国', mapName: () => '芬兰' },
+  dk:    { color: '#db497a', name: () => '丹麦王国', mapName: () => '丹麦' },
+  fi:    { color: '#b8f1e3', name: () => '芬兰共和国', mapName: () => '芬兰' },
   gb:    { color: '#8fa0b8', name: () => '大不列颠及北爱尔兰联合王国', mapName: () => '英国' },
   brcy:  { color: '#a8c8e8', name: () => '塞浦路斯（英国殖民地）', mapName: () => '塞浦路斯', hideLabel: true },
   brmt:  { color: '#61d161', name: () => '马耳他（英国殖民地）', mapName: () => '', hideLabel: true },
@@ -94,10 +95,10 @@ const FACTIONS = {
   mt:    { color: '#b14390', name: () => '马耳他（1974 年起为共和国）', mapName: () => '', hideLabel: true },
   tr:    { color: '#c8b4d8', name: () => '土耳其共和国', mapName: () => '土耳其' },
   ie:    { color: '#7cc08a', name: () => '爱尔兰', mapName: () => '爱尔兰' },
-  es:    { color: '#e0a050', name: () => '西班牙', mapName: () => '西班牙' },
+  es:    { color: '#ebab64', name: () => '西班牙', mapName: () => '西班牙' },
   pt:    { color: '#3f8040', name: () => '葡萄牙共和国', mapName: () => '葡萄牙' },
-  se:    { color: '#6a8ae0', name: () => '瑞典王国', mapName: () => '瑞典' },
-  no:    { color: '#b06050', name: () => '挪威王国', mapName: () => '挪威' },
+  se:    { color: '#7489d7', name: () => '瑞典王国', mapName: () => '瑞典' },
+  no:    { color: '#915145', name: () => '挪威王国', mapName: () => '挪威' },
   is:    { color: '#9ad0c8', name: () => '冰岛共和国', mapName: () => '冰岛' },
 };
 
@@ -164,6 +165,8 @@ const UNIT_OVERRIDES = Object.fromEntries([
   ['加里宁格勒', ['Kaliningrad']],
   // 欧洲底图增补的哈萨克斯坦各州与西伯利亚、远东各州：均属苏联
   ['苏联', ['Mangghystau', 'Atyrau', 'West Kazakhstan', 'Aqtöbe', 'Qostanay', 'North Kazakhstan', 'Aqmola', 'Qaraghandy', 'Pavlodar', 'Qyzylorda', 'East Kazakhstan', 'Almaty', 'Zhambyl', 'South Kazakhstan', "Tyumen'", 'Khanty-Mansiy', 'Yamal-Nenets', 'Kurgan', 'Omsk', 'Tomsk', 'Novosibirsk', 'Altay', 'Kemerovo', 'Gorno-Altay', 'Krasnoyarsk', 'Irkutsk', 'Buryat', 'Chita', 'Sakha (Yakutia)', 'Magadan', 'Chukotka', 'Kamchatka', 'Okhotsk', 'Tuva']],
+  // 外高加索与中亚各加盟共和国
+  ['苏联', ['Ferghana', 'Leninabad', 'Abkhazia', 'Samegrelo-Zemo Svaneti', 'Shida Kartli', 'Racha-Lechkhumi-Kvemo Svaneti', 'Mtskheta-Mtianeti', 'Kakheti', 'Qazax', 'Samtskhe-Javakheti', 'Ajaria', 'Ysyk-Köl', 'Naryn', 'Osh', 'Tavush', 'Kvemo Kartli', 'Lori', 'Shirak', 'Chuy', 'Talas', 'Ağstafa', 'Tovuz', 'Gədəbəy', 'Gegharkunik', 'Daşkəsən', 'Kəlbəcər', 'Vayots Dzor', 'Syunik', 'Lankaran', 'Qubadli', 'Zəngilan', 'Şərur', 'Ararat', 'Sədərək', 'Kangarli', 'Babək', 'Şahbuz', 'Culfa', 'Ordubad', 'Jalal-Abad', 'Tashkent', 'Namangan', 'Andijon', 'Batken', 'Tadzhikistan Territories', 'Gorno-Badakhshan', 'Balakən', 'Zaqatala', 'Xaçmaz', 'Qusar', 'Oğuz', 'Şəki', 'Qax', 'Qəbələ', 'Samux', 'Aragatsotn', 'Armavir', 'İmişli', 'Biləsuvar', 'Cəlilabad', 'Yardımlı', 'Lerik', 'Cəbrayıl', 'Füzuli', 'Beyləqan', 'Astara', 'Sirdaryo', 'Jizzakh', 'Samarkand', 'Kashkadarya', 'Surkhandarya', 'Khatlon', 'Chardzhou', 'Mary', 'Ahal', 'Balkan', 'Karakalpakstan', 'Navoi', 'Tashauz', 'Khorezm', 'Bukhoro', 'Guria', 'Dəvəçi', 'Siyəzən', 'Xizı', 'Sumqayıt', 'Bakı', 'Salyan', 'Neftçala', 'Masallı', 'Naxçıvan', 'Şuşa', 'Xocalı', 'Ağdam', 'Tərtər', 'Goranboy', 'Xocavənd', 'Hajigabul', 'Abşeron', 'Xanlar', 'Kürdəmir', 'Zərdab', 'Sabirabad', 'Bishkek', 'Saatlı', 'Bərdə', 'Şəmkir', 'Ağsu', 'Şamaxı', 'Quba', 'Ucar', 'Qobustan', 'İsmayıllı', 'Yevlakh Rayon', 'Gəncə', 'Mingəçevir', 'Göyçay', 'Ağdaş', 'Ağcabədi', 'Kotayk', 'Erevan', 'Tbilisi', 'Imereti', 'Stepanakert', 'Yevlakh', 'Dushanbe']],
 ].flatMap(([s, ns]) => ns.map(n => [n, s])));
 
 // 斜线的说明（q）
@@ -307,15 +310,15 @@ const EVENTS = [
 
 const PEOPLE_RAW = [
   // 各国领导人：只写职务与任期，不作评价
-  ['康拉德·阿登纳', 'de', '', '1876–1967', '1949 年 9 月至 1963 年 10 月任联邦德国总理。'],
+  ['康拉德·阿登纳', 'de', '', '', ''],
   ['维利·勃兰特', 'de', '', '1913–1992', '1957 年至 1966 年任西柏林市长，1969 年 10 月至 1974 年 5 月任联邦德国总理，1971 年获诺贝尔和平奖。'],
   ['瓦尔特·乌布利希', 'dd', '', '1893–1973', '1950 年至 1971 年任德国统一社会党中央第一书记，1960 年至 1973 年任民主德国国务委员会主席。'],
   ['埃里希·昂纳克', 'dd', '', '1912–1994', '1971 年至 1989 年 10 月任德国统一社会党中央第一书记（总书记），1976 年至 1989 年任民主德国国务委员会主席。'],
   ['尤利乌斯·拉布', 'at', '', '1891–1964', '1953 年 4 月至 1961 年 4 月任奥地利总理。'],
   ['利奥波德·菲格尔', 'at', '', '1902–1965', '1945 年至 1953 年任奥地利总理，1953 年至 1959 年任外交部长，代表奥地利签署国家条约。'],
   ['约瑟夫·西伦凯维兹', 'pl', '', '1911–1989', '1947 年至 1952 年、1954 年至 1970 年 12 月任波兰部长会议主席。'],
-  ['约瑟普·布罗兹·铁托', 'yu', '', '1892–1980', '1945 年至 1963 年任南斯拉夫政府首脑，1953 年 1 月起任南斯拉夫总统，任职到 1980 年 5 月去世。'],
-  ['马卡里奥斯三世', 'cy', '', '1913–1977', '塞浦路斯正教会大主教，1960 年 8 月起任塞浦路斯总统，任职到 1977 年 8 月去世（1974 年 7 月至 12 月离任）。'],
+  ['约瑟普·布罗兹·铁托', 'yu', '', '', ''],
+  ['马卡里奥斯三世', 'cy', '', '', ''],
   ['乔治·博尔格·奥利维尔', 'mt', '', '1911–1980', '1950 年至 1955 年、1962 年至 1971 年任马耳他总理。'],
   ['乌尔霍·吉科宁', 'fi', '', '1900–1986', '1956 年 3 月至 1982 年 1 月任芬兰总统。'],
   // 科技

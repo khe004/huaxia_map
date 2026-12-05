@@ -95,8 +95,8 @@ const FACTIONS = {
   zhancheng: { color: '#d4a03c', realm: 'fan', mapName: () => '占城', name: () => '占城' },
   zhenla:    { color: '#7fa98b', realm: 'fan', mapName: () => '真腊', name: () => '真腊' },
   ruokai:     { color: '#6f9fb8', realm: 'fan', mapName: () => '若开', name: () => '若开（阿拉干）' },
-  tusi:       { of: 'ming', color: '#a87f5a', realm: 'fan', mapName: () => '孟养木邦', name: () => '孟养、木邦诸土司' },
-  dongyu:     { color: '#b45f8a', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
+  tusi:       { of: 'ming', color: '#897b61', realm: 'fan', mapName: () => '孟养木邦', name: () => '孟养、木邦诸土司' },
+  dongyu:     { color: '#cf70a8', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
 };
 
 // 与卷五十五相同：黔东南仍归零陵，牡丹江、鸡西归沃沮，宿迁归彭城；池州、铜陵归池州，黄冈归蕲州，

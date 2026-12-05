@@ -92,7 +92,7 @@ const FACTIONS = {
   helan:     { color: '#e2483e', realm: 'fan', mapName: () => '荷兰', name: () => '荷兰（大员）' },
   liuqiu:    { color: '#c07aa0', realm: 'fan', mapName: () => '琉球', name: () => '琉球（尚氏）' },
   ruokai:     { color: '#6f9fb8', realm: 'fan', mapName: () => '若开', name: () => '若开（阿拉干）' },
-  dongyu:     { color: '#b45f8a', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
+  dongyu:     { color: '#cf70a8', realm: 'fan', mapName: () => '东吁', name: () => '东吁（洞吾）' },
 };
 
 // 与卷五十五相同：黔东南仍归零陵，牡丹江、鸡西归沃沮，宿迁归彭城；池州、铜陵归池州，黄冈归蕲州，

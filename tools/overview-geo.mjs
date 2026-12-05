@@ -43,12 +43,21 @@ const cent = ps => { let A = 0, X = 0, Y = 0;
   for (const p of ps) for (const [k, rr] of p.entries()) { const pts = rr.flatMap((i, j) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return j ? a.slice(1) : a; }), sg = k ? -1 : 1;
     for (let i = 0; i + 1 < pts.length; i++) { const c = pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1]; A += sg * c; X += sg * (pts[i][0] + pts[i + 1][0]) * c; Y += sg * (pts[i][1] + pts[i + 1][1]) * c; } }
   return A ? [r1(X / (3 * A)), r1(Y / (3 * A)), Math.round(Math.abs(A) / 2)] : [0, 0, 0]; };
+// 跨过投影反子午线的块（如 world 底图里的格陵兰、各底图周边陆地里的俄罗斯东端）：逐点投影会横贯整张图，
+// 这些块改用带反子午线裁切的 d3.geoPath 画，面积与质心也按裁切后的路径算（不再与邻块共用简化后的边，只是极少数）
+const torn = ps => ps.some(p => p.some(rr => { const pts = ringPts(rr, raw); return pts.some((q, i) => i && Math.abs(q[0] - pts[i - 1][0]) > W * 0.4); }));
+const LL = T.arcs.map(a => { let x = 0, y = 0; return a.map(([ddx, ddy]) => { x += ddx; y += ddy; return [x * sx + tx, y * sy + ty]; }); });
+const gp = d3.geoPath(proj.precision(0.3)), poly = ps => ({ type: 'MultiPolygon', coordinates: ps.map(p => p.map(rr => ringPts(rr, LL))) });
+const rdD = d => (d || '').replace(/-?\d+\.?\d*(e-?\d+)?/g, v => String(r1(+v)));
+// 质心取球面质心再投影：被反子午线切成左右两片的块（格陵兰）按平面平均会落到两片之间的别国境内
+const geoUnit = ps => { const g = poly(ps), sc = proj(d3.geoCentroid(g)), c = sc && isFinite(sc[0]) ? sc : gp.centroid(g); return { d: rdD(gp(g)), c: [r1(c[0]), r1(c[1]), Math.round(gp.area(g))] }; };
 // 与 tools/land.js 的 units() 同序：MultiPolygon 拆块（属性 w 的整块），无几何的跳过
 const units = T.objects.units.geometries.flatMap(g => {
   const polys = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [];
-  return g.properties.w ? [{ d: polys.map(polyD).join(''), c: cent(polys) }] : polys.map(p => ({ d: polyD(p), c: cent([p]) }));
+  const one = ps => (torn(ps) ? geoUnit(ps) : { d: ps.map(polyD).join(''), c: cent(ps) });
+  return g.properties.w ? [one(polys)] : polys.map(p => one([p]));
 });
-const nb = (T.objects.nb ? T.objects.nb.geometries : []).flatMap(g => g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).map(polyD).join('');
+const nb = (T.objects.nb ? T.objects.nb.geometries : []).flatMap(g => g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).map(p => (torn([p]) ? geoUnit([p]).d : polyD(p))).join('');
 // 总览地图的取景（viewBox）：basemap.json 的 overviewView（[x, y, 宽, 高]）；没有写的用页面的默认值
 const vb = BM.overviewView ? { vb: BM.overviewView.join(' ') } : {};
 writeFileSync(new URL('overview.json', R), JSON.stringify({ w: W, h: H, ...vb, units: units.map(u => u.d), c: units.map(u => u.c), nb }));
