@@ -151,6 +151,7 @@ const CONF = {{CONF}};
   const E = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const CN = n => { const D = '〇一二三四五六七八九', t = Math.floor(n / 10), o = n % 10; return n < 10 ? D[n] : (t === 1 ? '' : D[t]) + '十' + (o ? D[o] : ''); };
   const fy = y => (y < 0 ? '前 ' + -y : '' + y);
+  const wrapLon = x => ((x + 180) % 360 + 360) % 360 - 180;
   let G;
   try { G = await (await fetch(CONF.data)).json(); } catch (e) { $('#ld').textContent = '疆域数据没有载入：' + e.message; return; }
   const V = G.vols; V.forEach(v => { v.G = new Set(v.g || []); });
@@ -177,7 +178,8 @@ const CONF = {{CONF}};
       if (geo.type === 'Polygon') rewind(geo.coordinates); else if (geo.type === 'MultiPolygon') geo.coordinates.forEach(rewind); return geo; }) : [];
     // globeCover 各框：框内陆地以本底图（拼块 + 周边陆地）为准
     // 经度跨度超过 120° 的框按经度切成几段（world 底图的全经度框整框超过半球，rewind 会把它翻成补集）
-    const splitBox = ([x0, y0, x1, y1]) => { const n = Math.ceil((x1 - x0) / 120), w = (x1 - x0) / n; return d3.range(n).map(i => [x0 + i * w, y0, i === n - 1 ? x1 : x0 + (i + 1) * w, y1]); };
+    // 相邻两段互压 0.05°（与 engine/app.js 一致），接缝处不留细缝
+    const splitBox = ([x0, y0, x1, y1]) => { const n = Math.ceil((x1 - x0) / 120), w = (x1 - x0) / n, e = 0.05; return d3.range(n).map(i => [i ? x0 + i * w - e : x0, y0, i === n - 1 ? x1 : x0 + (i + 1) * w + e, y1]); };
     const cover = { type: 'MultiPolygon', coordinates: (G.cover[bmIx] || []).flatMap(splitBox).map(([x0, y0, x1, y1]) => {
       const r = d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(1).outline().coordinates; rewind(r); return r; }) };
     const land = units.filter(Boolean).concat(nb.filter(Boolean));
@@ -299,6 +301,8 @@ const CONF = {{CONF}};
   const focus = () => [-rot[0], -rot[1]];
   const dist = (a, b) => d3.geoDistance(a, b) * 180 / Math.PI;
   // 选卷：焦点落在卷的覆盖范围（着色拼块所在的 5° 格）内的卷优先，其中地域半径小的专卷优先于全球卷；都不覆盖时取地域中心最近的卷
+  // 远距提示：焦点不在这一卷的覆盖格内，且离卷的中心超过 45°
+  const isFar = () => !!active && !V[active.vi].G.has(cellOf(focus())) && active.d > 45;
   const cellOf = f => { const y = Math.floor((f[1] + 90) / 5), x = Math.floor((((f[0] + 180) % 360 + 360) % 360) / 5); return Math.min(35, Math.max(0, y)) * 72 + x; };
   function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span, r = Math.max(8, v.r || 20), d = dist(f, v.c);
     return (v.G.has(cellOf(f)) ? r / 4 + Math.min(10, d * 10 / r) : 60 + d) - 5 * Math.max(0, mid); }
@@ -482,7 +486,7 @@ const CONF = {{CONF}};
   const volUrl = (v, q) => SER[v.s].vol + v.id + '/index.html?' + q;
   function panel() {
     if (!active) { $('#act').innerHTML = '<div class="warn">' + fy(Y) + ' 年各卷都还没有写到。</div>'; $('#leg').innerHTML = ''; $('#oth').innerHTML = ''; $('#evs').innerHTML = ''; return; }
-    const v = V[active.vi], S = SER[v.s], far = active.d > 45;
+    const v = V[active.vi], S = SER[v.s], far = isFar();
     $('#act').innerHTML = '<span class="serieschip" style="--sc:' + scol(v.s) + '">' + E(S.name) + '</span>' +
       '<h3 class="voltitle">卷' + CN(v.n) + '《' + E(v.brand) + '》</h3>' +
       '<div class="volmeta">' + E(v.era) + ' · ' + E(v.years) + '</div>' +
@@ -524,7 +528,7 @@ const CONF = {{CONF}};
     '<span class="lab">' + E(S.name) + '</span></div>').join('') + '<div class="cur" id="cur"></div>';
   strip.addEventListener('click', e => { stop(); const r = strip.getBoundingClientRect(); setYear(Math.round(Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0))); });
   let lastKey = '';
-  const pkey = () => (active ? active.vi + ':' + (active.d > 45) + ':' + Math.round(active.d / 5) : '-') + '|' + picks.map(p => p && p.vi).join(',');
+  const pkey = () => (active ? active.vi + ':' + isFar() + ':' + Math.round(active.d / 5) : '-') + '|' + picks.map(p => p && p.vi).join(',');
   function setYear(y) {
     y = Math.max(Y0, Math.min(Y1, Math.round(y))); if (y === 0) y = Y > 0 ? -1 : 1; Y = y; yr.value = y;
     $('#yl').textContent = fy(y) + ' 年'; $('#cur').style.left = sx(y) + '%';
@@ -556,7 +560,7 @@ const CONF = {{CONF}};
     if (best) showEvent(best);
   });
   function flyTo(ll, k) {
-    const r0 = rot.slice(), r1 = [-ll[0], -ll[1], 0]; let d = r1[0] - r0[0]; d = ((d + 540) % 360) - 180; r1[0] = r0[0] + d;
+    const r0 = rot.slice(), r1 = [-ll[0], -ll[1], 0]; r1[0] = r0[0] + wrapLon(r1[0] - r0[0]);
     const it = d3.interpolate(r0, r1), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
     sel4.transition('fly').duration(dur).tween('rot', () => s => { rot = it(s); redraw(); }).on('end', saveHash);
     if (k) sel4.call(zoom.scaleTo, k);
@@ -567,15 +571,15 @@ const CONF = {{CONF}};
   $('#oth').addEventListener('click', e => { const b = e.target.closest('button[data-vi]'); if (b) flyTo(V[+b.dataset.vi].c); });
 
   // —— 地址：#y=年份&ll=经,纬&k=缩放，复制地址可回到这一视角（artifact 查看器里不生效，不影响使用）
-  const wrapLon = x => ((x + 180) % 360 + 360) % 360 - 180;
   function saveHash() { try { history.replaceState(null, '', '#y=' + Y + '&ll=' + wrapLon(-rot[0]).toFixed(1) + ',' + (-rot[1]).toFixed(1) + '&k=' + zoomK.toFixed(2)); } catch (e) {} }
   // 手动改地址栏的 #y=…&ll=…&k=…（或从卷页再点“地球”）时跳到该年份与视角
   window.addEventListener('hashchange', () => {
     try {
+      // 先定视角（直接跳到，不放动画）再改年份：选卷按新视角算，缩放触发的 saveHash 也写的是新经纬
       const h = new URLSearchParams(location.hash.slice(1));
-      if (h.get('y') && !isNaN(+h.get('y')) && +h.get('y') !== Y) setYear(+h.get('y'));
-      if (h.get('ll')) { const [a, b] = h.get('ll').split(',').map(Number); if (isFinite(a) && isFinite(b)) flyTo([a, b]); }
+      if (h.get('ll')) { const [a, b] = h.get('ll').split(',').map(Number); if (isFinite(a) && isFinite(b)) { sel4.interrupt('fly'); rot = [-a, -b, 0]; } }
       if (h.get('k') && +h.get('k') > 0) sel4.call(zoom.scaleTo, Math.min(14, Math.max(0.8, +h.get('k'))));
+      if (h.get('y') && !isNaN(+h.get('y')) && +h.get('y') !== Y) setYear(+h.get('y')); else redraw();
     } catch (e) {}
   });
   // —— 主题

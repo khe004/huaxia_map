@@ -40,7 +40,7 @@ const liveN = n => EVENTS.filter(e => e.who.includes(n) && !(e.post || []).inclu
 { const dupKeys = (src, start, label) => {
     let i = src.indexOf('{', start), d = 0, q = null, key = '', expectKey = true; const seen = new Set();
     for (; i < src.length; i++) { const ch = src[i];
-      if (q) { if (ch === '\\') { i++; continue; } if (ch === q) { q = null; } else if (d === 1 && expectKey) key += ch; continue; }
+      if (q) { if (ch === '\\') { i++; if (d === 1 && expectKey) key += src[i]; continue; } if (ch === q) { q = null; } else if (d === 1 && expectKey) key += ch; continue; }
       if (ch === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; }
       if (ch === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i + 2); if (i < 0) break; i++; continue; }
       if (ch === "'" || ch === '"' || ch === '`') { q = ch; if (d === 1 && expectKey) key = ''; continue; }

@@ -49,7 +49,7 @@ const BOOK = {
   searchHint: '搜索人物或地点，如：萨拉托加、约克敦',
   notes: '七年战争之后，不列颠为偿还战债向北美殖民地征税，从印花税法到茶叶法，殖民地的抗议一步步升级为武装反抗。1776 年大陆会议宣布独立，萨拉托加之战后法兰西与西班牙参战，1781 年英军在约克敦投降，1783 年的巴黎和约承认了美国，1787 年的费城制宪会议写成了美国宪法。在东方，叶卡捷琳娜二世两次打败奥斯曼，吞并克里米亚，又与普鲁士、奥地利第一次瓜分了波兰；约瑟夫二世在哈布斯堡领地推行激进的改革。这也是瓦特的蒸汽机、库克的远航、康德、歌德、莫扎特与拉瓦锡的时代，法兰西的财政危机最终迫使路易十六召开了三级会议。',
   musicTitle: '原创合成的背景音。\n\n“如果人都是天使，就不需要政府了。”\n—— 麦迪逊《联邦党人文集》第五十一篇',
-  outer: { Haiti: 'castile', 'Dominican Republic': 'castile', 'Puerto Rico': 'castile', Cuba: 'castile' },
+  outer: { Haiti: 'franks', 'Dominican Republic': 'castile', 'Puerto Rico': 'castile', Cuba: 'castile' },
 };
 
 const FACTIONS = {
