@@ -125,12 +125,12 @@ const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', C
   '印度/Gir Somnath': '苏拉什特拉', '印度/Cuddalore': '朱罗三角洲', '印度/Viluppuram': '通戴', '印度/Kallakurichi': '朱罗三角洲',
 
   // 按今国界归属（tools 生成）：质心最近的种子点在另一国的拼块，改归本国最近的种子点
-  '印度/DATA NOT AVAILABLE': '迦湿弥罗', '印度/DATA NOT AVAILABLE': '迦湿弥罗', '印度/DATA NOT AVAILABLE': '迦湿弥罗', '印度/Punch': '迦湿弥罗',
+  '印度/DATA NOT AVAILABLE': '迦湿弥罗', '印度/Punch': '迦湿弥罗',
   '印度/Kupwara': '迦湿弥罗', '印度/Kishanganj': '鸯伽', '印度/Araria': '鸯伽', '印度/North  & Middle Andaman': '羯陵伽',
-  '印度/South Andaman': '羯陵伽', '印度/South Andaman': '羯陵伽南', '印度/Nicobars': '朱罗三角洲', '印度/Changlang': '上阿萨姆',
+  '印度/South Andaman': '羯陵伽南', '印度/Nicobars': '朱罗三角洲', '印度/Changlang': '上阿萨姆',
   '印度/Anjaw': '上阿萨姆', '印度/Tawang': '迦摩缕波', '印度/Dhubri': '迦摩缕波', '印度/Karimganj': '东北山地',
   '印度/Hailakandi': '东北山地', '印度/Chirang (Assam)': '迦摩缕波', '印度/Cachar': '东北山地', '印度/Kokrajhar': '迦摩缕波',
-  '印度/Lunglei': '东北山地', '印度/Kolasib': '东北山地', '印度/Lawngtlai': '东北山地', '印度/Lawngtlai': '东北山地',
+  '印度/Lunglei': '东北山地', '印度/Kolasib': '东北山地', '印度/Lawngtlai': '东北山地',
   '印度/Saiha': '东北山地', '印度/Champhai': '东北山地', '印度/Serchhip': '东北山地', '印度/Aizawl': '东北山地',
   '印度/Mamit': '东北山地', '印度/Khowai': '东北山地', '印度/Sipahijula': '迦摩缕波', '印度/West Tripura': '迦摩缕波',
   '印度/Dhalai': '东北山地', '印度/Unokoti': '东北山地', '印度/North Tripura': '东北山地', '印度/Gomati': '东北山地',

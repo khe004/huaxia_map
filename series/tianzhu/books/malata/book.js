@@ -88,7 +88,7 @@ const FACTIONS = {
   bhutan:     { color: '#c0b070', name: () => '不丹', mapName: () => '不丹' },
   licchavi:   { color: '#a07890', name: () => '尼泊尔（马拉诸王，分为三国）', mapName: () => '尼泊尔' },
   arakan:     { color: '#6f9fb8', name: () => '若开（妙乌王朝）', mapName: () => '若开' },
-  toungoo:    { color: '#cf70a8', name: t => (t < 1752.25 ? '东吁（洞吾）' : t < 1760.333 ? '贡榜王朝（雍籍牙）' : '贡榜王朝'), mapName: () => '缅' },
+  toungoo:    { color: '#cf70a8', name: t => (t < 1752.25 ? '东吁（洞吾）' : t < 1760.333 ? '贡榜王朝（雍籍牙）' : '缅甸（贡榜王朝）'), mapName: () => '缅' },
   mon:        { color: '#c7a64a', name: () => '复兴的汉达瓦底（孟人，即白古）', mapName: () => '白古' },
   atavi:      { color: '#70d0a0', name: () => '森林部族（阿塔维）', mapName: () => '森林部族' },
   mysore:     { color: '#60b0e0', name: () => '迈索尔（沃德亚尔家族）', mapName: () => '迈索尔' },
