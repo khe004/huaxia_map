@@ -44,6 +44,7 @@ for (const [c, p, only] of FOREIGN) {
   }
 }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'units-'));
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));   // 退出时（含出错）清掉临时目录
 const T = f => path.join(tmp, f);
 fs.writeFileSync(T('u.json'), JSON.stringify({ type: 'FeatureCollection', features: feats }));
 const ms = require.resolve('mapshaper/bin/mapshaper');
@@ -109,7 +110,6 @@ run(['-i', T('u.json'), T('nb.json'), 'combine-files', '-merge-layers', 'force',
   '-filter', "kind=='nb'", 'target=all', '+', 'name=nb',
   '-filter-fields', 'n,p,c,w', 'target=units', '-filter-fields', 'n', 'target=nb',
   '-o', 'format=topojson', 'quantization=20000', 'target=units,nb', out]);
-fs.rmSync(tmp, { recursive: true });
 // 简化、去小岛后有的要素没有几何了（如越南昆仑岛、印度洋小岛国），去掉，免得引擎渲染与悬停时出错
 const topo = JSON.parse(fs.readFileSync(out, 'utf8'));
 for (const k of Object.keys(topo.objects)) topo.objects[k].geometries = topo.objects[k].geometries.filter(g => g.type != null);

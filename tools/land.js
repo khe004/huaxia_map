@@ -18,7 +18,17 @@ function units(bm = 'china') {
       let A = 0, X = 0, Y = 0;
       for (const p of ps) for (const [k, rr] of p.entries()) { const r = ring(rr), sg = k ? -1 : 1;
         for (let i = 0; i + 1 < r.length; i++) { const c = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; A += sg * c; X += sg * (r[i][0] + r[i + 1][0]) * c; Y += sg * (r[i][1] + r[i + 1][1]) * c; } }
-      return { n: g.properties.n, p: g.properties.p, c: A ? [X / (3 * A), Y / (3 * A)] : ring(ps[0][0])[0] };
+      // 5° 经纬格（序号 y * 72 + x）：外环顶点所在的格，加格心落在外环内的格；寰宇地球页按它判断焦点是否落在卷的覆盖范围内
+      const cells = () => { const S = new Set(), ix = (lo, la) => Math.min(35, Math.max(0, Math.floor((la + 90) / 5))) * 72 + (Math.floor((lo + 180) / 5) % 72 + 72) % 72;
+        for (const p of ps) { const r = ring(p[0]); let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+          for (const [lo, la] of r) { S.add(ix(lo, la)); x0 = Math.min(x0, lo); x1 = Math.max(x1, lo); y0 = Math.min(y0, la); y1 = Math.max(y1, la); }
+          for (let cy = Math.floor((y0 + 90) / 5); cy * 5 - 90 < y1; cy++) for (let cx = Math.floor((x0 + 180) / 5); cx * 5 - 180 < x1; cx++) {
+            const px = cx * 5 - 177.5, py = cy * 5 - 87.5; if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+            let inn = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inn = !inn; }
+            if (inn) S.add(cy * 72 + (cx % 72 + 72) % 72);
+          } }
+        return S; };
+      return { n: g.properties.n, p: g.properties.p, c: A ? [X / (3 * A), Y / (3 * A)] : ring(ps[0][0])[0], cells };
     };
     return g.properties.w ? [cent(polys)] : polys.map(p => cent([p]));
   });
