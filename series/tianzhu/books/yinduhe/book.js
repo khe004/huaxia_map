@@ -66,7 +66,7 @@ const FACTIONS = {
   burzahom:  { color: '#9ab0d8', name: () => '克什米尔新石器文化（布尔扎霍姆）', mapName: () => '布尔扎霍姆文化' },
   ganeshwar: { color: '#c8a040', name: () => '甘内什瓦尔—焦德布拉文化', mapName: () => '甘内什瓦尔文化' },
   ahar:      { color: '#e09a70', name: () => '阿哈尔—巴纳斯文化', mapName: () => '阿哈尔—巴纳斯文化' },
-  malwa:     { color: '#a8689a', name: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化'), mapName: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化') },
+  malwa:     { color: '#d070b0', name: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化'), mapName: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化') },
   savalda:   { color: '#4a9a80', name: () => '萨瓦尔达文化', mapName: () => '萨瓦尔达文化' },
   jorwe:     { color: '#5a7a3a', name: () => '乔尔韦文化', mapName: () => '乔尔韦文化' },
   sneo:      { color: '#a0b878', name: () => '南印度新石器文化（灰丘文化）', mapName: () => '南印度新石器' },
