@@ -88,6 +88,13 @@
       "site": "lieguo/",
       "color": "#3f8f5a",
       "dark": "#6cc28a"
+    },
+    {
+      "name": "天竺舆图",
+      "dir": "series/tianzhu/",
+      "site": "tianzhu/",
+      "color": "#c86a30",
+      "dark": "#e8955a"
     }
   ],
   "terrain": {
