@@ -241,6 +241,8 @@ const ABOUT = (() => { const L = JSON.parse(process.env.YUTU_SERIES && existsSyn
   return (existsSync(new URL('./about.html', ROOT)) && process.env.YUTU_SERIES ? rd('./about.html') : r('./engine/about.html')).replace(/<!--[\s\S]*?-->\n?/, '').replace('{{books}}', cn(S.books.length)).replace('{{q_all}}', q).replace('{{q_found}}', f).replace('{{q_miss}}', q - f); })();
 // 目录页“总览”：历代疆域总览与朝代条带（engine/overview.mjs）
 const OV = overview(S, r, rd), DY = dynasties(rd);
+// 总览图右下角注明投影（与各卷底图同一投影）
+const OV_PJ = { miller: '米勒投影', mercator: '墨卡托投影', equirectangular: '等距圆柱投影', conicEqualArea: '等积圆锥投影', conicConformal: '兰伯特等角圆锥投影', equalEarth: '等地球投影' }[JSON.parse(r(`./basemaps/${S.basemap || 'china'}/basemap.json`)).projection?.type] || '';
 const html = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(S.title)}</title>
@@ -307,6 +309,7 @@ li.era-start:not(:first-child) { margin-top: 14px; }
 .ov .ovhead a { margin-left: auto; color: var(--seal); text-decoration: none; font-weight: 500; }
 .ovwrap { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 #ovmap { display: block; width: 100%; height: auto; }
+.ovpj { position: absolute; right: 8px; top: 6px; font-size: 11px; color: var(--muted); pointer-events: none; }
 .ovnb { fill: var(--chip); stroke: none; }
 .ovu path { fill: var(--land); stroke: var(--land); stroke-width: .4; }
 .ovl text { text-anchor: middle; fill: var(--ink); font-family: var(--f-serif); font-weight: 700; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-opacity: .8; pointer-events: none; }
@@ -420,7 +423,7 @@ mark { background: color-mix(in srgb, var(--hl) 35%, transparent); color: inheri
   </div>
   <section class="panel ov" id="overview" role="tabpanel" aria-labelledby="t-overview" hidden>
     <div class="ovhead"><b id="ovy"></b><span id="ovn"></span><a id="ovgo" href="#">到这一卷的这一年 ›</a></div>
-    <div class="ovwrap"><svg id="ovmap" viewBox="${OV.vb}" role="img" aria-label="历代疆域总览"></svg><div class="ovleg" id="ovleg"></div></div>
+    <div class="ovwrap"><svg id="ovmap" viewBox="${OV.vb}" role="img" aria-label="历代疆域总览"></svg>${OV_PJ ? `<span class="ovpj">${OV_PJ}</span>` : ''}<div class="ovleg" id="ovleg"></div></div>
     <div class="ovctl"><button type="button" id="ovplay" aria-pressed="false">▶ 播放</button><button type="button" id="ovprev" aria-label="上一帧">‹</button><input type="range" id="ovr" min="0" value="0" aria-label="年代"><button type="button" id="ovnext" aria-label="下一帧">›</button></div>
     <div class="ovrep" id="ovrep" aria-label="${esc(S.overviewRepAria || '谭图各册总图的年份')}"></div>
     <h3 class="ovh">历代纪年</h3>
