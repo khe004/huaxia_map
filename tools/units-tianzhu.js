@@ -17,6 +17,7 @@ const OUT = path.join(__dirname, '..', 'basemaps', 'tianzhu');
 const rd = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const MS = path.join(__dirname, 'node_modules', '.bin', 'mapshaper');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'tz-'));
+process.on('exit', () => { try { fs.rmSync(T, { recursive: true, force: true }); } catch (e) {} });
 
 const GB = { IND: '印度', PAK: '巴基斯坦', BGD: '孟加拉国', NPL: '尼泊尔', LKA: '斯里兰卡' };
 const NE1 = { AFG: '阿富汗', BTN: '不丹', MDV: '马尔代夫', MMR: '缅甸', TKM: '土库曼斯坦', UZB: '乌兹别克斯坦', TJK: '塔吉克斯坦' };

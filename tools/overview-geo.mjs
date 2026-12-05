@@ -35,14 +35,15 @@ const raw = T.arcs.map(a => { let x = 0, y = 0; return a.map(([ddx, ddy]) => { x
 const arcs = raw.map(a => dp(a, TOL));
 const r1 = v => Math.round(v * 10) / 10;
 const ringPts = (r, A) => r.flatMap((i, k) => { const a = i < 0 ? A[~i].slice().reverse() : A[i]; return k ? a.slice(1) : a; });
-const ringD = r => { const pts = ringPts(r, arcs);
+// 简化后退化的小岛（如马尔代夫的环礁）改用未简化的边，免得在总览里消失
+const ringD = r => { let pts = ringPts(r, arcs); if (pts.length < 4) pts = ringPts(r, raw);
   return pts.length < 4 ? '' : 'M' + pts.map(p => r1(p[0]) + ',' + r1(p[1])).join('L') + 'Z'; };
 const polyD = p => p.map(ringD).join('');
 // 质心（投影平面，外环减内环），供总览的势力标签取位置
-const cent = ps => { let A = 0, X = 0, Y = 0;
-  for (const p of ps) for (const [k, rr] of p.entries()) { const pts = rr.flatMap((i, j) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return j ? a.slice(1) : a; }), sg = k ? -1 : 1;
+const cent = (ps, A0 = arcs) => { let A = 0, X = 0, Y = 0;
+  for (const p of ps) for (const [k, rr] of p.entries()) { const pts = rr.flatMap((i, j) => { const a = i < 0 ? A0[~i].slice().reverse() : A0[i]; return j ? a.slice(1) : a; }), sg = k ? -1 : 1;
     for (let i = 0; i + 1 < pts.length; i++) { const c = pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1]; A += sg * c; X += sg * (pts[i][0] + pts[i + 1][0]) * c; Y += sg * (pts[i][1] + pts[i + 1][1]) * c; } }
-  return A ? [r1(X / (3 * A)), r1(Y / (3 * A)), Math.round(Math.abs(A) / 2)] : [0, 0, 0]; };
+  return A ? [r1(X / (3 * A)), r1(Y / (3 * A)), Math.round(Math.abs(A) / 2)] : A0 === arcs ? cent(ps, raw) : [0, 0, 0]; };
 // 跨过投影反子午线的块（如 world 底图里的格陵兰、各底图周边陆地里的俄罗斯东端）：逐点投影会横贯整张图，
 // 这些块改用带反子午线裁切的 d3.geoPath 画，面积与质心也按裁切后的路径算（不再与邻块共用简化后的边，只是极少数）
 const torn = ps => ps.some(p => p.some(rr => { const pts = ringPts(rr, raw); return pts.some((q, i) => i && Math.abs(q[0] - pts[i - 1][0]) > W * 0.4); }));

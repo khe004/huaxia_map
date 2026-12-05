@@ -70,7 +70,7 @@ const FACTIONS = {
   riben:      { color: '#e36bd2', name: () => '日本与日军占领区', mapName: () => '日军' },
   in:         { color: '#e8923a', name: () => '印度自治领', mapName: () => '印度' },
   pk:         { color: '#2c915a', name: () => '巴基斯坦自治领', mapName: () => '巴基斯坦' },
-  ceylon:     { color: '#e07070', name: () => '英属锡兰（王室殖民地）', mapName: () => '锡兰' },
+  ceylon:     { color: '#a6cbd6', name: () => '英属锡兰（王室殖民地）', mapName: () => '锡兰' },
   scindia:    { color: '#907840', name: () => '瓜廖尔（辛迪亚家族）', mapName: () => '辛迪亚', of: () => 'english' },
   holkar:     { color: '#905090', name: () => '印多尔（霍尔卡家族）', mapName: () => '霍尔卡', of: () => 'english' },
   gaekwad:    { color: '#e8d080', name: () => '巴罗达（盖克瓦德家族）', mapName: () => '巴罗达', of: () => 'english' },
