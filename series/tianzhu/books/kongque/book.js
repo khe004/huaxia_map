@@ -129,7 +129,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const NANDA_E = q('希腊作家说恒河下游的“恒河人”与普拉西人同属一王；难陀王朝在孟加拉的范围不详', '希腊罗马作家');

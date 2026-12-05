@@ -67,7 +67,7 @@ const FACTIONS = {
   abbasid:    { color: '#303030', name: () => '阿拔斯王朝', mapName: () => '阿拔斯王朝' },
   tahirids:   { color: '#686868', name: () => '塔希尔王朝', mapName: () => '塔希尔王朝' },
   saffarids:  { color: '#d89078', name: () => '萨法尔王朝', mapName: () => '萨法尔' },
-  samanids:   { color: '#8090a0', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
+  samanids:   { color: '#808098', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
   ghaznavids: { color: '#7b4d25', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
   sind:       { color: '#a8d890', name: () => '信德与木尔坦诸埃米尔', mapName: () => '信德' },
   nezak:      { color: '#3a3a7a', name: () => '突厥沙希（迦毕试与喀布尔）', mapName: () => '突厥沙希' },
@@ -78,7 +78,7 @@ const FACTIONS = {
   latergupta: { color: '#e89870', name: () => '后笈多王朝（摩揭陀）', mapName: () => '后笈多' },
   pala:       { color: '#d05a8a', name: () => '波罗王朝', mapName: () => '波罗王朝' },
   gurjara:    { color: '#7a2a3a', name: () => '瞿折罗—普拉蒂哈拉王朝', mapName: () => '普拉蒂哈拉' },
-  rashtra:    { color: '#c88a40', name: () => '罗湿陀罗拘陀王朝', mapName: () => '罗湿陀罗拘陀' },
+  rashtra:    { color: '#b08048', name: () => '罗湿陀罗拘陀王朝', mapName: () => '罗湿陀罗拘陀' },
   chalukya:   { color: '#8a5a3a', name: () => '遮娄其王朝（巴达米）', mapName: () => '遮娄其' },
   wchalukya:  { color: '#5a6a3a', name: () => '西遮娄其王朝（卡利亚尼）', mapName: () => '西遮娄其' },
   echalukya:  { color: '#d8c090', name: () => '东遮娄其王朝（文吉）', mapName: () => '东遮娄其' },
@@ -88,7 +88,7 @@ const FACTIONS = {
   solanki:    { color: '#b0a0d0', name: () => '索兰基王朝（古吉拉特）', mapName: () => '索兰基' },
   kalachuri:  { color: '#6890a8', name: () => '迦拉丘利王朝（特里普里）', mapName: () => '迦拉丘利' },
   kamarupa:   { color: '#2f6a8a', name: () => '迦摩缕波', mapName: () => '迦摩缕波' },
-  licchavi:   { color: '#a07ab0', name: t => (t < 879.416 ? '离车王朝（尼泊尔）' : '尼泊尔'), mapName: t => (t < 879.416 ? '离车' : '尼泊尔') },
+  licchavi:   { color: '#a07890', name: t => (t < 879.416 ? '离车王朝（尼泊尔）' : '尼泊尔'), mapName: t => (t < 879.416 ? '离车' : '尼泊尔') },
   atavi:      { color: '#70d0a0', name: () => '森林部族（阿塔维）', mapName: () => '森林部族' },
   egang:      { color: '#d88848', name: () => '东恒伽王朝（羯陵伽）', mapName: () => '东恒伽' },
   pallava:    { color: '#9a4a8a', name: () => '帕拉瓦王朝（甘吉布勒姆）', mapName: () => '帕拉瓦' },
@@ -131,7 +131,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const LOCAL = q('这些地方由许多地方王朝统治，史料零散，范围不明', '铭文');

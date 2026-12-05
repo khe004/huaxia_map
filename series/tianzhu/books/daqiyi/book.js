@@ -69,21 +69,21 @@ const FACTIONS = {
   portugal:   { color: '#588038', name: () => '葡萄牙（果阿等据点）', mapName: () => '葡萄牙' },
   english:    { color: '#e09898', name: t => (t < 1858.583 ? '英属印度（东印度公司）' : '英属印度（英王直辖）'), mapName: () => '英属印度' },
   ceylon:     { color: '#e07070', name: () => '英属锡兰（王室殖民地）', mapName: () => '锡兰' },
-  scindia:    { color: '#d06040', name: () => '瓜廖尔（辛迪亚家族）', mapName: () => '辛迪亚', of: () => 'english' },
+  scindia:    { color: '#907840', name: () => '瓜廖尔（辛迪亚家族）', mapName: () => '辛迪亚', of: () => 'english' },
   holkar:     { color: '#905090', name: () => '印多尔（霍尔卡家族）', mapName: () => '霍尔卡', of: () => 'english' },
   gaekwad:    { color: '#e8d080', name: () => '巴罗达（盖克瓦德家族）', mapName: () => '巴罗达', of: () => 'english' },
-  kolhapur:   { color: '#f0c890', name: () => '科尔哈布尔（马拉塔王室的另一支）', mapName: () => '科尔哈布尔', of: () => 'english' },
+  kolhapur:   { color: '#c8d090', name: () => '科尔哈布尔（马拉塔王室的另一支）', mapName: () => '科尔哈布尔', of: () => 'english' },
   nizam:      { color: '#9a7ac0', name: () => '海得拉巴（尼扎姆）', mapName: () => '海得拉巴', of: () => 'english' },
-  amber:      { color: '#7090a0', name: () => '斋浦尔（卡奇瓦哈家族）', mapName: () => '斋浦尔', of: () => 'english' },
+  amber:      { color: '#588088', name: () => '斋浦尔（卡奇瓦哈家族）', mapName: () => '斋浦尔', of: () => 'english' },
   marwar:     { color: '#d0a060', name: () => '马尔瓦尔（拉索尔家族）', mapName: () => '马尔瓦尔', of: () => 'english' },
   mewar:      { color: '#b05070', name: () => '梅瓦尔（西索迪亚家族）', mapName: () => '梅瓦尔', of: () => 'english' },
   sikkim:     { color: '#a8d8a0', name: () => '锡金', mapName: () => '锡金', of: () => 'english' },
-  bhutan:     { color: '#dcb266', name: () => '不丹', mapName: () => '不丹' },
+  bhutan:     { color: '#c0b070', name: () => '不丹', mapName: () => '不丹' },
   gorkha:     { color: '#b95560', name: () => '尼泊尔（拉纳家族执政）', mapName: () => '尼泊尔' },
   toungoo:    { color: '#cf70a8', name: () => '缅甸（贡榜王朝）', mapName: () => '缅' },
   atavi:      { color: '#70d0a0', name: () => '森林部族（阿塔维）', mapName: () => '森林部族' },
   mysore:     { color: '#60b0e0', name: t => (t < 1881.166 ? '迈索尔（英国代管）' : '迈索尔（沃德亚尔家族）'), mapName: () => '迈索尔', of: () => 'english' },
-  travancore: { color: '#3a9a8a', name: () => '特拉凡哥尔', mapName: () => '特拉凡哥尔', of: () => 'english' },
+  travancore: { color: '#409880', name: () => '特拉凡哥尔', mapName: () => '特拉凡哥尔', of: () => 'english' },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
 };
 
@@ -117,7 +117,25 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '阿槃提', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '下信德', Dadu: '上信德', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 按今国界归属（tools 生成）：质心最近的种子点在另一国的拼块，改归本国最近的种子点
+  '尼泊尔/Saptari (Sagarmatha) 078623': '尼泊尔东', '尼泊尔/Nawalparasi': '加德满都谷地', '尼泊尔/Kaski': '加德满都谷地', '尼泊尔/Nawalapur': '尼泊尔西',
+  '尼泊尔/Palpa': '尼泊尔西', '尼泊尔/Synagja': '加德满都谷地', '尼泊尔/Kapilbastu': '尼泊尔西', '尼泊尔/Arghakhanchi': '尼泊尔西',
+  '尼泊尔/Parbat': '尼泊尔西', '尼泊尔/Gulmi': '尼泊尔西', '尼泊尔/Dang': '尼泊尔西', '尼泊尔/Pyuthan': '尼泊尔西',
+  '尼泊尔/Banke': '尼泊尔西', '尼泊尔/Kanchanpur': '尼泊尔西', '尼泊尔/Dadeidhura': '尼泊尔西', '尼泊尔/Baitadi': '尼泊尔西',
+  '尼泊尔/Darchula': '尼泊尔西', '尼泊尔/Sarlahi': '加德满都谷地', '尼泊尔/Sindhuli': '加德满都谷地', '尼泊尔/Mahottari': '加德满都谷地',
+  '尼泊尔/Dhanusha': '加德满都谷地', '尼泊尔/Saptari (Sagarmatha) 808010': '尼泊尔东', '尼泊尔/Taplejung': '尼泊尔东', '不丹/Ha': '不丹',
+  '不丹/Samchi': '不丹', '不丹/Samdrup Jongkhar': '不丹', '不丹/Tashigang': '不丹', '缅甸/Chin': '上缅甸',
+  '阿富汗/Badakhshan': '努里斯坦', '塔吉克斯坦/Khatlon': '铁尔梅兹', '缅甸/Sagaing': '上缅甸', '不丹/Paro': '不丹',
+  '不丹/Pemagatsel': '不丹',
+  // 按今国界归属完,
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
+  // 古都与要地所在的拼块
+  'Chittaurgarh': '阿布山',
+  // 古都与要地所在的拼块
+  'Kanniyakumari': '克拉拉南', 'Indore': '摩醯湿摩底'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const LOCAL = q('这些地方由许多地方王公、部族首领与包税人统治，史料零散，范围不明', '政府档案');
@@ -126,11 +144,13 @@ const SNAPSHOTS = [
   // 开局：密拉特兵变时
   [1857, 5, [
     ['wild', '*'],
+    ['english', '库卢塔', '政府档案'],
+    ['local', '东北山地', q('曼尼普尔王国与那加、卢谢等山地部族', '政府档案')],
     ['english', '犍陀罗 塔克西拉 德拉 杰赫勒姆 格劳塞 拉维河 苏得罗迦 马利 上信德 下信德 俱卢 卡尔西 库马盎 苏罗娑 般遮罗北 般遮罗南 憍萨罗 舍卫城 跋蹉 迦尸 末罗 释迦 跋耆 弥提罗 摩揭陀 伽耶 鸯伽 拉达 耽摩栗底 奔那伽 梵伽 三摩呾吒 吉大港 锡尔赫特 迦摩缕波 上阿萨姆 焦达那格浦尔 车底 南憍萨罗 羯陵伽 羯陵伽北 羯陵伽南 阿帕兰塔 维达巴 阿湿波 浦那 安达罗 南安达罗 苏瓦纳吉里 卡纳塔克北 萨蒂亚补多 克拉拉补多 孔古 通戴 朱罗 朱罗三角洲 潘地亚 潘地亚南 若开 下缅甸 丹那沙林', '政府档案'],
-    ['afghan', '乌苌 那揭罗曷 喀布尔 卡皮萨 巴米扬 加兹尼 阿拉霍西亚 阿里亚 古尔 巴克特里亚 巴克特里亚东 铁尔梅兹', '波斯文献'],
+    ['afghan', '乌苌 那揭罗曷 喀布尔 卡皮萨 巴米扬 加兹尼 阿拉霍西亚 阿里亚 古尔 巴克特里亚 巴克特里亚东', '波斯文献'],
     ['jammu', '阿毗沙罗 查谟 迦湿弥罗 巴尔蒂斯坦 拉达克', '政府档案'],
     ['safavid', '德兰吉亚纳 马尔吉亚纳 帕提亚 帕提亚北 塔巴斯 卡尔马尼亚 亚兹德 格德罗西亚西', '波斯文献'],
-    ['uzbeks', '粟特 花剌子模', '俄国文献'],
+    ['uzbeks', '粟特 花剌子模 马萨格泰 铁尔梅兹', '俄国文献'],
     ['local', '乔利斯坦 俾路支北 卫地 达沙尔纳 苏拉什特拉 库奇', LOCAL],
     ['kalat', '拉斯贝拉 格德罗西亚 俾路支中', '政府档案'],
     ['patiala', '东旁遮普', '政府档案'],

@@ -66,7 +66,7 @@ const FACTIONS = {
   burzahom:  { color: '#9ab0d8', name: () => '克什米尔新石器文化（布尔扎霍姆）', mapName: () => '布尔扎霍姆文化' },
   ganeshwar: { color: '#c8a040', name: () => '甘内什瓦尔—焦德布拉文化', mapName: () => '甘内什瓦尔文化' },
   ahar:      { color: '#e09a70', name: () => '阿哈尔—巴纳斯文化', mapName: () => '阿哈尔—巴纳斯文化' },
-  malwa:     { color: '#d070b0', name: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化'), mapName: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化') },
+  malwa:     { color: '#906060', name: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化'), mapName: t => (t < -1699.584 ? '卡亚塔文化' : '马尔瓦文化') },
   savalda:   { color: '#4a9a80', name: () => '萨瓦尔达文化', mapName: () => '萨瓦尔达文化' },
   jorwe:     { color: '#5a7a3a', name: () => '乔尔韦文化', mapName: () => '乔尔韦文化' },
   sneo:      { color: '#a0b878', name: () => '南印度新石器文化（灰丘文化）', mapName: () => '南印度新石器' },
@@ -113,7 +113,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定（同《孔雀王朝》）：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的县归库鲁克谢特拉；印度河以西的县归西岸；梅克纳河以东的县归孟加拉东部
 const UNIT_OVERRIDES = { Sidhi: '巴格尔康德', Singrauli: '巴格尔康德', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '哈扎拉',
   Panchkula: '库鲁克谢特拉', Chandigarh: '库鲁克谢特拉', 'Sahibzada Ajit Singh Nagar': '库鲁克谢特拉', Sirsa: '卡利班甘', 'Fatehgarh Sahib': '库鲁克谢特拉', Sangrur: '库鲁克谢特拉', Mansa: '卡利班甘', Hanumangarh: '卡利班甘',
-  Barkhan: '拉赫曼代里', Jafarabad: '卡奇平原', Sheopur: '甘内什瓦尔', Karauli: '甘内什瓦尔', Gwalior: '本德尔肯德', Latur: '卡纳塔克北', Karachi: '拉斯贝拉', Barguna: '孟加拉东部', Patuakhali: '孟加拉东部', Gazipur: '孟加拉东部', Mymensingh: '锡尔赫特' };
+  Barkhan: '拉赫曼代里', Jafarabad: '卡奇平原', Sheopur: '甘内什瓦尔', Karauli: '甘内什瓦尔', Gwalior: '本德尔肯德', Latur: '卡纳塔克北', Karachi: '拉斯贝拉', Barguna: '孟加拉东部', Patuakhali: '孟加拉东部', Gazipur: '孟加拉东部', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bidar': '卡纳塔克北'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const EDGE = q('只有零星的成熟哈拉帕遗址或据点，未必连成一片', '考古');

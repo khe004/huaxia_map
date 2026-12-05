@@ -62,7 +62,7 @@ const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '史料不详之地', mapName: () => '', hideLabel: () => true },
   local:      { color: '#a09888', name: () => '各地的王公（归属不明）', mapName: () => '各地' },
   mughal:     { color: '#c07858', name: t => (t < 1530.916 ? '莫卧儿帝国（巴布尔）' : t < 1556.083 ? '莫卧儿帝国（胡马雍）' : '莫卧儿帝国（阿克巴）'), mapName: () => '莫卧儿' },
-  kabul:      { color: '#a8c070', name: () => '喀布尔（米尔扎·哈基姆）', mapName: () => '喀布尔', of: () => 'mughal' },
+  kabul:      { color: '#a0b068', name: () => '喀布尔（米尔扎·哈基姆）', mapName: () => '喀布尔', of: () => 'mughal' },
   suri:       { color: '#383870', name: t => (t < 1540.333 ? '比哈尔的阿富汗诸首领' : '苏尔王朝（舍尔沙及其后人）'), mapName: t => (t < 1540.333 ? '比哈尔' : '苏尔') },
   chandela:   { color: '#5aa070', name: () => '金德拉王朝（克久拉霍）', mapName: () => '金德拉' },
   uzbeks:     { color: '#e8d0a0', name: () => '昔班尼王朝（乌兹别克人）', mapName: () => '乌兹别克' },
@@ -71,33 +71,33 @@ const FACTIONS = {
   langah:     { color: '#b04a30', name: () => '木尔坦（兰加家族）', mapName: () => '木尔坦' },
   sind:       { color: '#a8d890', name: t => (t < 1555.5 ? '信德（阿尔洪家族）' : '信德（塔尔汗家族）'), mapName: () => '信德' },
   gujarat:    { color: '#b0a0d0', name: () => '古吉拉特苏丹国', mapName: () => '古吉拉特' },
-  malwa:      { color: '#d070b0', name: t => (t < 1556.833 ? '马尔瓦苏丹国' : '马尔瓦（巴兹·巴哈杜尔）'), mapName: () => '马尔瓦' },
+  malwa:      { color: '#906060', name: t => (t < 1556.833 ? '马尔瓦苏丹国' : '马尔瓦（巴兹·巴哈杜尔）'), mapName: () => '马尔瓦' },
   khandesh:   { color: '#90c0e0', name: () => '坎德什（法鲁基王朝）', mapName: () => '坎德什' },
   mewar:      { color: '#b05070', name: () => '梅瓦尔（西索迪亚家族）', mapName: () => '梅瓦尔' },
   marwar:     { color: '#d0a060', name: () => '马尔瓦尔（拉索尔家族）', mapName: () => '马尔瓦尔' },
-  amber:      { color: '#7090a0', name: () => '安伯（卡奇瓦哈家族）', mapName: () => '安伯', of: t => (t < 1562 ? null : 'mughal') },
+  amber:      { color: '#588088', name: () => '安伯（卡奇瓦哈家族）', mapName: () => '安伯', of: t => (t < 1562 ? null : 'mughal') },
   bengal:     { color: '#4060b0', name: t => (t < 1564.416 ? '孟加拉苏丹国（侯赛因·沙希王朝）' : t < 1576.5 ? '孟加拉苏丹国（卡拉尼王朝）' : '奥里萨的阿富汗首领（卡拉尼家族余部）'), mapName: t => (t < 1576.5 ? '孟加拉苏丹国' : '奥里萨') },
   kashmir:    { color: '#5a8ad0', name: t => (t < 1561.166 ? '迦湿弥罗（沙·米尔王朝）' : '迦湿弥罗（查克王朝）'), mapName: () => '迦湿弥罗' },
   koch:       { color: '#70a8a0', name: () => '科奇王国', mapName: () => '科奇' },
   ahom:       { color: '#a0c870', name: () => '阿霍姆王国', mapName: () => '阿霍姆' },
-  licchavi:   { color: '#b080c0', name: () => '尼泊尔（马拉诸王，分为三国）', mapName: () => '尼泊尔' },
+  licchavi:   { color: '#a07890', name: () => '尼泊尔（马拉诸王，分为三国）', mapName: () => '尼泊尔' },
   arakan:     { color: '#6f9fb8', name: () => '若开（妙乌王朝）', mapName: () => '若开' },
   atavi:      { color: '#70d0a0', name: () => '森林部族（阿塔维）', mapName: () => '森林部族' },
   egang:      { color: '#d88848', name: () => '奥里萨（伽阇钵底王朝）', mapName: () => '伽阇钵底' },
   bijapur:    { color: '#c0b040', name: () => '比贾布尔（阿迪尔·沙希王朝）', mapName: () => '比贾布尔' },
   ahmadnagar: { color: '#d06090', name: t => (t < 1600.583 ? '艾哈迈德讷格尔（尼扎姆·沙希王朝）' : '尼扎姆·沙希王朝（马利克·安巴尔扶持）'), mapName: () => '艾哈迈德讷格尔' },
-  berar:      { color: '#f0d8a0', name: () => '贝拉尔（伊马德·沙希王朝）', mapName: () => '贝拉尔' },
-  golconda:   { color: '#6070c0', name: () => '戈尔孔达（库特卜·沙希王朝）', mapName: () => '戈尔孔达' },
+  berar:      { color: '#d8d890', name: () => '贝拉尔（伊马德·沙希王朝）', mapName: () => '贝拉尔' },
+  golconda:   { color: '#8078c0', name: () => '戈尔孔达（库特卜·沙希王朝）', mapName: () => '戈尔孔达' },
   vijayanagara:{ color: '#c03a3a', name: t => (t < 1565 ? '毗奢耶那伽罗（图卢瓦王朝）' : '毗奢耶那伽罗（阿拉维杜王朝）'), mapName: () => '毗奢耶那伽罗' },
   nayaks:     { color: '#e8c8e0', name: () => '纳亚克诸侯（马杜赖、坦贾武尔、金吉等）', mapName: () => '纳亚克', of: () => 'vijayanagara' },
   pandya:     { color: '#4a70b0', name: () => '潘地亚（滕卡西）', mapName: () => '潘地亚' },
   chera:      { color: '#6a9a40', name: () => '喀拉拉诸王（卡利卡特的扎莫林等）', mapName: () => '喀拉拉' },
   lanka:      { color: '#d090b8', name: () => '科特王国', mapName: () => '科特', of: t => (t < 1557.416 ? null : 'portugal') },
   sitawaka:   { color: '#9a7a50', name: () => '悉多伐迦王国', mapName: () => '悉多伐迦' },
-  kandy:      { color: '#b0d090', name: () => '康提王国', mapName: () => '康提' },
-  jaffna:     { color: '#e0c090', name: () => '贾夫纳王国', mapName: () => '贾夫纳', of: t => (t < 1591.75 ? null : 'portugal') },
+  kandy:      { color: '#a0c090', name: () => '康提王国', mapName: () => '康提' },
+  jaffna:     { color: '#e8b898', name: () => '贾夫纳王国', mapName: () => '贾夫纳', of: t => (t < 1591.75 ? null : 'portugal') },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#d08a6a', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
+  pagan:      { color: '#e89880', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
   mon:        { color: '#c7a64a', name: () => '汉达瓦底（勃固，即白古）', mapName: () => '白古' },
   toungoo:    { color: '#cf70a8', name: () => '东吁（洞吾）', mapName: () => '东吁' },
 };
@@ -131,7 +131,12 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Dadu: '上信德', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
+  // 古都与要地所在的拼块
+  'Chittaurgarh': '阿布山'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const LOCAL = q('这些地方由许多地方王公与部族首领统治，史料零散，范围不明', '铭文');
@@ -142,6 +147,7 @@ const SNAPSHOTS = [
   // 开局：第一次帕尼帕特之战后
   [1526, 4, [
     ['wild', '*'],
+    ['local', '库卢塔', LOCAL],
     ['local', '犍陀罗 乌苌 塔克西拉 德拉 俾路支北 跋耆 弥提罗 耽摩栗底 达沙尔纳', LOCAL],
     ['kashmir', '阿毗沙罗 查谟 迦湿弥罗', '印度典籍'],
     ['mughal', '那揭罗曷 喀布尔 卡皮萨 巴米扬 加兹尼 阿拉霍西亚 杰赫勒姆 格劳塞 拉维河 东旁遮普 俱卢 因陀罗普拉斯塔 卡尔西 苏罗娑 般遮罗北 般遮罗南', '波斯文献'],

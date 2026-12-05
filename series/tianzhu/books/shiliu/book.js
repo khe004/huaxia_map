@@ -86,7 +86,7 @@ const FACTIONS = {
   kosala:    { color: '#3a6aa8', name: () => '憍萨罗', mapName: () => '憍萨罗' },
   shakya:    { color: '#f0b0a0', name: () => '释迦族（共和国）', mapName: () => '释迦', of: () => 'kosala' },
   magadha:   { color: '#b8902e', name: t => (t < -412.584 ? '摩揭陀（诃黎王朝）' : t < -344.584 ? '摩揭陀（幼龙王朝）' : '难陀王朝'), mapName: t => (t < -344.584 ? '摩揭陀' : '难陀王朝') },
-  anga:      { color: '#e8c070', name: () => '鸯伽', mapName: () => '鸯伽' },
+  anga:      { color: '#f0c880', name: () => '鸯伽', mapName: () => '鸯伽' },
   vajji:     { color: '#80c080', name: () => '跋耆（离车等部的共和国联盟）', mapName: () => '跋耆' },
   malla:     { color: '#a07040', name: () => '末罗（共和国）', mapName: () => '末罗' },
   chedi:     { color: '#c0b8e8', name: () => '车底', mapName: () => '车底' },
@@ -140,7 +140,12 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
+  // 古都与要地所在的拼块
+  'Kachhi': '俾路支中'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const VEDIC = q('只能按《梨俱吠陀》提到的河流（印度河、五河、娑罗室伐底河）推定的大致范围；各部的位置与考古学文化都难以一一对应', '梨俱吠陀');

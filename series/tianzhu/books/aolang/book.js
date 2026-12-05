@@ -68,22 +68,22 @@ const FACTIONS = {
   french:     { color: '#4f77e1', name: () => '法兰西东印度公司', mapName: () => '法兰西' },
   maratha:    { color: '#e07020', name: t => (t < 1674.416 ? '马拉塔人（希瓦吉）' : t < 1680.25 ? '马拉塔王国（希瓦吉）' : t < 1689.166 ? '马拉塔王国（桑巴吉）' : t < 1700.166 ? '马拉塔王国（拉贾拉姆）' : '马拉塔王国（塔拉拜摄政）'), mapName: () => '马拉塔' },
   tanjore:    { color: '#f07890', name: () => '坦贾武尔（马拉塔邦斯莱家族）', mapName: () => '坦贾武尔' },
-  amber:      { color: '#7090a0', name: () => '安伯（卡奇瓦哈家族）', mapName: () => '安伯', of: () => 'mughal' },
+  amber:      { color: '#588088', name: () => '安伯（卡奇瓦哈家族）', mapName: () => '安伯', of: () => 'mughal' },
   marwar:     { color: '#d0a060', name: () => '马尔瓦尔（拉索尔家族）', mapName: () => '马尔瓦尔', of: t => (t < 1679.333 ? 'mughal' : null) },
   mewar:      { color: '#b05070', name: () => '梅瓦尔（西索迪亚家族）', mapName: () => '梅瓦尔', of: t => (t < 1679.333 ? 'mughal' : t < 1681.416 ? null : 'mughal') },
   ahom:       { color: '#a0c870', name: () => '阿霍姆王国', mapName: () => '阿霍姆' },
-  bhutan:     { color: '#dcb266', name: () => '不丹', mapName: () => '不丹' },
-  licchavi:   { color: '#b080c0', name: () => '尼泊尔（马拉诸王，分为三国）', mapName: () => '尼泊尔' },
+  bhutan:     { color: '#c0b070', name: () => '不丹', mapName: () => '不丹' },
+  licchavi:   { color: '#a07890', name: () => '尼泊尔（马拉诸王，分为三国）', mapName: () => '尼泊尔' },
   arakan:     { color: '#6f9fb8', name: () => '若开（妙乌王朝）', mapName: () => '若开' },
   toungoo:    { color: '#cf70a8', name: () => '东吁（洞吾）', mapName: () => '东吁' },
   atavi:      { color: '#70d0a0', name: () => '森林部族（阿塔维）', mapName: () => '森林部族' },
   bijapur:    { color: '#c0b040', name: () => '比贾布尔（阿迪尔·沙希王朝）', mapName: () => '比贾布尔', of: () => 'mughal' },
-  golconda:   { color: '#6070c0', name: () => '戈尔孔达（库特卜·沙希王朝）', mapName: () => '戈尔孔达', of: () => 'mughal' },
+  golconda:   { color: '#8078c0', name: () => '戈尔孔达（库特卜·沙希王朝）', mapName: () => '戈尔孔达', of: () => 'mughal' },
   mysore:     { color: '#60b0e0', name: () => '迈索尔（沃德亚尔家族）', mapName: () => '迈索尔' },
   nayaks:     { color: '#e8c8e0', name: t => (t < 1676.166 ? '纳亚克诸侯（马杜赖、坦贾武尔、金吉等）' : '马杜赖纳亚克'), mapName: () => '纳亚克' },
   pandya:     { color: '#4a70b0', name: () => '潘地亚（滕卡西）', mapName: () => '潘地亚' },
   chera:      { color: '#6a9a40', name: () => '喀拉拉诸王（卡利卡特的扎莫林等）', mapName: () => '喀拉拉' },
-  kandy:      { color: '#b0d090', name: () => '康提王国', mapName: () => '康提' },
+  kandy:      { color: '#a0c090', name: () => '康提王国', mapName: () => '康提' },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
 };
 const SEEDS_RAW = `
@@ -116,7 +116,12 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Dadu: '上信德', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
+  // 古都与要地所在的拼块
+  'Chittaurgarh': '阿布山'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const LOCAL = q('这些地方由许多地方王公与部族首领统治，史料零散，范围不明', '波斯文献');
@@ -126,6 +131,7 @@ const SNAPSHOTS = [
   // 开局：奥朗则布登基时
   [1658, 7, [
     ['wild', '*'],
+    ['local', '库卢塔', LOCAL],
     ['local', '犍陀罗 乌苌 塔克西拉 德拉 俾路支北 跋耆 弥提罗 耽摩栗底 萨蒂亚补多', LOCAL],
     ['mughal', '阿毗沙罗 查谟 迦湿弥罗 那揭罗曷 喀布尔 卡皮萨 巴米扬 加兹尼 杰赫勒姆 格劳塞 拉维河 苏得罗迦 马利 乔利斯坦 上信德 下信德 拉斯贝拉 格德罗西亚 俾路支中 东旁遮普 俱卢 因陀罗普拉斯塔 卡尔西 苏罗娑 般遮罗北 般遮罗南 憍萨罗 舍卫城 跋蹉 迦尸 末罗 释迦 摩揭陀 伽耶 鸯伽 拉达 奔那伽 梵伽 三摩呾吒 锡尔赫特 迦摩缕波 车底 卫地 阿槃提 摩醯湿摩底 达沙尔纳 羯陵伽 羯陵伽北 羯陵伽南 苏拉什特拉 阿那尔塔 婆卢羯车 库奇 阿帕兰塔 维达巴 阿湿波', '波斯文献'],
     ['safavid', '阿拉霍西亚 阿里亚 德兰吉亚纳 马尔吉亚纳 帕提亚 帕提亚北 塔巴斯 卡尔马尼亚 亚兹德 格德罗西亚西', '波斯文献'],

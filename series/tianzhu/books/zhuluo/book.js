@@ -65,7 +65,7 @@ const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '史料不详之地', mapName: () => '', hideLabel: () => true },
   local:      { color: '#a09888', name: () => '各地的王公（归属不明）', mapName: () => '各地' },
   buyids:     { color: '#805068', name: () => '布韦希王朝', mapName: () => '布韦希' },
-  samanids:   { color: '#8090a0', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
+  samanids:   { color: '#808098', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
   saffarids:  { color: '#d89078', name: () => '萨法尔王朝（锡斯坦）', mapName: () => '萨法尔' },
   ghaznavids: { color: '#7b4d25', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
   seljuks:    { color: '#3a6858', name: () => '塞尔柱王朝', mapName: () => '塞尔柱王朝' },
@@ -80,9 +80,9 @@ const FACTIONS = {
   gahadavala: { color: '#e0a040', name: () => '伽哈达瓦拉王朝（曲女城）', mapName: () => '伽哈达瓦拉' },
   chahamana:  { color: '#b05070', name: () => '乔汉王朝（阿杰梅尔与德里）', mapName: () => '乔汉' },
   pala:       { color: '#d05a8a', name: () => '波罗王朝', mapName: () => '波罗王朝' },
-  sena:       { color: '#a0c060', name: () => '森那王朝（孟加拉）', mapName: () => '森那' },
+  sena:       { color: '#c8d080', name: () => '森那王朝（孟加拉）', mapName: () => '森那' },
   kamarupa:   { color: '#2f6a8a', name: () => '迦摩缕波', mapName: () => '迦摩缕波' },
-  licchavi:   { color: '#a07ab0', name: () => '尼泊尔', mapName: () => '尼泊尔' },
+  licchavi:   { color: '#a07890', name: () => '尼泊尔', mapName: () => '尼泊尔' },
   chandela:   { color: '#5aa070', name: () => '金德拉王朝（克久拉霍）', mapName: () => '金德拉' },
   paramara:   { color: '#e07060', name: () => '帕拉马拉王朝（马尔瓦）', mapName: () => '帕拉马拉' },
   solanki:    { color: '#b0a0d0', name: () => '索兰基王朝（古吉拉特）', mapName: () => '索兰基' },
@@ -93,14 +93,14 @@ const FACTIONS = {
   echalukya:  { color: '#d8c090', name: () => '东遮娄其王朝（文吉）', mapName: () => '东遮娄其' },
   yadava:     { color: '#a85a28', name: () => '雅达瓦王朝（提婆吉利）', mapName: () => '雅达瓦' },
   hoysala:    { color: '#8a70c0', name: () => '曷萨拉王朝', mapName: () => '曷萨拉' },
-  kakatiya:   { color: '#c8a050', name: () => '卡卡提亚王朝（瓦朗加尔）', mapName: () => '卡卡提亚' },
+  kakatiya:   { color: '#e8a870', name: () => '卡卡提亚王朝（瓦朗加尔）', mapName: () => '卡卡提亚' },
   wganga:     { color: '#80b0a0', name: () => '西恒伽王朝（塔拉卡德）', mapName: () => '西恒伽' },
   chola:      { color: '#b04050', name: () => '朱罗王朝（坦贾武尔）', mapName: () => '朱罗' },
   pandya:     { color: '#4a70b0', name: () => '潘地亚', mapName: () => '潘地亚' },
   chera:      { color: '#6a9a40', name: () => '克拉拉补多（哲罗）', mapName: () => '哲罗' },
   lanka:      { color: '#d090b8', name: t => (t < 1070.416 ? '阿努拉德普勒王国' : '波隆纳鲁沃王国'), mapName: t => (t < 1070.416 ? '阿努拉德普勒' : '波隆纳鲁沃') },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#d08a6a', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
+  pagan:      { color: '#e89880', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
 };
 
 const SEEDS_RAW = `
@@ -133,7 +133,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const LOCAL = q('这些地方由许多地方王朝与部族首领统治，史料零散，范围不明', '铭文');

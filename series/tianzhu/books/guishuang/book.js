@@ -77,7 +77,7 @@ const FACTIONS = {
   seleucid:   { color: '#9a70b8', name: () => '塞琉古王国', mapName: () => '塞琉古' },
   parthia:    { color: '#a04060', name: () => '帕提亚（阿萨息斯王朝）', mapName: () => '帕提亚' },
   saka:       { color: '#b8a858', name: () => '斯基泰人、马萨格泰人与花剌子模', mapName: () => '斯基泰' },
-  sai:        { color: '#8fb8a8', name: () => '塞种（毛厄斯、阿泽斯等塞人诸王）', mapName: () => '塞种' },
+  sai:        { color: '#80b8a8', name: () => '塞种（毛厄斯、阿泽斯等塞人诸王）', mapName: () => '塞种' },
   dayuan:     { color: '#e0915a', name: () => '大宛', mapName: () => '大宛' },
   yuezhi:     { color: '#c9a0dc', name: t => (t < 30.416 ? '大月氏' : '贵霜（大月氏）'), mapName: t => (t < 30.416 ? '大月氏' : '贵霜') },
   indopar:    { color: '#7a4a6a', name: () => '印度—帕提亚（贡多法勒斯的王国）', mapName: () => '印度—帕提亚' },
@@ -127,7 +127,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const MAURYA_CORE = '因陀罗普拉斯塔 俱卢 苏罗娑 摩差 般遮罗北 般遮罗南 憍萨罗 舍卫城 跋蹉 迦尸 末罗 释迦 跋耆 弥提罗 摩揭陀 伽耶 鸯伽 车底 卫地 阿槃提 摩醯湿摩底';

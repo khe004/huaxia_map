@@ -75,7 +75,7 @@ const FACTIONS = {
   gupta:      { color: '#d8603a', name: t => (t < 335.416 ? '笈多王朝（旃陀罗笈多一世）' : t < 375.416 ? '笈多王朝（沙摩陀罗笈多）' : t < 415.416 ? '笈多王朝（旃陀罗笈多二世）' : t < 455.416 ? '笈多王朝（鸠摩罗笈多一世）' : '笈多王朝'), mapName: () => '笈多王朝' },
   vakataka:   { color: '#6a90c0', name: () => '伐迦陀迦王朝', mapName: () => '伐迦陀迦' },
   ikshvaku:   { color: '#d0a040', name: () => '甘蔗王朝（龙树山）', mapName: () => '甘蔗王朝' },
-  vishnu:     { color: '#e0b0a0', name: () => '毗湿奴昆丁王朝', mapName: () => '毗湿奴昆丁' },
+  vishnu:     { color: '#f0b8a8', name: () => '毗湿奴昆丁王朝', mapName: () => '毗湿奴昆丁' },
   pallava:    { color: '#9a4a8a', name: () => '帕拉瓦王朝（甘吉布勒姆）', mapName: () => '帕拉瓦' },
   kalabhra:   { color: '#8a8060', name: () => '卡拉布拉人', mapName: () => '卡拉布拉' },
   chola:      { color: '#b04050', name: () => '朱罗', mapName: () => '朱罗' },
@@ -85,7 +85,7 @@ const FACTIONS = {
   kadamba:    { color: '#c8a050', name: () => '迦丹波王朝（巴纳瓦西）', mapName: () => '迦丹波' },
   wganga:     { color: '#80b0a0', name: () => '西恒伽王朝（塔拉卡德）', mapName: () => '西恒伽' },
   kamarupa:   { color: '#5a9a8a', name: () => '迦摩缕波', mapName: () => '迦摩缕波' },
-  licchavi:   { color: '#a07ab0', name: () => '离车王朝（尼泊尔）', mapName: () => '离车' },
+  licchavi:   { color: '#a07890', name: () => '离车王朝（尼泊尔）', mapName: () => '离车' },
   kidara:     { color: '#d0a070', name: () => '寄多罗人（小月氏）', mapName: () => '寄多罗' },
   hephthal:   { color: '#6a6a8a', name: () => '嚈哒', mapName: () => '嚈哒' },
   huna:       { color: '#2a5a5a', name: t => (t < 500.416 ? '匈尼人（阿尔雄人）' : t < 515.416 ? '匈尼人（头罗曼）' : '匈尼人（摩酰逻矩罗）'), mapName: () => '匈尼' },
@@ -130,7 +130,10 @@ const SEEDS_RAW = `
 // 跨大河的拼块按河岸指定：松河以南的锡迪、辛格劳利与切蒂斯格尔的巴尔兰普尔归森林地带；萨特莱杰河以南的马尔瓦诸县与昌迪加尔一带归俱卢；印度河以西的县归西岸；梅克纳河以东、布拉马普特拉河以东的县归三摩呾吒与锡尔赫特
 const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', Changlang: '克钦', Anjaw: '克钦', Wokha: '东北山地', Zunheboto: '东北山地', 'West Khasi Hills': '锡尔赫特', 'East Garo Hills': '锡尔赫特', Hojai: '东北山地', Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balrampur (Chhattisgarh)': '焦达那格浦尔', Punch: '阿毗沙罗',
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
-  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特' };
+  Barkhan: '德拉', Gwalior: '车底', Datia: '车底', Saharsa: '弥提罗', 'Uttar Dinajpur': '奔那伽', Latur: '卡纳塔克北', Sitapur: '舍卫城', Kheri: '舍卫城', Lucknow: '憍萨罗', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
+  // 古都与要地所在的拼块
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const KSHAHR = q('据沙普尔一世的铭文，“贵霜沙赫尔”一直到白沙瓦，由萨珊王子以“贵霜沙”的名号统治；萨珊在兴都库什以南实际控制多久，钱币之外史料很少', '波斯铭文');
