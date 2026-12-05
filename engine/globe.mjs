@@ -48,8 +48,10 @@ export function globeData(SERIES) {
     const ts = X.EVENTS.map(e => e.y + (e.mo - 1) / 12), t0 = Math.min(...ts), t1 = Math.max(...ts);
     const assign = new Array(U.length).fill(-1); L.assign.forEach(a => { assign[a.i] = a.j; });
     const { snaps, end } = snapshots(X, L.seeds);
-    // 势力：在卷首、各快照与卷末取值，相同的不重复记。[地图名, 颜色, blank, 全名(卷末)]
-    const tt = [B.range[0], ...X.SNAPSHOTS.map(([y, m]) => y + (m - 1) / 12), t1].sort((p, q) => p - q);
+    // 势力：在卷首、各快照、卷中每年（地球页取 年 + 0.5）与卷末取值，相同的不重复记。[地图名, 颜色, blank, 全名(卷末)]
+    // 只取快照时刻会让没有疆域变动的年份沿用旧名（改名而疆域不变的势力在地球页滞后）
+    const yrs = []; for (let y = Math.ceil(B.range[0]); y <= Math.floor(t1); y++) yrs.push(y + 0.5);
+    const tt = [B.range[0], ...X.SNAPSHOTS.map(([y, m]) => y + (m - 1) / 12), ...yrs, t1].sort((p, q) => p - q);
     const fac = {};
     for (const [k, F] of Object.entries(X.FACTIONS)) {
       const nm = [], co = [], fu = [];
@@ -72,9 +74,8 @@ export function globeData(SERIES) {
     // 卷的地域半径：着色拼块质心到中心的最大角距离（度），全球卷大、地区卷小，选卷时按它把距离归一
     const ds = []; L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; ds.push(gdist(ctr, U[a.i].c)); });
     ds.sort((a, b) => a - b); const rad = Math.round(ds.length ? ds[ds.length - 1] : 20);
-    // 卷的覆盖范围：着色拼块质心所在的 5° 经纬格（含四周一圈），选卷时先看焦点是否落在卷的覆盖范围内
-    const grid = new Set(); L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; const [lo, la] = U[a.i].c, y0 = Math.floor((la + 90) / 5), x0 = Math.floor((lo + 180) / 5);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const y = y0 + dy; if (y >= 0 && y < 36) grid.add(y * 72 + (x0 + dx + 72) % 72); } });
+    // 卷的覆盖范围：着色拼块所占的 5° 经纬格（外环顶点所在的格与格心落在拼块内的格，不再外扩），选卷时先看焦点是否落在卷的覆盖范围内
+    const grid = new Set(); L.assign.forEach(a => { const F = X.FACTIONS[end[a.j]]; if (!F || F.blank) return; for (const g of U[a.i].cells()) grid.add(g); });
     // 城邑：[名随年, 经, 纬, 都城（1 或 [[阈值, 0|1], …]）, 今地]
     const cities = X.CITIES.map(C => [C.n, r2(C.ll[0]), r2(C.ll[1]), C.cap || 0, C.m || '']);
     // 底图范围以外的周边陆地（拓扑 nb）按 BOOK.outer 上色：[[nb 序号, [[时刻, 势力], …]], …]（与引擎的 outerOf 同一规则）
