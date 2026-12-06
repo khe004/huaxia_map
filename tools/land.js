@@ -28,7 +28,7 @@ function units(bm = 'china') {
             if (inn) S.add(cy * 72 + (cx % 72 + 72) % 72);
           } }
         return S; };
-      return { n: g.properties.n, p: g.properties.p, c: A ? [X / (3 * A), Y / (3 * A)] : ring(ps[0][0])[0], cells };
+      return { n: g.properties.n, p: g.properties.p, s: g.properties.s, c: A ? [X / (3 * A), Y / (3 * A)] : ring(ps[0][0])[0], cells };
     };
     return g.properties.w ? [cent(polys)] : polys.map(p => cent([p]));
   });
@@ -42,10 +42,12 @@ function land(X) {
   const inScope = u => (SC.provinces || []).includes(u.p) || ((SC.partial || {})[u.p] ? SC.partial[u.p].includes(u.n) : (SC.minLat || {})[u.p] != null && u.c[1] >= SC.minLat[u.p]);
   const assign = units(X.BOOK.basemap).map((u, i) => ({ ...u, i })).filter(inScope).map(u => {
     // 「国家/区名」的键优先于只写区名（与引擎一致，用于不同国家的同名一级区）
-    const o = O[u.p + '/' + u.n] ?? O[u.n];
-    let j = o != null && by.has(o) ? by.get(o) : -1;
-    if (j < 0) { let bd = Infinity; seeds.forEach((s, i) => { const dx = (s.lon - u.c[0]) * Math.cos(u.c[1] * Math.PI / 180), dy = s.lat - u.c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } }); }
-    return { n: u.n, p: u.p, j, i: u.i };
+    const o = O[u.p + '/' + u.n] ?? O[u.n] ?? (u.s ? O['@' + u.p + '/' + u.s] ?? O['@' + u.s] : undefined);
+    // 值是用空格隔开的几个种子点名时，在这几个里取最近的（与引擎一致）
+    const cand = o != null && o.includes(' ') ? o.split(/\s+/).filter(n => by.has(n)).map(n => by.get(n)) : null;
+    let j = o != null && !cand && by.has(o) ? by.get(o) : -1;
+    if (j < 0) { let bd = Infinity; (cand && cand.length ? cand : seeds.map((_, i) => i)).forEach(i => { const s = seeds[i], dx = (s.lon - u.c[0]) * Math.cos(u.c[1] * Math.PI / 180), dy = s.lat - u.c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } }); }
+    return { n: u.n, p: u.p, s: u.s, j, i: u.i };
   });
   return { seeds, assign, hasLand: new Set(assign.map(a => a.j)) };
 }
