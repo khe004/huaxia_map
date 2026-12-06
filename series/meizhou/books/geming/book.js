@@ -66,7 +66,7 @@ const FACTIONS = {
   anjou:      { color: '#c86848', name: t => (t < T(1910, 5) ? '大不列颠及爱尔兰联合王国（爱德华七世）' : t < T(1922, 12) ? '大不列颠及爱尔兰联合王国（乔治五世）' : '大不列颠及北爱尔兰联合王国（乔治五世）'), mapName: () => '英国' },
   canada:     { color: '#e0b0b8', name: () => '加拿大自治领', mapName: () => '加拿大' },
   usa:        { color: '#3c5aa0', name: () => '美利坚合众国', mapName: () => '美国' },
-  dutch:      { color: '#f0a040', name: () => '尼德兰王国', mapName: () => '尼德兰' },
+  dutch:      { color: '#f0a040', name: () => '尼德兰王国', mapName: () => '荷兰' },
   denmark:    { color: '#c86060', name: () => '丹麦王国', mapName: () => '丹麦' },
   haiti:      { color: '#70b090', name: () => '海地共和国', mapName: () => '海地' },
   dominica:   { color: '#e0a8c8', name: () => '多米尼加共和国', mapName: () => '多米尼加' },

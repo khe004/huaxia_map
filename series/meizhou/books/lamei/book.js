@@ -79,7 +79,7 @@ const FACTIONS = {
   plata:      { color: '#3a8ad8', name: t => (t < 1816.5 ? '拉普拉塔联合省（洪他与督政府，名义上效忠斐迪南七世）' : '拉普拉塔联合省'), mapName: () => '拉普拉塔' },
   paraguay:   { color: '#a080c0', name: t => (t < 1814.75 ? '巴拉圭（执政委员会）' : '巴拉圭（弗朗西亚独裁）'), mapName: () => '巴拉圭' },
   artigas:    { color: '#5ac0a0', name: () => '东岸与联盟诸省（阿蒂加斯，联邦同盟）', mapName: () => '联邦同盟' },
-  uruguay:    { color: '#9090c8', name: t => (t < 1828.583 ? '东岸省（三十三人起义，加入拉普拉塔联合省）' : '乌拉圭东岸国'), mapName: () => '东岸' },
+  uruguay:    { color: '#9090c8', name: t => (t < 1828.583 ? '东岸省（三十三人起义，加入拉普拉塔联合省）' : '乌拉圭东岸国'), mapName: t => (t < 1828.583 ? '东岸' : '乌拉圭') },
   brazil:     { color: '#43b143', name: () => '巴西帝国（佩德罗一世）', mapName: () => '巴西' },
   ohio:       { color: '#a07030', name: () => '西北印第安联盟（肖尼、迈阿密、特拉华等）', mapName: () => '西北联盟' },
   iroquois:   { color: '#7a9a40', name: () => '易洛魁联盟（六族）', mapName: () => '易洛魁' },
