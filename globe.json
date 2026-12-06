@@ -95,6 +95,13 @@
       "site": "tianzhu/",
       "color": "#c86a30",
       "dark": "#e8955a"
+    },
+    {
+      "name": "美洲舆图",
+      "dir": "series/meizhou/",
+      "site": "meizhou/",
+      "color": "#8a5a2a",
+      "dark": "#c8955a"
     }
   ],
   "terrain": {
