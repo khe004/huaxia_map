@@ -189,6 +189,9 @@ const GS = { rot: [0, 0, 0], k: 1, tr: [W / 2, H / 2] };
 if (GLOBE) { const c = B.view ? d3.geoCentroid({ type: 'MultiPoint', coordinates: B.view }) : [0, 0]; GS.rot = [-c[0], -c[1], 0]; proj.rotate(GS.rot).scale(R0).translate(GS.tr); }
 else proj.fitExtent(PJ.fitPadding, { type: 'MultiPoint', coordinates: PJ.fitPoints });
 const path = d3.geoPath(proj);
+// 图廓右下角注明所用投影（球面不注）
+const PJ_NAME = { miller: '米勒投影', mercator: '墨卡托投影', equirectangular: '等距圆柱投影', conicEqualArea: '等积圆锥投影', conicConformal: '兰伯特等角圆锥投影', equalEarth: '等地球投影' }[PJ.type];
+{ const t = document.getElementById('projtag'); if (t && !GLOBE && PJ_NAME) { t.textContent = PJ_NAME; t.hidden = false; } }
 // 球面：设置路径并登记几何，转动时按新投影重画（平面地图只设置一次）
 const REG = new Map(), TREG = [];
 const setD = (sel, g) => { sel.each(function (d) { const geo = g === undefined ? d : g; if (GLOBE) REG.set(this, geo); this.setAttribute('d', path(geo) || ''); }); return sel; };
