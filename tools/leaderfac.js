@@ -7,7 +7,8 @@ const R = require('./root.js').R;
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : require('./books.js')();
 const OK = new Set([
   'sanshi:西班牙的腓力三世', 'sanshi:西班牙的腓力四世', 'sanshi:普法尔茨的腓特烈五世', // 腓特烈五世：普法尔茨选帝侯，只做了一冬波希米亚国王； // 兼领葡萄牙（1580–1640）
-  'feili:西班牙的腓力二世', 'feili:查理五世', // 腓力二世 1580 年兼领葡萄牙；查理五世本卷开头已把帝国交给斐迪南
+  'feili:西班牙的腓力二世', 'feili:查理五世', 'fuwang:西班牙的腓力二世', // 美洲卷七：腓力二世 1580 年兼领葡萄牙
+  // 腓力二世 1580 年兼领葡萄牙；查理五世本卷开头已把帝国交给斐迪南
   'chuhan:韩信',  // 汉所封齐王、楚王，楚汉战争中一直是汉将
   'chuhan:彭越',  // 汉所封梁王，楚汉战争中附汉
   'chibi:张燕',
