@@ -164,9 +164,20 @@ yutu/
 - 构建与检查同西方舆图：`YUTU_SERIES=series/meizhou node build-series.mjs`、`YUTU_SERIES=series/meizhou sh tools/check.sh`，发布在 `/meizhou/`。
 - 底图：`basemaps/meizhou/`，米勒投影。拼块由 `node tools/units-meizhou.js <数据目录>` 生成（说明见脚本开头）：美国、加拿大、墨西哥、中美洲、南美各国用 geoBoundaries 二级行政区，太碎的在同一州、省之内按面积聚成几块，以最靠近中心的县、市镇命名并加州、省名，如 `Albany (New York)`；法属与荷属加勒比各岛用 Natural Earth 一级行政区；阿留申群岛的东经部分减去 360°，与美洲连成一片。水系 `tools/bm/meizhou.js`，再 `node tools/overview-geo.mjs meizhou`。
 - 整州归属：拼块带 `s`（所在州、省的 Natural Earth 英文名）。`UNIT_OVERRIDES` 的键写成 `'@州名'` 或 `'@今国名/州名'` 时，把整个州、省的拼块归一个种子点（近代各卷按州界、省界划分时用）；先查拼块名，再查 `'@今国名/州名'`、`'@州名'`。`app.js` 与 `tools/land.js` 同一规则，`tools/rivercross.js` 不检查这样指定的拼块。
+- 限定范围的最近归属：`UNIT_OVERRIDES` 的值也可以写成用空格隔开的几个种子点名（如 `'@Tottori': '因幡 伯耆'`），拼块只在这几个种子点里取最近的一个。东北亚舆图用它把日本的市町村限定在所属都道府县的旧令制国之内。
 - 纪年：近代各卷的纪年栏写美国总统（`calendar.label`），换届与势力改名的时刻都要等于某个事件的 `T(年, 月)`。
 - 命名：与其他合集共有的势力（西班牙、葡萄牙、法兰西、英格兰、尼德兰、俄罗斯、日本）与人物，名称和颜色照抄已有各卷；末卷的国名与列国舆图的美洲卷衔接。
 - 引文：只收公版作品；原住民的口传史与后世编年史转述，标明出处类别（编年史、书信日志、政府文书、科学考察、报刊）。
+
+## 第六套合集：东北亚舆图
+
+`series/dongbeiya/` 画朝鲜半岛、日本列岛、琉球、库页岛与千岛，以及中国东北与俄罗斯远东的沿海，从古朝鲜与弥生（约前 300 年）到 1945 年，计划 17 卷，第一卷《古朝鲜与弥生》（`gu`）。
+
+- 构建与检查同西方舆图：`YUTU_SERIES=series/dongbeiya node build-series.mjs`、`YUTU_SERIES=series/dongbeiya sh tools/check.sh`，发布在 `/dongbeiya/`。
+- 底图：`basemaps/dongbeiya/`，米勒投影。拼块由 `node tools/units-dongbeiya.js <数据目录>` 生成（说明见脚本开头）：日本用 geoBoundaries 的市町村（北海道按面积聚块），朝鲜、韩国用市郡，中国东北、内蒙古东部、河北、京津、山东与俄罗斯远东南部用县级区划按面积聚块；拼块带 `s`（都道府县、道、省的 Natural Earth 英文名）。水系 `tools/bm/dongbeiya.js`，再 `node tools/overview-geo.mjs dongbeiya`。
+- 种子点：日本按旧令制国（陆奥、出羽、越后、肥前等再分几区），朝鲜半岛按主要州郡；各卷共用一套种子点与 `UNIT_OVERRIDES`，后者按今都道府县、道写成“在几个种子点里取最近”。
+- 命名：与华夏舆图共有的势力（燕、秦、汉、卫氏朝鲜、乌桓 · 鲜卑、高句丽、夫余、三韩、百济、倭等）名称照抄华夏舆图；与华夏舆图重叠的事件只画本地区的视角，注明“详见华夏舆图”。
+- 引文：暂不作引文，古代史书一律转述并注明出处。
 
 ## 球面模式（试点）
 
