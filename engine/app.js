@@ -335,7 +335,8 @@ const UOBJ = { type: 'GeometryCollection', geometries: UNITS.objects.units.geome
 const UF = { type: 'FeatureCollection', features: UALL.features.filter((f, k) => keep[k]) };
 UF.features.forEach((f, k) => {
   // 不同国家有同名一级区（如沙特阿拉伯与埃及的 Ash Sharqiyah）时，可写成「国家/区名」精确指定，优先于只写区名
-  const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, o = UO[f.properties.p + '/' + f.properties.n] ?? UO[f.properties.n];
+  // 拼块带所在州省 s 时（美洲底图），还可写 '@今国名/州名' 或 '@州名' 把整州归一个种子点，优先级低于逐块指定
+  const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, o = UO[f.properties.p + '/' + f.properties.n] ?? UO[f.properties.n] ?? (f.properties.s ? UO['@' + f.properties.p + '/' + f.properties.s] ?? UO['@' + f.properties.s] : undefined);
   let j = o != null ? byName.get(o) : -1;
   if (j == null || j < 0) {
     const c = d3.geoCentroid(f); let bd = Infinity;
@@ -368,9 +369,9 @@ const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class
 // 底图简化时被删空几何的微型国家与小岛（图瓦卢、梵蒂冈、马尔代夫各环礁等，拼块只剩名字，经 UNIT_OVERRIDES 指到种子点）：
 // 该种子点没有别的拼块时，在种子点画一个随势力上色的小圆点代替
 const MICRO = (() => { const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, out = new Set();
-  for (const f of UALL.features) { if (f.geometry) continue; const { n, p } = f.properties;
+  for (const f of UALL.features) { if (f.geometry) continue; const { n, p, s } = f.properties;
     if (!((SC.provinces || []).includes(p) || ((SC.partial || {})[p] || []).includes(n))) continue;
-    const o = UO[p + '/' + n] ?? UO[n], j = o != null ? byName.get(o) : null;
+    const o = UO[p + '/' + n] ?? UO[n] ?? (s ? UO['@' + p + '/' + s] ?? UO['@' + s] : undefined), j = o != null ? byName.get(o) : null;
     if (j != null && j >= 0 && !HAS_LAND.has(j)) out.add(j); }
   return [...out]; })();
 const microG = setT(gTerr.append('g').attr('class', 'micro').selectAll('g').data(MICRO).join('g'), j => [SEEDS[j].lon, SEEDS[j].lat]);
