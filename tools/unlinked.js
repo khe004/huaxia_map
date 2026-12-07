@@ -29,6 +29,7 @@ for (const id of ids) {
   const X = get(id), list = poolOf(id), mine = new Set(X.PEOPLE_RAW.map(p => p[0])), out = [];
   for (const e of X.EVENTS) {
     let d = e.d.replace(/\*\*[^*]*\*\*/g, m => ' '.repeat(m.length)); const hit = []; // 剔除原书引文：引文里的古人名多是被提及而非参与
+    d = d.replace(/《[^》]*》/g, m => '□'.repeat(m.length)); // 书名、卷名里的人名（如《巴布尔到阿克巴》卷）不算提到本人
     // 人名后接汗国、家族、兀鲁思、后王、后裔、王朝、帝国时指的是以其命名的政权或家族（如察合台汗国、帖木儿王朝），不算提到本人
     for (const n of list) for (const sfx of FAMILY) d = d.split(n + sfx).join('□'.repeat(n.length + sfx.length));
     for (const n of list) if (d.includes(n)) { hit.push(n); d = d.split(n).join('□'.repeat(n.length)); }
