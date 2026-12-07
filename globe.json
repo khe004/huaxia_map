@@ -109,6 +109,13 @@
       "site": "dongbeiya/",
       "color": "#7a5aa0",
       "dark": "#a88ad0"
+    },
+    {
+      "name": "西域舆图",
+      "dir": "series/xiyu/",
+      "site": "xiyu/",
+      "color": "#b08a3a",
+      "dark": "#d8b868"
     }
   ],
   "terrain": {
