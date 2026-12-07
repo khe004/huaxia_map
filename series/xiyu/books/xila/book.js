@@ -76,7 +76,7 @@ const FACTIONS = {
   dayuan:    { color: '#e0915a', name: () => '大宛', mapName: () => '大宛' },
   kangju:    { color: '#7f9cc7', name: () => '康居', mapName: () => '康居' },
   wusun:     { color: '#5f9e88', name: () => '乌孙', mapName: () => '乌孙' },
-  xiyu:      { color: '#ecd9a0', name: t => (t < T(-177, 6) ? '西域诸国' : t < T(-101, 3) ? '西域诸国（役属匈奴）' : t < T(-60, 10) ? '西域诸国' : t < T(13, 9) ? '西域都护府' : '西域诸国（叛离）'), mapName: () => '西域',
+  xiyu:      { color: '#fccc78', name: t => (t < T(-177, 6) ? '西域诸国' : t < T(-101, 3) ? '西域诸国（役属匈奴）' : t < T(-60, 10) ? '西域诸国' : t < T(13, 9) ? '西域都护府' : '西域诸国（叛离）'), mapName: () => '西域',
                of: t => (t >= T(-60, 10) && t < T(13, 9) ? (t < T(9, 1.5) ? 'han' : 'xin') : null) },
   xiongnu:   { color: '#3a3d44', name: () => '匈奴', mapName: () => '匈奴' },
   zhizhi:    { color: '#6b5a4a', name: () => '匈奴（郅支单于）', mapName: () => '郅支' },
