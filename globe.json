@@ -116,6 +116,13 @@
       "site": "xiyu/",
       "color": "#b08a3a",
       "dark": "#d8b868"
+    },
+    {
+      "name": "南洋舆图",
+      "dir": "series/nanyang/",
+      "site": "nanyang/",
+      "color": "#2a8a8a",
+      "dark": "#5ac0c0"
     }
   ],
   "terrain": {

@@ -69,6 +69,12 @@ jobs:
       - run: YUTU_SERIES=series/xiyu node tools/smoke.js
       - run: YUTU_SERIES=series/xiyu node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/xiyu/index.html
+      # 南洋舆图（中南半岛、马来半岛与印度尼西亚、菲律宾群岛，series/nanyang）：检查、构建到 dist/series/nanyang/，发布在 /nanyang/
+      - run: YUTU_SERIES=series/nanyang sh tools/check.sh
+      - run: YUTU_SERIES=series/nanyang node build-series.mjs
+      - run: YUTU_SERIES=series/nanyang node tools/smoke.js
+      - run: YUTU_SERIES=series/nanyang node tools/adjcolor.js --ci
+      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/nanyang/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
       - uses: actions/upload-pages-artifact@v3
