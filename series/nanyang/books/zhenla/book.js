@@ -126,7 +126,7 @@ const SEEDS_RAW = `
 // 拼块默认归最近的种子点；个别拼块在这里指定（值写几个种子点时，在其中取最近的一个）
 const UNIT_OVERRIDES = {
   // 河流两岸：按所在一岸的种子点归属
-  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '西宁',
+  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Gwa': '丹兑', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '西宁',
   'Taiwan': '台湾',
 };
 
