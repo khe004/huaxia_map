@@ -102,6 +102,13 @@
       "site": "meizhou/",
       "color": "#8a5a2a",
       "dark": "#c8955a"
+    },
+    {
+      "name": "东北亚舆图",
+      "dir": "series/dongbeiya/",
+      "site": "dongbeiya/",
+      "color": "#7a5aa0",
+      "dark": "#a88ad0"
     }
   ],
   "terrain": {

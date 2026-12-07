@@ -57,6 +57,12 @@ jobs:
       - run: YUTU_SERIES=series/meizhou node tools/smoke.js
       - run: YUTU_SERIES=series/meizhou node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/meizhou/index.html
+      # 东北亚舆图（朝鲜半岛、日本列岛与东北亚沿海，series/dongbeiya）：检查、构建到 dist/series/dongbeiya/，发布在 /dongbeiya/
+      - run: YUTU_SERIES=series/dongbeiya sh tools/check.sh
+      - run: YUTU_SERIES=series/dongbeiya node build-series.mjs
+      - run: YUTU_SERIES=series/dongbeiya node tools/smoke.js
+      - run: YUTU_SERIES=series/dongbeiya node tools/adjcolor.js --ci
+      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/dongbeiya/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
       - uses: actions/upload-pages-artifact@v3

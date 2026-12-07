@@ -337,10 +337,12 @@ UF.features.forEach((f, k) => {
   // 不同国家有同名一级区（如沙特阿拉伯与埃及的 Ash Sharqiyah）时，可写成「国家/区名」精确指定，优先于只写区名
   // 拼块带所在州省 s 时（美洲底图），还可写 '@今国名/州名' 或 '@州名' 把整州归一个种子点，优先级低于逐块指定
   const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, o = UO[f.properties.p + '/' + f.properties.n] ?? UO[f.properties.n] ?? (f.properties.s ? UO['@' + f.properties.p + '/' + f.properties.s] ?? UO['@' + f.properties.s] : undefined);
-  let j = o != null ? byName.get(o) : -1;
+  // 值写成用空格隔开的几个种子点名（如 '@Tottori': '因幡 伯耆'）时，在这几个种子点里取最近的一个
+  const cand = o != null && o.includes(' ') ? o.split(/\s+/).map(n => byName.get(n)).filter(i => i != null && i >= 0) : null;
+  let j = o != null && !cand ? byName.get(o) : -1;
   if (j == null || j < 0) {
     const c = d3.geoCentroid(f); let bd = Infinity;
-    SEEDS.forEach((s, i) => { const dx = (s.lon - c[0]) * Math.cos(c[1] * Math.PI / 180), dy = s.lat - c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } });
+    (cand && cand.length ? cand : SEEDS.map((_, i) => i)).forEach(i => { const s = SEEDS[i], dx = (s.lon - c[0]) * Math.cos(c[1] * Math.PI / 180), dy = s.lat - c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } });
   }
   f.properties.j = j; UOBJ.geometries[k].properties.j = j;
 });
@@ -371,7 +373,7 @@ const cells = gTerr.selectAll('path').data(UF.features).join('path').attr('class
 const MICRO = (() => { const UO = typeof UNIT_OVERRIDES !== 'undefined' ? UNIT_OVERRIDES : {}, out = new Set();
   for (const f of UALL.features) { if (f.geometry) continue; const { n, p, s } = f.properties;
     if (!((SC.provinces || []).includes(p) || ((SC.partial || {})[p] || []).includes(n))) continue;
-    const o = UO[p + '/' + n] ?? UO[n] ?? (s ? UO['@' + p + '/' + s] ?? UO['@' + s] : undefined), j = o != null ? byName.get(o) : null;
+    const o = UO[p + '/' + n] ?? UO[n] ?? (s ? UO['@' + p + '/' + s] ?? UO['@' + s] : undefined), j = o != null ? byName.get(o.split(/\s+/)[0]) : null;
     if (j != null && j >= 0 && !HAS_LAND.has(j)) out.add(j); }
   return [...out]; })();
 const microG = setT(gTerr.append('g').attr('class', 'micro').selectAll('g').data(MICRO).join('g'), j => [SEEDS[j].lon, SEEDS[j].lat]);
