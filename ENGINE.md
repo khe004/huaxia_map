@@ -184,7 +184,7 @@ yutu/
 
 ## 第七套合集：西域舆图
 
-`series/xiyu/` 画中亚（阿姆河、锡尔河两河流域、花剌子模）、呼罗珊、阿富汗与伊朗东部，哈萨克草原、伏尔加河下游与南西伯利亚、阿尔泰与图瓦，天山南北、河西走廊与蒙古高原，从战车时代（约前 2000 年）到 1924 年中亚民族划界，计划 16 卷（目前从《战车与绿洲》（`zhanche`）起）。
+`series/xiyu/` 画中亚（阿姆河、锡尔河两河流域、花剌子模）、呼罗珊、阿富汗与伊朗东部，哈萨克草原、伏尔加河下游与南西伯利亚、阿尔泰与图瓦，天山南北、河西走廊与蒙古高原，从战车时代（约前 2000 年）到 1924 年中亚民族划界，共 16 卷，从《战车与绿洲》（`zhanche`）到《大博弈到民族划界》（`daboyi`，1884–1924）。
 
 - 构建与检查同西方舆图：`YUTU_SERIES=series/xiyu node build-series.mjs`、`YUTU_SERIES=series/xiyu sh tools/check.sh`，发布在 `/xiyu/`。
 - 底图：`basemaps/xiyu/`，米勒投影。拼块由 `node tools/units-xiyu.js <数据目录>` 生成（说明见脚本开头）：中亚五国用 geoBoundaries 的区（不聚合），阿富汗、伊朗东部诸省、蒙古、新疆、甘肃、宁夏、青海、西藏与俄罗斯的伏尔加河下游到外贝加尔诸州按面积聚块；拼块带 `s`。水系 `tools/bm/xiyu.js`（`node tools/waters-ne.js xiyu <数据目录>`，咸海与罗布泊取 Natural Earth 历史湖泊 `ne_10m_lakes_historic.geojson` 的旧岸线，配置项 `HIST`），再 `node tools/overview-geo.mjs xiyu`。

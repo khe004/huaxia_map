@@ -9,6 +9,8 @@ const lab = h => { let [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2)
   const f = t => (t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))]; };
 const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 const NL = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'noland.json'), 'utf8')); } catch (e) { return {}; } })();
+// 已核对、两边都是别的合集里的定色、改哪一个都会让寰宇页一地两色的：'书:势力|势力'
+const OK = new Set(['tiemuer:astrakhan|guanxi', 'xibanni:astrakhan|guanxi']); // 阿斯特拉罕汗国（西方舆图）与关西七卫（华夏舆图）相隔数千里
 let n = 0;
 for (const id of ids) {
   const c = {}; vm.createContext(c);
@@ -25,6 +27,6 @@ for (const id of ids) {
     const nl = new Set(NL[id] || []), u = [...new Set(cur.filter((f, i) => !nl.has(S[i][1])))].filter(f => FACTIONS[f]);
     for (const a of u) for (const b of u) if (a < b && !seen.has(a + '|' + b)) { const d = dE(FACTIONS[a].color, FACTIONS[b].color); if (d < th) seen.set(a + '|' + b, [d, y]); }
   }
-  for (const [k, [d, y]] of seen) { const [a, b] = k.split('|'); console.log(`${id}: ${a} ${FACTIONS[a].color} — ${b} ${FACTIONS[b].color}  ΔE ${d.toFixed(1)}（${y} 年起并存）`); n++; }
+  for (const [k, [d, y]] of seen) { const [a, b] = k.split('|'); if (OK.has(id + ':' + k)) continue; console.log(`${id}: ${a} ${FACTIONS[a].color} — ${b} ${FACTIONS[b].color}  ΔE ${d.toFixed(1)}（${y} 年起并存）`); n++; }
 }
 console.log(`共 ${n} 对并存势力 ΔE < ${th}`);
