@@ -63,6 +63,12 @@ jobs:
       - run: YUTU_SERIES=series/dongbeiya node tools/smoke.js
       - run: YUTU_SERIES=series/dongbeiya node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/dongbeiya/index.html
+      # 西域舆图（中亚、伊朗东部、哈萨克草原、天山南北与蒙古高原，series/xiyu）：检查、构建到 dist/series/xiyu/，发布在 /xiyu/
+      - run: YUTU_SERIES=series/xiyu sh tools/check.sh
+      - run: YUTU_SERIES=series/xiyu node build-series.mjs
+      - run: YUTU_SERIES=series/xiyu node tools/smoke.js
+      - run: YUTU_SERIES=series/xiyu node tools/adjcolor.js --ci
+      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/xiyu/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
       - uses: actions/upload-pages-artifact@v3
