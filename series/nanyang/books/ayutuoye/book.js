@@ -118,7 +118,7 @@ const FACTIONS = {
   sukhothai: { color: '#f0a040', name: () => '素可泰', mapName: () => '素可泰' },
   lavo:      { color: '#d86060', name: () => '罗斛（华富里与湄南河下游诸城）', mapName: () => '罗斛' },
   babai:     { color: '#8fae6b', name: () => '八百媳妇（兰那）', mapName: () => '八百' },
-  lanxang:   { color: '#e0d060', name: () => '澜沧（南掌）', mapName: () => '澜沧' },
+  lanxang:   { color: '#d8e858', name: () => '澜沧（南掌）', mapName: () => '澜沧' },
   pagan:     { color: '#e89880', name: t => (t < T(1364, 6) ? '缅（敏象三兄弟的后裔）' : '阿瓦王国（缅）'), mapName: () => '缅' },
   mon:       { color: '#c7a64a', name: t => (t < T(1369, 6) ? '马都八（孟人王国）' : '汉达瓦底（勃固，即白古）'), mapName: () => '白古' },
   toungoo:   { color: '#cf70a8', name: () => '东吁（洞吾）', mapName: () => '东吁' },

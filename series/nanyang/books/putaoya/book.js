@@ -110,7 +110,7 @@ const FACTIONS = {
   zhenla:    { color: '#7fa98b', name: t => (t < T(1553, 6) ? '真腊（四臂湾）' : '真腊（洛韦）'), mapName: () => '真腊' },
   ayutthaya: { color: '#b03060', name: t => (t < T(1569, 8) || t >= T(1584, 5) ? '阿瑜陀耶（明人称暹罗）' : '阿瑜陀耶（东吁的属国）'), mapName: () => '暹罗' },
   babai:     { color: '#8fae6b', name: () => '八百媳妇（兰那）', mapName: () => '八百' },
-  lanxang:   { color: '#e0d060', name: t => (t < T(1574, 6) ? '澜沧（南掌）' : '澜沧（东吁的属国）'), mapName: () => '澜沧' },
+  lanxang:   { color: '#d8e858', name: t => (t < T(1574, 6) ? '澜沧（南掌）' : '澜沧（东吁的属国）'), mapName: () => '澜沧' },
   pagan:     { color: '#e89880', name: t => (t < T(1599, 12) ? '阿瓦王国（缅）' : '阿瓦（良渊侯）'), mapName: () => '缅' },
   mon:       { color: '#c7a64a', name: () => '汉达瓦底（勃固，即白古）', mapName: () => '白古' },
   toungoo:   { color: '#cf70a8', name: () => '东吁（洞吾）', mapName: () => '东吁' },

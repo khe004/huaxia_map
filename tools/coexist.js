@@ -10,7 +10,7 @@ const lab = h => { let [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2)
 const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 const NL = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'noland.json'), 'utf8')); } catch (e) { return {}; } })();
 // 已核对、两边都是别的合集里的定色、改哪一个都会让寰宇页一地两色的：'书:势力|势力'
-const OK = new Set(['tiemuer:astrakhan|guanxi', 'xibanni:astrakhan|guanxi', 'funan:ruokai|xinan', 'suketai:ruokai|zhaowa', 'ayutuoye:ruokai|zhaowa', 'ayutuoye:bengal|srivijaya', 'ayutuoye:butuan|liangwang', 'putaoya:ruokai|zhaowa', 'putaoya:koch|zhancheng']); // 阿斯特拉罕汗国（西方舆图）与关西七卫（华夏舆图）相隔数千里；若开（华夏舆图）与哀牢（华夏舆图）只并存到 69 年，相隔千里；若开与满者伯夷（均为华夏舆图的颜色）相隔数千里；孟加拉（天竺舆图）与三佛齐只并存到 1377 年，相隔两千里；蒲端与梁王（华夏舆图）一在棉兰老、一在云南；科奇（天竺舆图）与占城相隔两千里
+const OK = new Set(['tiemuer:astrakhan|guanxi', 'xibanni:astrakhan|guanxi', 'funan:ruokai|xinan', 'suketai:ruokai|zhaowa', 'ayutuoye:ruokai|zhaowa', 'ayutuoye:bengal|srivijaya', 'ayutuoye:butuan|liangwang', 'putaoya:ruokai|zhaowa', 'putaoya:koch|zhancheng', 'helan:koch|zhancheng', 'helan:daxi|manlajia', 'helan:shang|zhancheng', 'helan:ahom|boni']); // 阿斯特拉罕汗国（西方舆图）与关西七卫（华夏舆图）相隔数千里；若开（华夏舆图）与哀牢（华夏舆图）只并存到 69 年，相隔千里；若开与满者伯夷（均为华夏舆图的颜色）相隔数千里；孟加拉（天竺舆图）与三佛齐只并存到 1377 年，相隔两千里；蒲端与梁王（华夏舆图）一在棉兰老、一在云南；科奇（天竺舆图）与占城相隔两千里；《荷兰东印度公司》卷里大西余部、尚之信、阿霍姆（均为别卷颜色）与柔佛、占城、渤泥相隔甚远
 let n = 0;
 for (const id of ids) {
   const c = {}; vm.createContext(c);
