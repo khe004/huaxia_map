@@ -77,7 +77,8 @@ export function overview(S, r, rd = r) {
 // 朝代条带：books/_dynasties.js，按类别分组、组内首次适配分行
 export function dynasties(rd) {
   const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c);
-  const order = ['p', 'z', 'n', 'b', 'x'], rows = [];
+  // 类别：p 时期在最上，其余按 z、n、b、x 与各合集自定的类别（如西域的 o、s，东北亚的 k、j）首次出现的顺序
+  const order = [...new Set(['p', 'z', 'n', 'b', 'x', ...c.D.map(d => d[3])])], rows = [];
   for (const g of order) {
     const lanes = [];
     for (const [n, a, b, k, v] of c.D.filter(d => d[3] === g).sort((p, q) => p[1] - q[1])) {
