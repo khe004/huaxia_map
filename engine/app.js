@@ -48,7 +48,10 @@ function resolve(tok, cur) {
 }
 const tOf = (y, m) => y + (m - 1) / 12;
 
-const PEOPLE = new Map(PEOPLE_RAW.map(([n, f, zi, life, bio]) => [n, { n, f, zi, life, bio, ev: [], live: [] }]));
+const PEOPLE = new Map(PEOPLE_RAW.map(([n, f, zi, life, bio]) => [n, { n, f, zi, life, bio, ev: [], live: [], stops: [] }]));
+// 行迹补点（构建时由 books/_stops.js 注入）：没有单独成事件的任职、贬谪、居住地点，只画进人物行迹（空心点），并列在人物页的经历里，不编号
+(typeof STOPS_INJ === 'undefined' ? [] : STOPS_INJ).forEach(([n, y, mo, p, m, ll, note]) => { const P = PEOPLE.get(n); if (P) P.stops.push({ y, mo, p, m, ll, note, t: tOf(y, mo) }); });
+PEOPLE.forEach(P => P.stops.sort((a, b) => a.t - b.t));
 // post：事件发生时此人已故（追尊、图像、平反，或事件开头追述其生前之事）。行迹、交汇图、同场人物、编号都只计 live（在世时的事件）
 const isPost = (e, n) => !!(e.post && e.post.includes(n));
 EVENTS.forEach((e, i) => { e.i = i; e.who.forEach(n => { const p = PEOPLE.get(n); if (p) { p.ev.push(i); if (!isPost(e, n)) p.live.push(i); } else console.warn('missing person', n); }); });
@@ -911,17 +914,41 @@ function placeLabels() {
     if (focus) { txt.append('tspan').attr('class', 'yr').text(fmtYear(d.y) + ' '); txt.append('tspan').text(d.t); }
     else txt.text(d.t);
   });
+  // 行迹补点的标签排在事件标签之后，放不下的不显示（悬停仍可看）
+  gPath.selectAll('g.pstop').each(function (d) {
+    const txt = d3.select(this).select('text'); txt.text(null);
+    if (!focus || !vis(d.ll)) return;
+    const [x, yy] = t.apply(proj(d.ll)), s0 = d.items[0];
+    const label = `${fmtYear(s0.y)} ${s0.note}${d.items.length > 1 ? ' 等' : ''}`, w = label.length * 11 * 0.82 + 4, h = 13;
+    const cands = [[8, 4, 'start', x + 7, yy - 8], [-8, 4, 'end', x - 7 - w, yy - 8], [0, 16, 'middle', x - w / 2, yy + 5], [0, -8, 'middle', x - w / 2, yy - 20]];
+    const c = cands.find(c => { const b = [c[3], c[4], c[3] + w, c[4] + h]; if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; boxes.push(b); return true; });
+    if (!c) return;
+    txt.attr('x', c[0]).attr('y', c[1]).attr('text-anchor', c[2]);
+    txt.append('tspan').attr('class', 'yr').text(fmtYear(s0.y) + ' '); txt.append('tspan').text(s0.note + (d.items.length > 1 ? ' 等' : ''));
+  });
 }
 function renderPersonPath() {
   gPath.selectAll('*').remove();
   if (!state.person) return;
-  // 身后出现的事件不计入行迹
-  const evs = PEOPLE.get(state.person).live.map(i => EVENTS[i]).sort((a, b) => EV_STEP[a.i] - EV_STEP[b.i]).filter(e => vis(e.ll));
-  const ps = []; evs.forEach(e => { const p = proj(e.ll); const l = ps[ps.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1) ps.push(p); });
+  // 身后出现的事件不计入行迹；行迹补点按时间插在事件之间（同月的排在事件之前）
+  const P = PEOPLE.get(state.person);
+  const evs = P.live.map(i => EVENTS[i]).sort((a, b) => EV_STEP[a.i] - EV_STEP[b.i]).filter(e => vis(e.ll));
+  const stops = P.stops.filter(s => vis(s.ll)), seq = [];
+  { let k = 0; evs.forEach(e => { while (k < stops.length && stops[k].t <= tOf(e.y, e.mo)) seq.push(stops[k++]); seq.push(e); }); while (k < stops.length) seq.push(stops[k++]); }
+  const ps = []; seq.forEach(e => { const p = proj(e.ll); const l = ps[ps.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1) ps.push(p); });
   if (ps.length > 1) gPath.append('path').attr('class', 'ppath').attr('d', d3.line().curve(d3.curveCatmullRom.alpha(.5))(ps));
+  // 补点：同一地点的几条合成一个空心点，与事件同地的也照画（标签由 placeLabels 排）
+  const sg = new Map();
+  stops.forEach(s => { const key = s.ll.join(); if (!sg.has(key)) sg.set(key, { ll: s.ll, p: s.p, m: s.m, items: [] }); sg.get(key).items.push(s); });
+  const st = gPath.selectAll('g.pstop').data([...sg.values()]).join('g').attr('class', 'pstop').attr('transform', d => tp(d.ll))
+    .on('mousemove', (ev, d) => showTip(ev, `<b>${esc(d.p)}</b><div class="s">${esc(d.m)} · 行迹补点（无单独事件）</div>${d.items.map(s => `<div>${fmtYear(s.y)} 年：${esc(s.note)}</div>`).join('')}`))
+    .on('mouseleave', hideTip)
+    .append('g').attr('class', 'sc').attr('transform', `scale(${kS()})`);
+  st.append('circle').attr('r', 4.5);
+  st.append('text');
   const nums = new Map();
   evs.forEach((e, k) => { const key = e.ll.join(); if (!nums.has(key)) nums.set(key, { p: proj(e.ll), n: [] }); nums.get(key).n.push(k + 1); });
-  const g = gPath.selectAll('g').data([...nums.values()]).join('g').attr('class', 'pnum').attr('transform', d => `translate(${d.p[0]},${d.p[1]})`)
+  const g = gPath.selectAll('g.pnum').data([...nums.values()]).join('g').attr('class', 'pnum').attr('transform', d => `translate(${d.p[0]},${d.p[1]})`)
     .append('g').attr('class', 'sc').attr('transform', `scale(${kS()})`);
   g.append('circle').attr('r', 7.5).attr('cy', -15);
   g.append('text').attr('y', -11.5).text(d => d.n.length > 1 ? d.n[0] + '+' : d.n[0]);
@@ -1243,7 +1270,7 @@ function renderPerson(n) {
   const sameEv = (e, y, mo, t) => e.y === y && Math.abs(e.mo - mo) <= 2 && (segs(e.t).some(s => segs(t).includes(s))
     || Math.floor(e.mo) === Math.floor(mo) && segs(e.t).some(s => segs(t).some(u => pre(s, u) >= 2)));
   const others = (SER && SER.people && SER.people[n] || []).filter(x => x[0] !== serIdx && !evs.some(e => sameEv(e, x[1], x[2], x[3]))).map(([k, y, mo, t, post]) => ({ k, y, mo, t, post }));
-  const merged = [...evs.map(e => ({ e, y: e.y, mo: e.mo })), ...others].sort((u, v) => u.y - v.y || u.mo - v.mo || (u.e ? serIdx : u.k) - (v.e ? serIdx : v.k));
+  const merged = [...evs.map(e => ({ e, y: e.y, mo: e.mo })), ...others, ...p.stops.map(s => ({ s, y: s.y, mo: s.mo - 0.01 }))].sort((u, v) => u.y - v.y || u.mo - v.mo || (u.e || u.s ? serIdx : u.k) - (v.e || v.s ? serIdx : v.k));
   const co = new Map();
   evs.filter(e => !isPost(e, n)).forEach(e => e.who.forEach(w => { if (w !== n && !isPost(e, w)) co.set(w, (co.get(w) || 0) + 1); }));
   const coTop = [...co].sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -1273,9 +1300,10 @@ function renderPerson(n) {
     ${life}
     <p>${rich(p.bio)}</p>
     ${fixLink(n, [`人物：${n}（${p.life || '生卒不详'}）`], 'p=' + encodeURIComponent(n))}
-    <h3>经历事件 <span>${p.live.length} 件${evs.length > p.live.length ? `，身后 ${evs.length - p.live.length} 件` : ''}${others.length ? `，另有 ${others.length} 件见其他卷` : ''}${p.live.length ? ' · 地图上以金色虚线连出行迹，序号与金圈一致' : ''}</span></h3>
+    <h3>经历事件 <span>${p.live.length} 件${evs.length > p.live.length ? `，身后 ${evs.length - p.live.length} 件` : ''}${others.length ? `，另有 ${others.length} 件见其他卷` : ''}${p.stops.length ? `，行迹补点 ${p.stops.length} 处` : ''}${p.live.length || p.stops.length ? ' · 地图上以金色虚线连出行迹，序号与金圈一致' + (p.stops.length ? '，空心点为行迹补点' : '') : ''}</span></h3>
     <div class="list">${(() => { let k = 0; return merged.map(x => {
       // 序号只给本卷在世时的事件，与地图上金圈的序号一致；他卷事件与身后事件不编号
+      if (x.s) return `<div class="item stop" title="行迹补点：没有单独成事件，据人物简介与本传"><span class="y">${fmtYear(x.s.y)}</span><span class="t"><i></i>${esc(x.s.note)}</span><span class="s">${esc(x.s.p + ' · ' + x.s.m)} · 行迹补点</span></div>`;
       if (!x.e) return otherItem(x, n);
       if (isPost(x.e, n)) return evItem(x.e).replace('</span><span class="s">', '<em class="post" title="此时已故，身后出现在这一事件中">身后</em></span><span class="s">');
       return evItem(x.e).replace('<span class="y">', `<span class="y">${++k}. `); }).join(''); })()}</div>
