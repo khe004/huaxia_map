@@ -84,7 +84,7 @@ for (const id of ids) {
     if (has(a.n) || has(a.p + '/' + a.n) || (a.s && (has('@' + a.s) || has('@' + a.p + '/' + a.s)))) continue;
     const u = U[a.i].c, s = S[a.j], rv = cross(u, [s.lon, s.lat]);
     if (!rv || riverIn(a.i)) continue;
-    const d = t => { const dx = (t.lon - u[0]) * Math.cos(u[1] * Math.PI / 180), dy = t.lat - u[1]; return dx * dx + dy * dy; };
+    const d = t => { const dx = (((t.lon - u[0]) % 360 + 540) % 360 - 180) * Math.cos(u[1] * Math.PI / 180), dy = t.lat - u[1]; return dx * dx + dy * dy; };
     const alt = S.map((t, i) => [d(t), i]).filter(([, i]) => i !== a.j && S[i].z !== 'x').sort((p, q) => p[0] - q[0]).slice(0, 25).find(([, i]) => !cross(u, [S[i].lon, S[i].lat]));
     // 本岸的种子点远得多（超过 1.5 倍距离）的不算：多半是跨江的大市或本岸没有对应的郡
     if (!alt || alt[0] > d(s) * 2.25) continue;

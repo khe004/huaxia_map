@@ -342,7 +342,7 @@ UF.features.forEach((f, k) => {
   let j = o != null && !cand ? byName.get(o) : -1;
   if (j == null || j < 0) {
     const c = d3.geoCentroid(f); let bd = Infinity;
-    (cand && cand.length ? cand : SEEDS.map((_, i) => i)).forEach(i => { const s = SEEDS[i], dx = (s.lon - c[0]) * Math.cos(c[1] * Math.PI / 180), dy = s.lat - c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } });
+    (cand && cand.length ? cand : SEEDS.map((_, i) => i)).forEach(i => { const s = SEEDS[i], dx = (((s.lon - c[0]) % 360 + 540) % 360 - 180) * Math.cos(c[1] * Math.PI / 180), dy = s.lat - c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } });
   }
   f.properties.j = j; UOBJ.geometries[k].properties.j = j;
 });

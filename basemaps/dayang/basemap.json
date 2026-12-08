@@ -1,0 +1,24 @@
+{
+  "name": "大洋洲（太平洋）",
+  "size": [1000, 700],
+  "projection": {
+    "type": "miller",
+    "rotate": [-172.5, 0],
+    "fitPadding": [[20, 20], [980, 680]],
+    "fitPoints": [[113, -22], [115, -34.5], [146.5, -43.6], [166.5, -46.2], [178.5, -37.6], [-176.5, -44], [-130, -25.1], [-138.6, -9], [-155, 19], [-178.3, 28.4], [145.7, 20.5], [134.5, 7.5], [127.5, 2.5]]
+  },
+  "pan": [[-500, -350], [1500, 1050]],
+  "natline": false,
+  "noProvLabel": [],
+  "bigRivers": [],
+  "terrain": [
+    {"href": "terrain-world.webp", "layer": "base", "ext": [-1500, -1050, 2500, 1750], "world": true},
+    {"href": "terrain-wide.webp", "layer": "base", "ext": [-500, -350, 1500, 1050]},
+    {"href": "terrain.webp", "layer": "base", "ext": [-60, -60, 1060, 760]},
+    {"href": "terrain-relief.webp", "layer": "relief", "ext": [-60, -60, 1060, 760]}
+  ],
+  "countryLabels": [],
+  "overviewView": [0, 0, 1000, 700],
+  "modernToggle": "今行政区",
+  "globeCover": [[110, -50, 180, 30], [-180, -50, -125, 30]]
+}
