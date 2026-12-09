@@ -99,7 +99,7 @@ const FACTIONS = {
   zayyanids:  { color: '#b0c078', name: () => '齐亚尼德王朝（特莱姆森）', mapName: () => '特莱姆森' },
   hafsids:    { color: '#107058', name: () => '哈夫斯王朝（突尼斯）', mapName: () => '哈夫斯王朝' },
   libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
-  mamluks:    { color: '#e0a008', name: () => '马穆鲁克王朝', mapName: () => '马穆鲁克' },
+  mamluks:    { color: '#f0a000', name: () => '马穆鲁克王朝', mapName: () => '马穆鲁克' },
   arabs:      { color: '#d0d8a0', name: () => '阿拉伯诸部', mapName: () => '阿拉伯诸部', hideLabel: () => true },
   hejaz:      { color: '#f0b878', name: () => '汉志（麦加谢里夫）', mapName: () => '汉志' },
   qarmatians: { color: '#c09890', name: () => '东阿拉伯（哈萨）', mapName: () => '哈萨' },

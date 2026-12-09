@@ -105,7 +105,7 @@ const FACTIONS = {
   hafsids:    { color: '#107058', name: () => '哈夫斯王朝（突尼斯）', mapName: () => '哈夫斯王朝' },
   libyes:     { color: '#d0d8b8', name: () => '撒哈拉诸部（柏柏尔人与阿拉伯游牧部落）', mapName: () => '撒哈拉诸部', hideLabel: () => true },
   ayyubids:   { color: '#e8c040', name: () => '阿尤布王朝（叙利亚）', mapName: () => '阿尤布王朝' },
-  mamluks:    { color: '#e0a008', name: () => '马穆鲁克王朝', mapName: () => '马穆鲁克' },
+  mamluks:    { color: '#f0a000', name: () => '马穆鲁克王朝', mapName: () => '马穆鲁克' },
   zengids:    { color: '#506878', name: () => '赞吉王朝（摩苏尔）', mapName: () => '赞吉王朝' },
   abbasids:   { color: '#303030', name: () => '阿拔斯哈里发国', mapName: () => '阿拔斯' },
   arabs:      { color: '#d0d8a0', name: () => '阿拉伯诸部', mapName: () => '阿拉伯诸部', hideLabel: () => true },
