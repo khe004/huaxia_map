@@ -216,6 +216,8 @@ yutu/
 - 地形：`node tools/globe-terrain.mjs`（`tools/` 下 `npm i`）由 AWS Terrarium 高程瓦片直接按经纬度等距渲染，画法与 `tools/terrain.js` 相同（base 层山体阴影与高程着色、relief 层中性明暗）：全球一张（`basemaps/globe/world-*.webp`，4096×2048）、欧亚高清区一张（`terrain-*.webp`，范围与每度像素见 `globe.json` 的 `terrain`），入库；瓦片缓存在 `tools/.dem/`。页面用 WebGL 按正射投影取样，高清区内取高清贴图、边缘 4° 内与全球贴图渐变。新地区要更清晰的地形时放大高清区，重跑脚本。
 - 事件简介：点事件点或右栏的事件时，从各合集导出的 `data/events.json` 读取。
 - 全球陆地轮廓：`basemaps/globe/land-110m.json`（world-atlas 2.0.2，Natural Earth 1:1.1 亿）。
+- 按需载入：输出拆成 `globe-data.json`（选卷与时间轴要用的：各卷年代、中心、覆盖格，全部事件点，全球陆地，globeCover，压缩后约 0.3 MB）、`vol/<序号>.json`（一卷的势力、拼块归属、快照、城邑、周边陆地）、`bm/<序号>.json`（一套底图的拓扑与河湖）。页面先载入此刻要画的几卷，换年份、转动时缺哪卷载哪卷（未到之前保留原着色），空闲时预取同一年的其他卷与各合集的下一卷；高清地形贴图等首屏着色出来后再下载。
+- 画图性能：d3.geoPath 的 closePath 在 Chrome 里耗时与同一路径已有的子路径数成正比，上万个拼块拼成一条路径时成了平方级（一帧数秒）。页面给 geoPath 的画布包了一层，closePath 改为连回环起点（`fastCtx`），新加的画布绘制也要经过它。
 
 ### 加一个地区
 
@@ -225,4 +227,4 @@ yutu/
 4. 该合集的 `series.json` 可写 `"globe": "https://khe004.github.io/huaxia_map/globe/index.html#ll=经,纬&k=2.2"`，目录页出现“在地球上看”按钮。写完整地址：目录页也作为 artifact 发布，那里相对地址打不开。
 5. Pages 工作流里新合集的构建要放在 `node build-globe.mjs` 之前。
 
-`node build-globe.mjs --standalone` 单独发布（如 artifact）时用：卷的链接改为 `globe.json` 的 `pages` 绝对地址，并把各合集的 `events.json` 复制到地球页旁边（需先构建各合集）。
+`node build-globe.mjs --standalone` 单独发布（如 artifact）时用：卷的链接改为 `globe.json` 的 `pages` 绝对地址，并把各合集的 `events.json` 复制到地球页旁边（需先构建各合集）。发布时连同 `vol/`、`bm/` 两个目录一起发（文件约 270 个，超过一次 256 个的上限，分两次发）。
