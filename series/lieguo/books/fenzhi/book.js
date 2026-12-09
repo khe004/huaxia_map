@@ -62,7 +62,7 @@ const FACTIONS = {
   pk:   { color: '#2c915a', name: () => '巴基斯坦自治领', mapName: () => '巴基斯坦' },
   jk:   { color: '#7ab0d0', name: () => '查谟和克什米尔土邦', mapName: () => '克什米尔' },
   hyd:  { color: '#9a7ac0', name: () => '海得拉巴土邦', mapName: () => '海得拉巴' },
-  mm:   { color: '#c9a533', name: () => '缅甸联邦', mapName: () => '缅甸' },
+  mm:   { color: '#d08a6a', name: () => '缅甸联邦', mapName: () => '缅甸' },
   lk:   { color: '#8a5aa8', name: () => '锡兰（今斯里兰卡）', mapName: () => '锡兰' },
   np:   { color: '#b95560', name: () => '尼泊尔王国', mapName: () => '尼泊尔' },
   bt:   { color: '#dcb266', name: () => '不丹', mapName: () => '不丹' },
