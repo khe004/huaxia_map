@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { overview, dynasties } from './engine/overview.mjs';
 import { territory, writeData } from './engine/export.mjs';
+import { loadStops, stopsFor } from './engine/stops.mjs';
 const r = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 // 合集根目录：环境变量 YUTU_SERIES（如 series/west）指定另一套合集；默认为仓库根目录（华夏舆图）。引擎文件仍从仓库根目录读
 const ROOT = new URL(process.env.YUTU_SERIES ? process.env.YUTU_SERIES.replace(/\/?$/, '/') : './', import.meta.url);
@@ -29,6 +30,8 @@ const plain = s => String(s).replace(/\*\*([^*|]+?)\|\|[^*]*\*\*/g, '**$1**').re
 const acx = {}; vm.createContext(acx); vm.runInContext(rd('./books/_alias.js') + ';this.A = ALIAS; this.aliasOf = aliasOf;', acx);
 // alias 在各卷人物收齐后按人物的键（同名异人各自一条）填入
 const IDX = { books: [], events: [], people: {}, alias: {} };
+// 行迹补点（books/_stops.js）：按卷取各人的补点，写进 people.json
+const STOPS_ALL = loadStops(ROOT);
 // 数据下载（dist/series/data/）：全部事件、人物与各卷疆域变化，见 engine/export.mjs
 const EXP = { events: [], territory: [] };
 // 事件纪年的写法与引擎共用 engine/cal.js
@@ -62,8 +65,13 @@ const rows = S.books.map((b, i) => {
     if (!IDX.alias[key]) { const al = acx.aliasOf(n, P[1]); if (al.length) IDX.alias[key] = al; }
     if (!cm && bio && !P[2]) P[2] = plain(bio);
     // [卷序, 势力名, 在世事件数, 首个在世事件的时间, 身后被提及的事件数]：人物页签按首次出场先后排列
-    P[3].push([i, fn, es.length, es.length ? +t.toFixed(3) : null, postOf.get(n) || 0]);
+    P[3].push([i, fn, es.length, es.length ? +t.toFixed(3) : null, postOf.get(n) || 0, []]);
   }
+  {
+    for (const [n, y, mo, pl, m, ll, note] of stopsFor(STOPS_ALL, b.id, BOOK, PEOPLE_RAW, pcx.PC).list) {
+      const cm = pcx.PC(n, b.id), life = (PEOPLE_RAW.find(p => p[0] === n) || [])[3];
+      const key = cm ? (cm[3] ? n + '\u0001' + cm[3].join(',') : n) : n + '\u0001' + (/\d/.test(life) ? life : b.id);
+      const v = IDX.people[key] && IDX.people[key][3].find(v => v[0] === i); if (v) v[5].push([y, mo, pl, m, ll, note]); } }
   // 与上一卷时间重叠（上卷末事件晚于本卷首事件）时，在年份后注明
   const es = EVENTS.slice().sort((u, v) => u.y - v.y || u.mo - v.mo), f = es[0], l = es[es.length - 1];
   // 重叠段取两卷都覆盖的部分：较晚的开头到较早的结尾
@@ -464,7 +472,7 @@ const DY = ${JSON.stringify(DY)};
 ${r('./engine/overview-client.js')}
 </script>
 <script>
-const IDX = ${JSON.stringify(IDX).replace(/</g, '\\u003c')};
+const IDX = ${JSON.stringify({ ...IDX, people: Object.fromEntries(Object.entries(IDX.people).map(([k, P]) => [k, [P[0], P[1], P[2], P[3].map(b => b.slice(0, 5))]])) }).replace(/</g, '\\u003c')};
 const ZI = ${JSON.stringify(S.ziLabel != null ? S.ziLabel : '字')};
 ${searchJs}
 </script>

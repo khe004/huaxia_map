@@ -2,6 +2,7 @@
 // 输出 dist/<书>/index.html，并复制底图的地形图片。
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
+import { loadStops, stopsFor } from './engine/stops.mjs';
 const id = process.argv[2];
 // 合集根目录：环境变量 YUTU_SERIES（如 series/west）指定另一套合集，其下有 books/、series.json 和共用数据；默认为仓库根目录（华夏舆图）
 const ROOT = new URL(process.env.YUTU_SERIES ? process.env.YUTU_SERIES.replace(/\/?$/, '/') : './', import.meta.url);
@@ -89,7 +90,11 @@ const dataSrc = bookSrc + (/\bconst CITIES\b/.test(bookSrc) ? '' : '\nconst CITI
 // 线状图层（books/_lines.js）：只注入与本卷年代有交集的各条
 const LINES = (() => { const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_lines.js') + '\n;this.L = LINES;', c); return c.L; })()
   .filter(l => l.y[0] <= BOOK.range[1] && l.y[1] + 1 > BOOK.range[0]);
-const dataSrcL = dataSrc + `const LINES = ${JSON.stringify(LINES)};\n`;
+// 行迹补点（books/_stops.js，见 engine/stops.mjs）：只注入本卷人物、年份在本卷时间轴内的各条
+const { list: STOPS, problems: stopProblems } = stopsFor(loadStops(ROOT), id, BOOK, PEOPLE_RAW, common);
+problems.push(...stopProblems);
+if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+const dataSrcL = dataSrc + `const LINES = ${JSON.stringify(LINES)};\nconst STOPS_INJ = ${JSON.stringify(STOPS)};\n`;
 
 const bm = `./basemaps/${BOOK.basemap}/`;
 const BASEMAP = JSON.parse(r(bm + 'basemap.json'));

@@ -152,6 +152,13 @@ button { font: inherit; color: inherit; }
 .ppath { fill: none; stroke: var(--hl); stroke-width: 2.4; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; animation: march 1.2s linear infinite; }
 @keyframes march { to { stroke-dashoffset: -22; } }
 .pnum circle { fill: var(--hl); stroke: var(--land); stroke-width: 1.5; }
+.pstop circle { fill: var(--land); stroke: var(--hl); stroke-width: 2; }
+.pstop text { font-family: var(--f-serif); font-size: 11.5px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.pstop text .yr { font-family: var(--f-sans); font-weight: 500; fill: var(--muted); font-size: 10.5px; }
+.item.stop { cursor: default; }
+.item.stop:hover { background: none; }
+.item.stop .t { font-weight: 500; }
+.item.stop .t i { width: 6px; height: 6px; border: 1.5px solid var(--hl); border-radius: 50%; background: none; }
 .pnum text { font-family: var(--f-sans); font-size: 10px; font-weight: 700; fill: #1c1a14; text-anchor: middle; pointer-events: none; }
 
 .stamp { position: absolute; left: 12px; top: 10px; pointer-events: none; display: grid; gap: 2px; }

@@ -55,7 +55,9 @@ export function writeData(dir, S, IDX, EXP) {
   const events = EXP.events.map(([i, e, text, cal]) => ({ ...vol(i), year: e.y, month: Math.floor(e.mo), cal: cal || '', title: e.t, kind: e.k, kindName: KN[e.k] || e.k,
     place: e.p, modern: e.m || '', lon: e.ll[0], lat: e.ll[1], people: e.who, posthumous: e.post || [], refs: e.refs || [], text }));
   const people = Object.entries(IDX.people).map(([k, [zi, life, bio, bk]]) => ({ name: k.split('\u0001')[0], zi: zi || '', life: life || '', alias: IDX.alias[k] || [], bio,
-    volumes: bk.map(([i, faction, n, , post]) => ({ ...vol(i), faction, events: n, posthumous: post })) }));
+    volumes: bk.map(([i, faction, n, , post]) => ({ ...vol(i), faction, events: n, posthumous: post })),
+    // 行迹补点：没有单独成事件的任职、贬谪、居住地点（books/_stops.js），按卷列出，与事件同用公历年月
+    stops: bk.flatMap(([i, , , , , st]) => (st || []).map(([y, mo, place, modern, ll, note]) => ({ ...vol(i), year: y, month: Math.floor(mo), place, modern, lon: ll[0], lat: ll[1], note }))) }));
   const W = (f, s) => writeFileSync(new URL(f, dir), s);
   W('events.json', JSON.stringify(events));
   W('events.csv', csv([['卷', '卷目', '公历年', '公历月', '原书纪年', '事件', '类别', '地点', '今地', '经度', '纬度', '人物', '身后提及', '出处篇目', '正文'],
