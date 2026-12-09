@@ -123,6 +123,13 @@
       "site": "nanyang/",
       "color": "#2a8a8a",
       "dark": "#5ac0c0"
+    },
+    {
+      "name": "非洲舆图",
+      "dir": "series/feizhou/",
+      "site": "feizhou/",
+      "color": "#6a7a2a",
+      "dark": "#a8b860"
     }
   ],
   "terrain": {
@@ -131,7 +138,7 @@
       160
     ],
     "lat": [
-      -15,
+      -36,
       75
     ],
     "ppd": 16
