@@ -6,7 +6,7 @@ function nearestSeed([lon, lat]) {
   const f = UF.features.find(u => d3.geoContains(u, [lon, lat]));
   if (f && SEEDS[f.properties.j] && SEEDS[f.properties.j].z !== 'x') return f.properties.j;
   let best = -1, bd = Infinity;
-  SEEDS.forEach((s, i) => { if (s.z === 'x') return; const dx = (s.lon - lon) * Math.cos(lat * Math.PI / 180), dy = s.lat - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+  SEEDS.forEach((s, i) => { if (s.z === 'x') return; const dx = (((s.lon - lon) % 360 + 540) % 360 - 180) * Math.cos(lat * Math.PI / 180), dy = s.lat - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
   return best;
 }
 EVENTS.forEach(e => { e.j = nearestSeed(e.ll); });

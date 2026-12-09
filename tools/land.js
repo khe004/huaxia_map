@@ -46,7 +46,7 @@ function land(X) {
     // 值是用空格隔开的几个种子点名时，在这几个里取最近的（与引擎一致）
     const cand = o != null && o.includes(' ') ? o.split(/\s+/).filter(n => by.has(n)).map(n => by.get(n)) : null;
     let j = o != null && !cand && by.has(o) ? by.get(o) : -1;
-    if (j < 0) { let bd = Infinity; (cand && cand.length ? cand : seeds.map((_, i) => i)).forEach(i => { const s = seeds[i], dx = (s.lon - u.c[0]) * Math.cos(u.c[1] * Math.PI / 180), dy = s.lat - u.c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } }); }
+    if (j < 0) { let bd = Infinity; (cand && cand.length ? cand : seeds.map((_, i) => i)).forEach(i => { const s = seeds[i], dx = (((s.lon - u.c[0]) % 360 + 540) % 360 - 180) * Math.cos(u.c[1] * Math.PI / 180), dy = s.lat - u.c[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; j = i; } }); }
     return { n: u.n, p: u.p, s: u.s, j, i: u.i };
   });
   return { seeds, assign, hasLand: new Set(assign.map(a => a.j)) };
