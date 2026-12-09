@@ -54,6 +54,9 @@ const PEOPLE = new Map(PEOPLE_RAW.map(([n, f, zi, life, bio]) => [n, { n, f, zi,
 PEOPLE.forEach(P => P.stops.sort((a, b) => a.t - b.t));
 // post：事件发生时此人已故（追尊、图像、平反，或事件开头追述其生前之事）。行迹、交汇图、同场人物、编号都只计 live（在世时的事件）
 const isPost = (e, n) => !!(e.post && e.post.includes(n));
+// 事件没写今地名 m 的（南洋、西域、非洲诸卷）：取同名城邑注释里“今……”的一段，没有就留空，显示时省去括号
+EVENTS.forEach(e => { if (e.m == null) { const c = (typeof CITIES === 'undefined' ? [] : CITIES).find(c => c.n.some(x => x[1] === e.p)), mm = c && c.m && c.m.match(/今[^，；。]*/); e.m = mm ? mm[0] : ''; } });
+const pm = (p, m) => (m ? `${p}（${m}）` : p);
 EVENTS.forEach((e, i) => { e.i = i; e.who.forEach(n => { const p = PEOPLE.get(n); if (p) { p.ev.push(i); if (!isPost(e, n)) p.live.push(i); } else console.warn('missing person', n); }); });
 
 // 时间轴步进：每年一个“年初”步，其后是当年各事件（按月份）。疆域按步计算，同一年内可多次变化。
@@ -868,7 +871,7 @@ function renderEvents() {
     s.append('path').attr('class', 'mk');
     s.append('text');
     g.on('click', (ev, d) => { ev.stopPropagation(); openEvent(d.i, true); })
-      .on('mousemove', (ev, d) => showTip(ev, `<b>${esc(d.t)}</b><div class="s">${fmtYear(d.y)} 年 · ${esc(d.p)}（${esc(d.m)}）</div>`))
+      .on('mousemove', (ev, d) => showTip(ev, `<b>${esc(d.t)}</b><div class="s">${fmtYear(d.y)} 年 · ${esc(pm(d.p, d.m))}</div>`))
       .on('mouseleave', hideTip);
     return g;
   });
@@ -1124,7 +1127,7 @@ const rich = t => esc(t).replace(/\*\*([^*|]+?)\|\|([^*]+?)\*\*/g, (_, q, o) => 
   .replace(/\*\*(?:([^|*]{1,6})\|)?(.+?)\*\*/g, (_, src, q) => src
   ? `<b class="yw yw2" title="《${(B.srcFull || {})[src] || SRC_FULL[src] || src}》原文">${q}</b>` : `<b class="yw" title="${esc(B.quoteLabel || '原文')}">${q}</b>`);
 const tagOf = e => (e.src ? (B.tags || {})[e.src] || e.src : '');
-const evItem = (e, on) => `<button class="item${on ? ' on' : ''}" data-event="${e.i}"><span class="y">${fmtYear(e.y)}</span><span class="t"><i class="${e.k}"></i>${esc(e.t)}</span><span class="s">${esc([e.p + ' · ' + e.m, srcShort(e.refs), tagOf(e)].filter(Boolean).join(' · '))}</span></button>`;
+const evItem = (e, on) => `<button class="item${on ? ' on' : ''}" data-event="${e.i}"><span class="y">${fmtYear(e.y)}</span><span class="t"><i class="${e.k}"></i>${esc(e.t)}</span><span class="s">${esc([e.m ? e.p + ' · ' + e.m : e.p, srcShort(e.refs), tagOf(e)].filter(Boolean).join(' · '))}</span></button>`;
 
 function go(view) { state.stack.push({ view: state.view, person: state.person, sel: state.sel, line: LINE }); state.view = view; }
 function back() {
@@ -1248,7 +1251,7 @@ function renderEvent(i) {
     <button class="back">${backLabel}</button>
     <div class="kicker">${[fmtYearFull(e.y), ganzhi(e.y), calLine(e)].filter(Boolean).join(' · ')}</div>
     <h2>${e.t}</h2>
-    <div class="meta"><span>${e.p}（${e.m}）</span><span class="tag">${KIND[e.k] || '政事'}</span>${e.src ? `<span class="tag yy">${tagOf(e)}</span>` : ''}</div>
+    <div class="meta"><span>${pm(e.p, e.m)}</span><span class="tag">${KIND[e.k] || '政事'}</span>${e.src ? `<span class="tag yy">${tagOf(e)}</span>` : ''}</div>
     <p>${rich(e.d)}</p>
     ${srcBlock(e.refs)}
     ${mapChangeBlock(EV_STEP[i])}
