@@ -125,7 +125,7 @@ const FACTIONS = {
   saffarids:  { color: '#d89078', name: () => '萨法尔王朝（锡斯坦）', mapName: () => '萨法尔' },
   sogd:       { color: '#d0c880', name: () => '费尔干纳诸王', mapName: () => '费尔干纳', hideLabel: () => true },
   ghaznavids: { color: '#7b4d25', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
-  karakhanids:{ color: '#b89060', name: () => '喀喇汗王朝', mapName: () => '喀喇汗' },
+  karakhanids:{ color: '#3d5a80', name: () => '喀喇汗王朝', mapName: () => '喀喇汗' },
   khwarazm:   { color: '#c8b0a0', name: () => '花剌子模（马蒙家族）', mapName: () => '花剌子模' },
   seljuks:    { color: '#3a6858', name: t => (t < 1063.666 ? '塞尔柱王朝（图格里勒·贝格）' : '塞尔柱王朝（阿尔普·阿尔斯兰）'), mapName: () => '塞尔柱王朝' },
   sind:       { color: '#989880', name: () => '信德与木尔坦诸埃米尔', mapName: () => '信德' },

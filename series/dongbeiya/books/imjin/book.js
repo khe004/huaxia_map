@@ -66,7 +66,7 @@ const FACTIONS = {
   taifeng:    { color: '#4f5a8f', name: () => '朝鲜（宣祖）', mapName: () => '朝鲜' },
   toyotomi:   { color: '#c23b4a', name: t => (t < T(1598, 8) ? '日本（丰臣秀吉）' : t < T(1600, 9) ? '日本（丰臣秀赖与五大老）' : '丰臣秀赖（大坂）'), mapName: t => (t < T(1600, 9) ? '日本' : '丰臣') },
   riben:      { color: '#e36bd2', name: t => (t < T(1603, 2) ? '日本（德川家康）' : '日本（江户幕府）'), mapName: () => '日本' },
-  portugal:   { color: '#588038', name: () => '葡萄牙', mapName: () => '葡萄牙' },
+  portugal:   { color: '#2a9d8f', name: () => '葡萄牙', mapName: () => '葡萄牙' },
   satsumon:   { color: '#4a8a9a', name: () => '虾夷（阿伊努）', mapName: () => '虾夷' },
   ohotsk:     { color: '#1f4f6a', name: () => '库页岛与千岛的北方诸族', mapName: () => '北方诸族' },
   liuqiu:     { color: '#c07aa0', name: () => '琉球（尚氏 · 首里）', mapName: () => '琉球' },

@@ -87,7 +87,7 @@ const FACTIONS = {
   shimazu:    { color: '#a05a2a', name: () => '岛津氏（萨摩）', mapName: () => '岛津' },
   date:       { color: '#4a3a8a', name: () => '伊达氏（陆奥南部）', mapName: () => '伊达' },
   nanbu:      { color: '#7a8a9a', name: () => '南部氏（糠部）', mapName: () => '南部' },
-  portugal:   { color: '#588038', name: () => '葡萄牙', mapName: () => '葡萄牙' },
+  portugal:   { color: '#2a9d8f', name: () => '葡萄牙', mapName: () => '葡萄牙' },
   satsumon:   { color: '#4a8a9a', name: () => '虾夷（阿伊努）', mapName: () => '虾夷' },
   ohotsk:     { color: '#1f4f6a', name: () => '库页岛与千岛的北方诸族', mapName: () => '北方诸族' },
   liuqiu:     { color: '#c07aa0', name: t => (t < T(1470, 4) ? '琉球（第一尚氏 · 首里）' : '琉球（第二尚氏 · 首里）'), mapName: () => '琉球' },

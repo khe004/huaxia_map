@@ -75,9 +75,9 @@ const FACTIONS = {
   brm:  { color: '#61d161', name: () => '英属马来亚与新加坡', mapName: () => '英属马来亚' },
   brb:  { color: '#616cd1', name: () => '英属婆罗洲（砂拉越、北婆罗洲、文莱）', mapName: () => '英属婆罗洲' },
   hk:   { color: '#c8a8c8', name: () => '香港（英国属地）', mapName: () => '香港', hideLabel: true },
-  mo:   { color: '#3f8040', name: () => '澳门（葡萄牙属地）', mapName: () => '澳门', hideLabel: true },
+  mo:   { color: '#2a9d8f', name: () => '澳门（葡萄牙属地）', mapName: () => '澳门', hideLabel: true },
   tl:   { color: '#64a564', name: () => '葡属帝汶', mapName: () => '葡属帝汶', hideLabel: true },
-  nl:   { color: '#fe922f', name: t => (t < 1949.9865 ? '荷属东印度' : '荷属新几内亚'), mapName: t => (t < 1949.9865 ? '荷属东印度' : '荷属新几内亚') },
+  nl:   { color: '#e2483e', name: t => (t < 1949.9865 ? '荷属东印度' : '荷属新几内亚'), mapName: t => (t < 1949.9865 ? '荷属东印度' : '荷属新几内亚') },
   id:   { color: '#c84a6a', name: t => (t < 1949.9865 ? '印度尼西亚共和国' : t < 1950.6263 ? '印度尼西亚联邦共和国' : '印度尼西亚共和国'), mapName: () => '印度尼西亚' },
   // 只用于人物的国籍，不上地图
 };

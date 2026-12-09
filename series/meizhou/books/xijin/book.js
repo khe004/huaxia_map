@@ -60,7 +60,7 @@ const FACTIONS = {
   franks:     { color: '#4f77e1', name: t => (t < T(1848, 2.5) ? '法兰西王国（路易-菲利普）' : '法兰西共和国（第二共和国）'), mapName: () => '法兰西' },
   anjou:      { color: '#c86848', name: t => (t < T(1837, 6) ? '大不列颠及爱尔兰联合王国（威廉四世）' : '大不列颠及爱尔兰联合王国（维多利亚）'), mapName: () => '英国' },
   usa:        { color: '#3c5aa0', name: () => '美利坚合众国', mapName: () => '美国' },
-  dutch:      { color: '#f0a040', name: () => '尼德兰王国', mapName: () => '荷兰' },
+  dutch:      { color: '#e2483e', name: () => '尼德兰王国', mapName: () => '荷兰' },
   denmark:    { color: '#c86060', name: () => '丹麦王国', mapName: () => '丹麦' },
   vladimir:   { color: '#8e4812', name: () => '俄罗斯帝国（尼古拉一世）', mapName: () => '俄罗斯' },
   haiti:      { color: '#70b090', name: () => '海地', mapName: () => '海地' },

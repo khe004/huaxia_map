@@ -66,7 +66,7 @@ const FACTIONS = {
   prc:   { color: '#f0e38c', name: () => '中华人民共和国', mapName: () => '中华人民共和国' },
   cn:    { color: '#6aa1c9', name: () => '中华民国', mapName: () => '中华民国' },
   hk:    { color: '#c8a8c8', name: () => '香港（英国属地）', mapName: () => '香港', hideLabel: true },
-  mo:    { color: '#3f8040', name: () => '澳门（葡萄牙管理）', mapName: () => '澳门', hideLabel: true },
+  mo:    { color: '#2a9d8f', name: () => '澳门（葡萄牙管理）', mapName: () => '澳门', hideLabel: true },
   jp:    { color: '#e2a4ac', name: () => '日本', mapName: () => '日本' },
   kp:    { color: '#b55674', name: () => '朝鲜民主主义人民共和国', mapName: () => '朝鲜' },
   kr:    { color: '#4fa4a8', name: () => '大韩民国', mapName: () => '韩国' },

@@ -67,7 +67,7 @@ const FACTIONS = {
   abbasid:    { color: '#303030', name: () => '阿拔斯王朝', mapName: () => '阿拔斯王朝' },
   tahirids:   { color: '#686868', name: () => '塔希尔王朝', mapName: () => '塔希尔王朝' },
   saffarids:  { color: '#d89078', name: () => '萨法尔王朝', mapName: () => '萨法尔' },
-  samanids:   { color: '#808098', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
+  samanids:   { color: '#2e839c', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
   ghaznavids: { color: '#7b4d25', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
   sind:       { color: '#a8d890', name: () => '信德与木尔坦诸埃米尔', mapName: () => '信德' },
   nezak:      { color: '#3a3a7a', name: () => '突厥沙希（迦毕试与喀布尔）', mapName: () => '突厥沙希' },
