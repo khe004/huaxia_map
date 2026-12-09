@@ -163,7 +163,7 @@ const FACTIONS = {
   sokoto:     { color: '#3a9a4a', name: () => '索科托哈里发国', mapName: () => '索科托' },
   masina:     { color: '#2a8ab8', name: () => '马西纳（哈姆达拉希的伊斯兰国家）', mapName: () => '马西纳' },
   fante:      { color: '#e8d8a8', name: () => '芳蒂诸邦', mapName: () => '芳蒂' },
-  liberia:    { color: '#6a9ad8', name: () => '利比里亚共和国', mapName: () => '利比里亚' },
+  liberia:    { color: '#a07898', name: () => '利比里亚共和国', mapName: () => '利比里亚' },
   shoa:       { color: '#d8c070', name: () => '绍阿王国', mapName: () => '绍阿', of: () => 'solomon' },
   zulu:       { color: '#7a7a30', name: () => '祖鲁兰', mapName: () => '祖鲁兰', of: () => 'anjou' },
   sotho:      { color: '#90e0e0', name: () => '巴苏陀兰（巴索托）', mapName: () => '巴苏陀兰', of: () => 'anjou' },
@@ -196,7 +196,7 @@ const FACTIONS = {
 const UNIT_OVERRIDES = { 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
   // 河流两岸：按所在一岸的种子点归属
   'Hurghada 1': '东部沙漠', 'Marsa Alam': '贝雷尼凯', 'Dongola 27.60,18.60': '达尔富尔北部', 'Dongola 28.80,19.20': '塞代因加', 'Delgo 29.40,19.20': '塞代因加', 'Shendam': '拉菲亚',
-  'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨', 'Mangai': '基奎特', 'Lubao': '孔戈洛', 'Kabambare': '卡松戈', 'Wase': '包奇', 'Sekyere Afram Plains North': '库马西', 'Song': '比乌', 'Bilene': '马普托', 'Yumbi': '伊农戈', 'Djolu': '博恩代', 'Kindu': '洛科莱', 'Akoko-Edo': '卡巴' };
+  'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨', 'Mangai': '基奎特', 'Lubao': '孔戈洛', 'Kabambare': '卡松戈', 'Wase': '包奇', 'Sekyere Afram Plains North': '库马西', 'Song': '比乌', 'Bilene': '马普托', 'Yumbi': '伊农戈', 'Djolu': '博恩代', 'Kindu': '洛科莱', 'Akoko-Edo': '卡巴', 'Mulobezi': '卡奥马' };
 
 const q = (s, ref) => ({ ref, q: s });
 const ARC = q('只有考古材料可据，着色只表示考古文化的大致范围', '考古');
