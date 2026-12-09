@@ -66,7 +66,7 @@ const FACTIONS = {
   chandela:   { color: '#5aa070', name: () => '本德尔坎德诸王公（卡林贾尔的金德拉后人、瓜廖尔的托马拉王朝、钱德里等）', mapName: () => '本德尔坎德' },
   uzbeks:     { color: '#e8d0a0', name: () => '昔班尼王朝（乌兹别克人）', mapName: () => '乌兹别克' },
   safavid:    { color: '#38a0a0', name: t => (t < 1576.333 ? '萨法维王朝（塔赫马斯普一世）' : t < 1588.75 ? '萨法维王朝' : '萨法维王朝（阿拔斯一世）'), mapName: () => '萨法维' },
-  portugal:   { color: '#588038', name: () => '葡萄牙（果阿等据点）', mapName: () => '葡萄牙' },
+  portugal:   { color: '#2a9d8f', name: () => '葡萄牙（果阿等据点）', mapName: () => '葡萄牙' },
   langah:     { color: '#b04a30', name: () => '木尔坦（兰加家族）', mapName: () => '木尔坦' },
   sind:       { color: '#a8d890', name: t => (t < 1555.5 ? '信德（阿尔洪家族）' : '信德（塔尔汗家族）'), mapName: () => '信德' },
   gujarat:    { color: '#b0a0d0', name: () => '古吉拉特苏丹国', mapName: () => '古吉拉特' },
@@ -97,7 +97,7 @@ const FACTIONS = {
   kandy:      { color: '#a0c090', name: () => '康提王国', mapName: () => '康提' },
   jaffna:     { color: '#e8b898', name: () => '贾夫纳王国', mapName: () => '贾夫纳', of: t => (t < 1591.75 ? null : 'portugal') },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#e89880', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
+  pagan:      { color: '#d08a6a', name: () => '阿瓦王国（缅）', mapName: () => '缅' },
   mon:        { color: '#c7a64a', name: () => '汉达瓦底（勃固，即白古）', mapName: () => '白古' },
   toungoo:    { color: '#cf70a8', name: () => '东吁（洞吾）', mapName: () => '东吁' },
 };

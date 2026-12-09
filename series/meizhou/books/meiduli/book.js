@@ -58,11 +58,11 @@ const BOOK = {
 const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
   castile:    { color: '#d0a030', name: t => (t < 1788.916 ? '西班牙王国（卡洛斯三世）' : '西班牙王国（卡洛斯四世）'), mapName: () => '西班牙' },
-  portugal:   { color: '#588038', name: t => (t < 1777.083 ? '葡萄牙王国（若泽一世）' : '葡萄牙王国（玛丽亚一世）'), mapName: () => '葡萄牙' },
+  portugal:   { color: '#2a9d8f', name: t => (t < 1777.083 ? '葡萄牙王国（若泽一世）' : '葡萄牙王国（玛丽亚一世）'), mapName: () => '葡萄牙' },
   franks:     { color: '#4f77e1', name: t => (t < 1774.333 ? '法兰西王国（路易十五）' : '法兰西王国（路易十六）'), mapName: () => '法兰西' },
   anjou:      { color: '#c86848', name: () => '大不列颠王国（乔治三世）', mapName: () => '大不列颠' },
   usa:        { color: '#3c5aa0', name: () => '美利坚合众国', mapName: () => '美国' },
-  dutch:      { color: '#f0a040', name: () => '尼德兰联省共和国', mapName: () => '联省' },
+  dutch:      { color: '#e2483e', name: () => '尼德兰联省共和国', mapName: () => '联省' },
   denmark:    { color: '#c86060', name: () => '丹麦与挪威', mapName: () => '丹麦—挪威' },
   vladimir:   { color: '#8e4812', name: () => '俄罗斯帝国（叶卡捷琳娜二世）', mapName: () => '俄罗斯' },
   pontiac:    { color: '#a07030', name: () => '蓬蒂亚克与五大湖、俄亥俄诸部', mapName: () => '蓬蒂亚克' },

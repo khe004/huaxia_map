@@ -65,11 +65,11 @@ const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '史料不详之地', mapName: () => '', hideLabel: () => true },
   local:      { color: '#a09888', name: () => '各地的王公（归属不明）', mapName: () => '各地' },
   buyids:     { color: '#805068', name: () => '布韦希王朝', mapName: () => '布韦希' },
-  samanids:   { color: '#808098', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
+  samanids:   { color: '#2e839c', name: () => '萨曼王朝', mapName: () => '萨曼王朝' },
   saffarids:  { color: '#d89078', name: () => '萨法尔王朝（锡斯坦）', mapName: () => '萨法尔' },
   ghaznavids: { color: '#7b4d25', name: () => '伽色尼王朝', mapName: () => '伽色尼王朝' },
   seljuks:    { color: '#3a6858', name: () => '塞尔柱王朝', mapName: () => '塞尔柱王朝' },
-  karakhanids:{ color: '#b89060', name: t => (t < 1141.666 ? '喀喇汗王朝' : '喀喇汗王朝（西辽的附庸）'), mapName: t => (t < 1063.666 ? '喀喇汗' : '西喀喇汗') },
+  karakhanids:{ color: '#3d5a80', name: t => (t < 1141.666 ? '喀喇汗王朝' : '喀喇汗王朝（西辽的附庸）'), mapName: t => (t < 1063.666 ? '喀喇汗' : '西喀喇汗') },
   mamun:      { color: '#c8b0a0', name: () => '花剌子模（马蒙家族）', mapName: () => '花剌子模' },
   khwarazm:   { color: '#b0c0f0', name: () => '花剌子模沙王朝', mapName: () => '花剌子模' },
   ghurids:    { color: '#788838', name: () => '古尔王朝', mapName: () => '古尔王朝' },
@@ -100,7 +100,7 @@ const FACTIONS = {
   chera:      { color: '#6a9a40', name: () => '克拉拉补多（哲罗）', mapName: () => '哲罗' },
   lanka:      { color: '#d090b8', name: t => (t < 1070.416 ? '阿努拉德普勒王国' : '波隆纳鲁沃王国'), mapName: t => (t < 1070.416 ? '阿努拉德普勒' : '波隆纳鲁沃') },
   maldives:   { color: '#9fcfb6', name: () => '马尔代夫', mapName: () => '马尔代夫' },
-  pagan:      { color: '#e89880', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
+  pagan:      { color: '#d08a6a', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
 };
 
 const SEEDS_RAW = `

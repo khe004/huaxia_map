@@ -148,7 +148,7 @@ function renderStory() {
     nodeBox.push({ x0: x - 7, x1: x + 7, y0: y + lo - 7, y1: y + hi + 7 });
     const g = nodes.append('g').attr('class', 'snode ' + e.k + (state.sel === e.i ? ' sel' : '')).attr('data-e', e.i);
     g.append('rect').attr('x', x - 6).attr('y', y + lo - 6).attr('width', 12).attr('height', hi - lo + 12).attr('rx', 6);
-    g.on('mousemove', ev => showTip(ev, `<b>${esc(e.t)}</b><div class="s">${fmtYear(e.y)} 年 · ${esc(e.p)}（${esc(e.m)}）· ${esc(SEEDS[e.j].z + SEEDS[e.j].n)}</div><div>${e.who.map(w => sel.includes(w) && !isPost(e, w) ? `<span style="color:${pColor(w)}">●</span>${w}` : w).join('、')}</div>`))
+    g.on('mousemove', ev => showTip(ev, `<b>${esc(e.t)}</b><div class="s">${fmtYear(e.y)} 年 · ${esc(e.m ? e.p + '（' + e.m + '）' : e.p)}· ${esc(SEEDS[e.j].z + SEEDS[e.j].n)}</div><div>${e.who.map(w => sel.includes(w) && !isPost(e, w) ? `<span style="color:${pColor(w)}">●</span>${w}` : w).join('、')}</div>`))
       .on('mouseleave', hideTip).on('click', () => openEvent(e.i));
   }
   // 人名放在最上层（不被别的线、节点压住）；同一处起止的人名互相错开：按横向先后逐个放，与已放的重叠就上下挪一行

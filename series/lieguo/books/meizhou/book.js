@@ -67,7 +67,7 @@ const FACTIONS = {
   // 宗主国与属地
   brc:   { color: '#8fa0b8', name: () => '英国属地与保护国', mapName: () => '英国属地', hideLabel: true },
   fr:    { color: '#3f63a8', name: () => '法国（含海外省与海外领地）', mapName: () => '法国', hideLabel: true },
-  nlk:   { color: '#ef9a3a', name: t => (t < 1975.8978 ? '荷兰王国（苏里南、荷属安的列斯）' : '荷兰王国（荷属安的列斯）'), mapName: () => '荷兰王国', hideLabel: true },
+  nlk:   { color: '#e2483e', name: t => (t < 1975.8978 ? '荷兰王国（苏里南、荷属安的列斯）' : '荷兰王国（荷属安的列斯）'), mapName: () => '荷兰王国', hideLabel: true },
   dk:    { color: '#db497a', name: () => '丹麦王国（格陵兰）', mapName: () => '格陵兰' },
   us:    { color: '#a39a86', name: () => '美利坚合众国', mapName: () => '美国' },
   usterr:{ color: '#a09c74', name: () => '美国属地（波多黎各、关岛等）', mapName: () => '美国属地', hideLabel: true },

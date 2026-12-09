@@ -59,9 +59,9 @@ const BOOK = {
 // 势力：name/mapName 可随时刻（t = 年 + (月 − 1) / 12）变化
 const FACTIONS = {
   wild:      { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
-  chagatai:  { color: '#7b5f2f', name: t => (t < T(1405, 2) ? '帖木儿帝国（帖木儿）' : t < T(1469, 6) ? '帖木儿帝国（帖木儿的后裔）' : '帖木儿王朝（赫拉特的侯赛因·拜哈拉等）'), mapName: t => (t < T(1469, 6) ? '帖木儿帝国' : '帖木儿王朝') },
+  chagatai:  { color: '#d9822b', name: t => (t < T(1405, 2) ? '帖木儿帝国（帖木儿）' : t < T(1469, 6) ? '帖木儿帝国（帖木儿的后裔）' : '帖木儿王朝（赫拉特的侯赛因·拜哈拉等）'), mapName: t => (t < T(1469, 6) ? '帖木儿帝国' : '帖木儿王朝') },
   moghul:    { color: '#6d8a4e', name: () => '东察合台汗国（蒙兀儿斯坦）', mapName: t => (t < T(1387, 10) ? '察合台汗国' : '东察合台汗国') },
-  goldenhorde: { color: '#b5852e', name: () => '金帐汗国', mapName: () => '金帐汗国' },
+  goldenhorde: { color: '#b08830', name: () => '金帐汗国', mapName: () => '金帐汗国' },
   uzbeks:    { color: '#e8d0a0', name: t => (t < T(1469, 1.5) ? '乌兹别克汗国（阿布海尔汗）' : t < T(1500, 6) ? '乌兹别克人（昔班家族）' : '昔班尼王朝（乌兹别克人）'), mapName: () => '乌兹别克' },
   kazakh:    { color: '#88a098', name: () => '哈萨克汗国', mapName: () => '哈萨克' },
   nogai:     { color: '#f3d6e0', name: () => '诺盖汗国', mapName: () => '诺盖' },
@@ -74,7 +74,7 @@ const FACTIONS = {
   muzaffarids: { color: '#905050', name: () => '穆扎法尔王朝（亚兹德与起儿漫）', mapName: () => '穆扎法尔' },
   turkmen:   { color: '#c0a0e0', name: t => (t < T(1467, 11) ? '黑羊王朝' : '白羊王朝'), mapName: t => (t < T(1467, 11) ? '黑羊王朝' : '白羊王朝') },
   safavid:   { color: '#38a0a0', name: () => '萨法维王朝（伊斯迈尔一世）', mapName: () => '萨法维' },
-  babur:     { color: '#c09040', name: () => '喀布尔王国（巴布尔）', mapName: () => '喀布尔' },
+  babur:     { color: '#b09858', name: () => '喀布尔王国（巴布尔）', mapName: () => '喀布尔' },
   arghun:    { color: '#d0b8f0', name: () => '坎大哈（阿尔洪家族）', mapName: () => '坎大哈' },
   local:     { color: '#a09888', name: () => '各地的王公（归属不明）', mapName: () => '各地' },
   menggu:    { color: '#1b2a49', name: t => (t < T(1370, 5.5) ? '元（妥懽帖睦尔 · 应昌）' : t < T(1388, 5) ? '北元（和林）' : t < T(1403, 4) ? '蒙古诸部' : '鞑靼'), mapName: t => (t < T(1370, 5.5) ? '元' : t < T(1388, 5) ? '北元' : t < T(1403, 4) ? '蒙古' : '鞑靼') },

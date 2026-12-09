@@ -60,7 +60,7 @@ const BOOK = {
 const FACTIONS = {
   wild:       { color: '#e6e2d6', blank: true, name: () => '聚落稀少 · 面貌不明', mapName: () => '', hideLabel: () => true },
   castile:    { color: '#d0a030', name: t => (t < 1504.833 ? '卡斯蒂利亚王国（伊莎贝拉一世）' : t < 1516.041 ? '卡斯蒂利亚王国（胡安娜，父亲费尔南多摄政）' : t < T(1519, 7) ? '卡斯蒂利亚王国（查理一世）' : '卡斯蒂利亚王国（查理一世，即皇帝查理五世）'), mapName: () => '卡斯蒂利亚' },
-  portugal:   { color: '#588038', name: () => '葡萄牙王国（若昂三世）', mapName: () => '葡萄牙' },
+  portugal:   { color: '#2a9d8f', name: () => '葡萄牙王国（若昂三世）', mapName: () => '葡萄牙' },
   franks:     { color: '#4f77e1', name: () => '法兰西王国（弗朗索瓦一世）', mapName: () => '法兰西' },
   anjou:      { color: '#c86848', name: () => '英格兰王国（亨利七世）', mapName: () => '英格兰' },
   valdivia:   { color: '#3a9a8a', name: () => '厄瓜多尔沿海诸酋邦（曼特尼亚、普纳岛）', mapName: () => '厄瓜多尔沿海诸酋邦' },

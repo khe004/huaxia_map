@@ -61,7 +61,7 @@ const FACTIONS = {
   canada:     { color: '#e0b0b8', name: () => '加拿大自治领', mapName: () => '加拿大' },
   usa:        { color: '#3c5aa0', name: () => '美利坚合众国', mapName: () => '美国' },
   csa:        { color: '#8a8a8a', name: () => '美利坚联盟国', mapName: () => '联盟国' },
-  dutch:      { color: '#f0a040', name: () => '尼德兰王国', mapName: () => '荷兰' },
+  dutch:      { color: '#e2483e', name: () => '尼德兰王国', mapName: () => '荷兰' },
   denmark:    { color: '#c86060', name: () => '丹麦王国', mapName: () => '丹麦' },
   vladimir:   { color: '#8e4812', name: t => (t < T(1855, 3) ? '俄罗斯帝国（尼古拉一世）' : '俄罗斯帝国（亚历山大二世）'), mapName: () => '俄罗斯' },
   haiti:      { color: '#70b090', name: t => (t < T(1849, 8) ? '海地' : t < T(1859, 1.5) ? '海地帝国（福斯坦一世）' : '海地共和国'), mapName: () => '海地' },
