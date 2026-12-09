@@ -133,7 +133,7 @@ const FACTIONS = {
   swahili:    { color: '#e07a5a', name: () => '东非沿海诸城邦', mapName: () => '沿海诸城邦' },
   ghana:      { color: '#d09030', name: () => '加纳（瓦加杜）', mapName: () => '加纳' },
   takrur:     { color: '#7a6aa8', name: () => '塔克鲁尔', mapName: () => '塔克鲁尔' },
-  gao:        { color: '#a04848', name: () => '加奥（桑海人）', mapName: () => '加奥' },
+  gao:        { color: '#c04040', name: () => '加奥（桑海人）', mapName: () => '加奥' },
   jenne:      { color: '#c8c040', name: () => '杰内-杰诺（尼日尔河内陆三角洲的城镇）', mapName: () => '杰内-杰诺' },
   kanem:      { color: '#4a5ab0', name: () => '加涅姆', mapName: () => '加涅姆' },
   sosso:      { color: '#6a4a2a', name: () => '索索', mapName: () => '索索' },
@@ -149,7 +149,7 @@ const FACTIONS = {
 const UNIT_OVERRIDES = { 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
   // 河流两岸：按所在一岸的种子点归属
   'Hurghada 1': '东部沙漠', 'Marsa Alam': '贝雷尼凯', 'Dongola 27.60,18.60': '达尔富尔北部', 'Dongola 28.80,19.20': '塞代因加', 'Delgo 29.40,19.20': '塞代因加', 'Shendam': '拉菲亚',
-  'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎' };
+  'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨' };
 
 const q = (s, ref) => ({ ref, q: s });
 const ARC = q('只有考古材料可据，着色只表示考古文化的大致范围', '考古');
