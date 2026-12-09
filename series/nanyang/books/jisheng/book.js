@@ -66,7 +66,7 @@ const FACTIONS = {
   nanzhao:   { color: '#c46a7a', name: () => '大理（段氏）', mapName: () => '大理' },
   zhenla:    { color: '#7fa98b', name: () => '真腊（吴哥王朝）', mapName: () => '真腊' },
   zhancheng: { color: '#4fa3a5', name: () => '占城（占婆）', mapName: () => '占城' },
-  pagan:     { color: '#e89880', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
+  pagan:     { color: '#d08a6a', name: () => '蒲甘王朝', mapName: () => '蒲甘' },
   thaton:    { color: '#a0d0c8', name: () => '孟人诸国（直通 · 勃固）', mapName: () => '孟人诸国' },
   ruokai:    { color: '#6f9fb8', name: () => '若开（莱茂河诸城）', mapName: () => '若开' },
   dvaravati: { color: '#d0b060', name: () => '堕罗钵底（孟人诸城）', mapName: () => '堕罗钵底' },

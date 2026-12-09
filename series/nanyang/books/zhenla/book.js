@@ -76,7 +76,7 @@ const FACTIONS = {
   zhenla:    { color: '#7fa98b', name: t => (t < T(600, 6) ? '真腊（拔婆跋摩）' : t < T(707, 6) ? '真腊' : '水真腊'), mapName: t => (t < T(707, 6) ? '真腊' : '水真腊') },
   luzhenla:  { color: '#a8c070', name: () => '陆真腊（文单）', mapName: () => '陆真腊' },
   zhancheng: { color: '#4fa3a5', name: t => (t < T(758, 6) ? '林邑' : '环王（占婆）'), mapName: t => (t < T(758, 6) ? '林邑' : '环王') },
-  pyu:       { color: '#b0706a', name: () => '骠人诸城（室利差呾罗、汉林）', mapName: () => '骠' },
+  pyu:       { color: '#905848', name: () => '骠人诸城（室利差呾罗、汉林）', mapName: () => '骠' },
   ruokai:    { color: '#6f9fb8', name: () => '若开（韦沙里）', mapName: () => '若开' },
   dvaravati: { color: '#d0b060', name: () => '堕罗钵底（孟人诸城）', mapName: () => '堕罗钵底' },
   haripunjaya:{ color: '#687048', name: () => '哈里奔猜（孟人）', mapName: () => '哈里奔猜' },
