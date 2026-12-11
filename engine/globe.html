@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>寰宇舆图</title>
+{{PRELOAD}}
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -161,7 +162,9 @@ const CONF = {{CONF}};
   // 与引擎一致：面积超过半球的多边形是绕向反了，翻过来
   const rewind = rings => { if (d3.geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI) rings.forEach(r => r.reverse()); };
   // —— 拼块：与 tools/land.js 的拆法一致（带 w 的整块，其余多块拆开），序号与各卷 assign 对应
-  const BM = G.topo.map((T, bmIx) => {
+  // 各套底图（bm/<序号>.json）与各卷的着色数据（vol/<序号>.json）按需载入：BM、WATER 在载入前是空位
+  const BM = [], WATER = [];
+  const procBM = (T, bmIx) => {
     const units = [], geomOf = [];
     T.objects.units.geometries.forEach((g, gi) => {
       const geo = topojson.feature(T, g).geometry;
@@ -184,14 +187,19 @@ const CONF = {{CONF}};
       const r = d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(1).outline().coordinates; rewind(r); return r; }) };
     const land = units.filter(Boolean).concat(nb.filter(Boolean));
     return { T, units, geomOf, area, cen, firstU, ix, nb, cover, land };
-  });
-  const WATER = G.water.map(w => ({
-    big: { type: 'MultiLineString', coordinates: w.rv.filter(r => r[0]).flatMap(r => (r[1] === 'LineString' ? [r[2]] : r[2])) },
-    small: { type: 'MultiLineString', coordinates: w.rv.filter(r => !r[0]).flatMap(r => (r[1] === 'LineString' ? [r[2]] : r[2])) },
+  };
+  const procWater = w => ({
+    big: w.rv.filter(r => r[0]).flatMap(r => (r[1] === 'LineString' ? [r[2]] : r[2])).map(c => ({ type: 'LineString', coordinates: c })),
+    small: w.rv.filter(r => !r[0]).flatMap(r => (r[1] === 'LineString' ? [r[2]] : r[2])).map(c => ({ type: 'LineString', coordinates: c })),
     lakes: w.lk.map(l => { const g = { type: l[0], coordinates: l[1] }; (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).forEach(rewind); return g; }),
-  }));
-  const world = topojson.feature(G.world, G.world.objects.land);
-  const grat = d3.geoGraticule10();
+  });
+  const base = CONF.data.replace(/[^/]*$/, '');
+  const getJSON = u => fetch(base + u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+  const BMP = [], VP = [];
+  const loadBM = bi => BMP[bi] || (BMP[bi] = getJSON('bm/' + bi + '.json').then(d => { BM[bi] = procBM(d.topo, bi); WATER[bi] = procWater(d.water); }).catch(e => { delete BMP[bi]; throw e; }));
+  const loadVol = vi => VP[vi] || (VP[vi] = Promise.all([getJSON('vol/' + vi + '.json').then(d => { V[vi].D = d; }), loadBM(V[vi].bm)]).catch(e => { delete VP[vi]; throw e; }));
+  const isLoaded = vi => !!(V[vi].D && BM[V[vi].bm]);
+  const world0 = topojson.feature(G.world, G.world.objects.land), grat0 = d3.geoGraticule10();
 
   // —— 卷在某时刻的状态
   const at = (arr, t) => { if (!Array.isArray(arr)) return arr; let v = arr[0][1]; for (const [k, x] of arr) { if (k <= t + 1e-9) v = x; else break; } return v; };
@@ -217,8 +225,44 @@ const CONF = {{CONF}};
   const cv = [0, 1, 2, 3, 4].map(i => $('#c' + i)), ctx = cv.map(c => c.getContext('2d'));
   const GC = [0, 1].map(() => document.createElement('canvas')), MK = document.createElement('canvas'), mk = MK.getContext('2d');
   const proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
-  const P = [0, 2, 4].map(i => d3.geoPath(proj, ctx[i]));
-  const path0 = P[0], path2 = P[1], path4 = P[2], pathM = d3.geoPath(proj, mk);
+  // d3.geoPath 每画完一个环调一次 closePath；Chrome 的 closePath 耗时与路径里已有的子路径数成正比，
+  // 一条路径装上万个拼块时（陆地蒙版、底图陆地）整体成了平方级，一帧要几秒。改为连回环的起点（lineTo），填充结果相同，描边只差起点处的接头。
+  // 画到哪里（画布或 Path2D）由 SINK.t 指定：同一批拼块每帧只投影一次，存成 Path2D，几张画布共用
+  const SINK = { t: null, x0: 0, y0: 0,
+    moveTo(x, y) { this.x0 = x; this.y0 = y; this.t.moveTo(x, y); }, lineTo(x, y) { this.t.lineTo(x, y); }, closePath() { this.t.lineTo(this.x0, this.y0); },
+    arc(x, y, r, a0, a1, ccw) { this.t.arc(x, y, r, a0, a1, ccw); } };
+  // 两条投影：proj 按地平线裁切；projN 不裁切，只给整块都在正面的几何体用（裁切对它们原样放行，结果相同，省去逐点的裁切计算）
+  const projN = d3.geoOrthographic().preclip(s => s).precision(0.4);
+  const pathC = d3.geoPath(proj, SINK), pathN = d3.geoPath(projN, SINK);
+  // 几何体的外接球冠（中心单位向量、角半径），载入后算一次。半径超过 80° 的（大陆、经纬框等）不分流，一律裁切
+  const capOf = g => {
+    if (g.__cap !== undefined) return g.__cap;
+    let x = 0, y = 0, z = 0; const pts = [];
+    const walk = c => { if (typeof c[0] === 'number') { const lo = c[0] * Math.PI / 180, la = c[1] * Math.PI / 180, v = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; pts.push(v); x += v[0]; y += v[1]; z += v[2]; } else c.forEach(walk); };
+    const geoms = gg => gg.type === 'GeometryCollection' ? gg.geometries.flatMap(geoms) : gg.type === 'Feature' ? geoms(gg.geometry) : gg.type === 'FeatureCollection' ? gg.features.flatMap(geoms) : [gg];
+    for (const q of geoms(g)) if (q && q.coordinates) walk(q.coordinates);
+    const n = Math.hypot(x, y, z); let cap = null;
+    if (pts.length && n > 1e-9) { const c = [x / n, y / n, z / n]; let m = 1; for (const v of pts) m = Math.min(m, v[0] * c[0] + v[1] * c[1] + v[2] * c[2]);
+      const r = Math.acos(Math.max(-1, Math.min(1, m))) + 1e-4; if (r < 80 * Math.PI / 180) cap = { c, r, ll: [Math.atan2(c[1], c[0]) * 180 / Math.PI, Math.asin(c[2]) * 180 / Math.PI], ch: 2 * Math.sin(r / 2) }; }
+    return (g.__cap = cap);
+  };
+  // 每帧的视向（焦点的单位向量），draw 开头设定
+  let VV = [1, 0, 0], VR = 1, VPAD = 6;
+  // 把几何体画进 t：在背面或屏幕外的跳过，整块在正面的走不裁切的投影，其余走裁切投影。
+  // 屏幕外的判断：正射投影把球面上两点的弦长按比例缩短，几何体投影后离中心点投影不超过 半径 × 弦长
+  function emit(t, g) {
+    SINK.t = t; const cap = capOf(g);
+    if (!cap) { pathC(g); return; }
+    const cd = cap.c[0] * VV[0] + cap.c[1] * VV[1] + cap.c[2] * VV[2], d = Math.acos(Math.max(-1, Math.min(1, cd)));
+    if (d - cap.r > Math.PI / 2) return;
+    if (d < Math.PI / 2) { const p = proj(cap.ll), rr = VR * cap.ch + VPAD; if (p && (p[0] + rr < 0 || p[0] - rr > W || p[1] + rr < 0 || p[1] - rr > H)) return; }
+    (d + cap.r < Math.PI / 2 - 1e-3 ? pathN : pathC)(g);
+  }
+  const emitAll = (t, gs) => { for (const g of gs) emit(t, g); };
+  // 几何体拆成单块（多面、多线拆开），分流更细
+  const parts = g => g.type === 'FeatureCollection' ? g.features.flatMap(f => parts(f.geometry)) : g.type === 'Feature' ? parts(g.geometry) : g.type === 'GeometryCollection' ? g.geometries.flatMap(parts)
+    : g.type === 'MultiPolygon' ? g.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : g.type === 'MultiLineString' ? g.coordinates.map(c => ({ type: 'LineString', coordinates: c })) : [g];
+  const world = parts(world0), grat = parts(grat0);
   const ST = CONF.start || {};
   let W = 0, H = 0, DPR = 1, R0 = 1, zoomK = ST.k || 1.9, rot = [-(ST.ll || [0, 30])[0], -(ST.ll || [0, 30])[1], 0];
   const HOME = { rot: rot.slice(), k: zoomK };
@@ -268,8 +312,8 @@ const CONF = {{CONF}};
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.uniform1f(U(flag), 1); ready = true; draw();
     }; img.src = src; };
-    // 全球贴图宽高都是 2 的幂，经度方向可以环绕
-    load(worldSrc, 0, 'hasW', true); load(hiSrc, 1, 'hasH', false);
+    // 全球贴图宽高都是 2 的幂，经度方向可以环绕。高清贴图等首屏各卷载入后再下载，先让着色与全球地形出来
+    load(worldSrc, 0, 'hasW', true); hiReady.then(() => load(hiSrc, 1, 'hasH', false));
     // 单层全屏四边形画到清空的画布上，不需要混合：直接输出非预乘的 RGBA，由浏览器与下层合成一次（开混合会把透明度平方）
     gl.disable(gl.BLEND);
     return () => {
@@ -281,6 +325,7 @@ const CONF = {{CONF}};
       return true;
     };
   }
+  let hiGo; const hiReady = new Promise(r => { hiGo = r; });
   const TW = G.terrain.world || {}, tsrc = f => f && CONF.terrain + f;
   const GL = [terrainGL(GC[0], tsrc(TW.base), tsrc(G.terrain.base)), terrainGL(GC[1], tsrc(TW.relief), tsrc(G.terrain.relief))];
   // 显卡上下文丢失（休眠唤醒、驱动重置）后重建地形着色器与贴图
@@ -322,7 +367,7 @@ const CONF = {{CONF}};
   const T = () => Y + 0.5;
   function layerFor(vi) {
     // 卷末那一年取卷末时刻（年中取不到岁末的快照，如 1949 年底的渡江卷）；卷首那一年不早于卷首时刻
-    const v = V[vi], t = Math.floor(v.t1) === Y ? v.t1 : Math.max(T(), v.t0), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
+    const v0 = V[vi], v = { ...v0, ...v0.D }, t = Math.floor(v.t1) === Y ? v.t1 : Math.max(T(), v.t0), st = seedState(v, t), B = BM[v.bm], byFac = new Map(), facOfU = [], acc = new Map(), blank = [];
     v.assign.forEach((j, ui) => {
       if (j < 0 || !B.units[ui]) return;
       const fk = st[j]; if (!fk || fk === 'x') return;
@@ -342,7 +387,7 @@ const CONF = {{CONF}};
     }
     // 势力分界：一个几何体两侧属不同势力（或一侧不在本卷）
     const gf = g => { const u = B.firstU[B.ix.get(g)]; return u == null ? undefined : facOfU[u]; };
-    const mesh = topojson.mesh(B.T, B.T.objects.units, (a, b) => { const fa = gf(a), fb = gf(b); return (fa || fb) && fa !== fb; });
+    const mesh = parts(topojson.mesh(B.T, B.T.objects.units, (a, b) => { const fa = gf(a), fb = gf(b); return (fa || fb) && fa !== fb; }));
     const labels = [...acc.entries()].map(([fk, o]) => {
       const F = v.fac[fk], name = at(F[0], t); if (!name) return null;
       const c = [Math.atan2(o.y, o.x) * 180 / Math.PI, Math.atan2(o.z, Math.hypot(o.x, o.y)) * 180 / Math.PI];
@@ -357,8 +402,15 @@ const CONF = {{CONF}};
   const ALIAS = { 联合王国: '英国', 大不列颠: '英国', 法兰西: '法国', 蒙古帝国: '大蒙古国', 帖木儿帝国: '帖木儿', 帖木儿王朝: '帖木儿', 萨曼王朝: '萨曼',
     唐努图瓦: '图瓦', 外蒙古: '蒙古', 布哈拉: '乌兹别克', 撒马儿罕: '乌兹别克', 厄鲁特: '准噶尔' };
   const canon = n => ALIAS[n] || n;
+  // 要画的卷还没载入时先保留原来的着色，载入后再重画（频繁换年份、转动时只以最后一次为准）
+  let want = 0;
   function rebuild() {
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
+    const tok = ++want, miss = order.filter(o => !isLoaded(o.vi));
+    if (miss.length) {
+      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); } }, () => {});
+      return false;
+    }
     layers = order.map(o => layerFor(o.vi));
     // 同名势力跨卷（跨系列）统一取色：各卷对同一势力（地图上的名字相同）配色不一，如华夏卷与西方卷的俄罗斯；
     // 取此刻在各层里面积最大的那一卷的颜色，各层一律用它。只在两卷以上都有这个名字时统一；
@@ -382,6 +434,17 @@ const CONF = {{CONF}};
       }
       for (const lb of L.labels) if (!L.amb.has(canon(lb.name)) && best.has(canon(lb.name))) lb.col = best.get(canon(lb.name)).col;
     }
+    return true;
+  }
+  // 空闲时预取：这一年各合集的其他卷、各合集的下一卷（转动、播放时不必再等）
+  let pfT = 0;
+  function prefetch() {
+    clearTimeout(pfT);
+    pfT = setTimeout(() => {
+      const next = SER.map((S, si) => { let b = null; V.forEach((v, vi) => { if (v.s === si && v.t0 > Y && (b == null || v.t0 < V[b].t0)) b = vi; }); return b; });
+      const list = V.map((v, vi) => (covers(v, Y) ? vi : null)).concat(next).filter(vi => vi != null && !isLoaded(vi));
+      list.reduce((p, vi) => p.then(() => loadVol(vi)).catch(() => {}), Promise.resolve());
+    }, 400);
   }
 
   // —— 绘制
@@ -389,52 +452,57 @@ const CONF = {{CONF}};
   function draw() {
     if (!W) return;
     proj.translate([W / 2, H / 2]).scale(R0 * zoomK).rotate(rot);
+    projN.translate([W / 2, H / 2]).scale(R0 * zoomK).rotate(rot);
     const k = zoomK, f = focus();
+    { const lo = f[0] * Math.PI / 180, la = f[1] * Math.PI / 180; VV = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; VR = R0 * zoomK; }
     ctx.forEach(c => c && c.clearRect(0, 0, W, H));
     // c0：海、经纬网、全球陆地、各卷范围内未着色的陆地
     const c0 = ctx[0];
-    c0.beginPath(); path0({ type: 'Sphere' }); c0.fillStyle = C.sea; c0.fill();
-    c0.beginPath(); path0(grat); c0.strokeStyle = C.grat; c0.lineWidth = 0.6; c0.stroke();
+    c0.beginPath(); SINK.t = c0; pathC({ type: 'Sphere' }); c0.fillStyle = C.sea; c0.fill();
+    c0.beginPath(); emitAll(c0, grat); c0.strokeStyle = C.grat; c0.lineWidth = 0.6; c0.stroke();
     // 陆地：全球粗略陆地只用在当前各卷底图的 globeCover 框外；框内改画底图自己的拼块与周边陆地，与势力着色的海岸线一致
+    // 陆地形状投影一次存成 Path2D，c0 与地形蒙版共用
     const shownBm = [...new Set(layers.map(L => L.bmi))].map(i => BM[i]);
-    const landShape = (c, p, land, sea) => {
-      c.beginPath(); p(world); land();
-      if (!shownBm.length) return;
-      c.beginPath(); for (const B of shownBm) p(B.cover); sea();
-      c.beginPath(); for (const B of shownBm) for (const g of B.land) p(g); land();
-    };
-    landShape(c0, path0, () => { c0.fillStyle = C['land-x']; c0.fill(); }, () => { c0.fillStyle = C.sea; c0.fill(); });
-    for (const L of layers) { c0.beginPath(); for (const u of L.blank) path0(u); for (const M of [L.fills, L.wfills]) for (const us of M.values()) for (const u of us) path0(u); c0.fillStyle = C.land; c0.fill(); }
+    const LP = { world: new Path2D() }; emitAll(LP.world, world);
+    if (shownBm.length) { LP.cover = new Path2D(); SINK.t = LP.cover; for (const B of shownBm) pathC(B.cover); LP.land = new Path2D(); for (const B of shownBm) emitAll(LP.land, B.land); }
+    const landShape = (land, sea) => { land(LP.world); if (!LP.cover) return; sea(LP.cover); land(LP.land); };
+    landShape(P => { c0.fillStyle = C['land-x']; c0.fill(P); }, P => { c0.fillStyle = C.sea; c0.fill(P); });
+    // 各卷拼块按颜色投影一次存成 Path2D：c0 的陆地底色与 c2 的势力着色共用
+    for (const L of layers) {
+      const pp = us => { const P = new Path2D(); emitAll(P, us); return P; };
+      L.P = { blank: pp(L.blank), fills: new Map([...L.fills].map(([col, us]) => [col, pp(us)])), wfills: new Map([...L.wfills].map(([col, us]) => [col, pp(us)])) };
+      c0.fillStyle = C.land; c0.fill(L.P.blank); for (const M of [L.P.fills, L.P.wfills]) for (const P of M.values()) c0.fill(P);
+    }
     // 地形蒙版：与上面的陆地同形
     mk.clearRect(0, 0, W, H); mk.fillStyle = '#000';
-    landShape(mk, pathM, () => { mk.globalCompositeOperation = 'source-over'; mk.fill(); }, () => { mk.globalCompositeOperation = 'destination-out'; mk.fill(); });
+    landShape(P => { mk.globalCompositeOperation = 'source-over'; mk.fill(P); }, P => { mk.globalCompositeOperation = 'destination-out'; mk.fill(P); });
     mk.globalCompositeOperation = 'source-over';
     const terr = (k, c) => { if (!GL[k] || !GL[k]()) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(GC[k], 0, 0);
       c.globalCompositeOperation = 'destination-in'; c.drawImage(MK, 0, 0); c.restore(); };
     terr(0, ctx[1]);
     // c2：势力着色、河湖
     const c2 = ctx[2];
-    const fillU = (col, us) => { c2.beginPath(); for (const u of us) path2(u); c2.fillStyle = col; c2.fill(); c2.strokeStyle = col; c2.lineWidth = 0.6; c2.stroke(); };
-    for (const L of layers) for (const [col, gs] of L.wouter) { c2.beginPath(); for (const g of gs) path2(g); c2.fillStyle = col; c2.fill(); }
-    for (const L of layers) for (const [col, us] of L.wfills) fillU(col, us);
-    for (const L of layers) for (const [col, gs] of L.outer) { c2.beginPath(); for (const g of gs) path2(g); c2.fillStyle = col; c2.fill(); }
+    const fillU = (col, P) => { c2.fillStyle = col; c2.fill(P); c2.strokeStyle = col; c2.lineWidth = 0.6; c2.stroke(P); };
+    for (const L of layers) for (const [col, gs] of L.wouter) { c2.beginPath(); emitAll(c2, gs); c2.fillStyle = col; c2.fill(); }
+    for (const L of layers) for (const [col, P] of L.P.wfills) fillU(col, P);
+    for (const L of layers) for (const [col, gs] of L.outer) { c2.beginPath(); emitAll(c2, gs); c2.fillStyle = col; c2.fill(); }
     for (const L of layers) {
       // 焦点一侧的卷盖住另一套：先抹掉它覆盖的未着色陆地上的下层颜色
-      if (L === layers[layers.length - 1] && layers.length > 1) { c2.beginPath(); for (const u of L.blank) path2(u); c2.save(); c2.globalCompositeOperation = 'destination-out'; c2.fill(); c2.restore(); }
-      for (const [col, us] of L.fills) fillU(col, us);
+      if (L === layers[layers.length - 1] && layers.length > 1) { c2.save(); c2.globalCompositeOperation = 'destination-out'; c2.fill(L.P.blank); c2.restore(); }
+      for (const [col, P] of L.P.fills) fillU(col, P);
     }
     const shown = new Set(layers.map(L => L.bmi));
     for (const bi of shown) {
       const w = WATER[bi];
-      c2.beginPath(); for (const l of w.lakes) path2(l); c2.fillStyle = C.lake; c2.fill();
+      c2.beginPath(); emitAll(c2, w.lakes); c2.fillStyle = C.lake; c2.fill();
       c2.strokeStyle = C.river; c2.lineCap = 'round'; c2.lineJoin = 'round';
-      if (k >= 2.2) { c2.beginPath(); path2(w.small); c2.lineWidth = Math.min(1.1, 0.25 * k); c2.globalAlpha = 0.75; c2.stroke(); c2.globalAlpha = 1; }
-      c2.beginPath(); path2(w.big); c2.lineWidth = Math.min(2, 0.45 + 0.25 * k); c2.stroke();
+      if (k >= 2.2) { c2.beginPath(); emitAll(c2, w.small); c2.lineWidth = Math.min(1.1, 0.25 * k); c2.globalAlpha = 0.75; c2.stroke(); c2.globalAlpha = 1; }
+      c2.beginPath(); emitAll(c2, w.big); c2.lineWidth = Math.min(2, 0.45 + 0.25 * k); c2.stroke();
     }
     terr(1, ctx[3]);
     // c4：边界、城邑、事件、标签、焦点
     const c4 = ctx[4];
-    for (const L of layers) { c4.beginPath(); path4(L.mesh); c4.strokeStyle = C.edge; c4.lineWidth = Math.min(1.4, 0.5 + 0.25 * k); c4.stroke(); }
+    for (const L of layers) { c4.beginPath(); emitAll(c4, L.mesh); c4.strokeStyle = C.edge; c4.lineWidth = Math.min(1.4, 0.5 + 0.25 * k); c4.stroke(); }
     const vis = ll => d3.geoDistance(ll, f) < Math.PI / 2 - 0.03;
     const placed = [], hitBox = (bx) => placed.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
     c4.textAlign = 'center'; c4.textBaseline = 'middle';
@@ -474,7 +542,7 @@ const CONF = {{CONF}};
       c4.lineWidth = 3; c4.strokeStyle = C.panel; c4.globalAlpha = 0.85; c4.strokeText(lb.name, p[0], p[1]); c4.globalAlpha = 1;
       c4.fillStyle = C.ink; c4.fillText(lb.name, p[0], p[1]);
     }
-    c4.beginPath(); path4({ type: 'Sphere' }); c4.strokeStyle = C.line; c4.lineWidth = 1; c4.stroke();
+    c4.beginPath(); SINK.t = c4; pathC({ type: 'Sphere' }); c4.strokeStyle = C.line; c4.lineWidth = 1; c4.stroke();
     c4.beginPath();
     for (const [a, b] of [[[-9, 0], [-3, 0]], [[3, 0], [9, 0]], [[0, -9], [0, -3]], [[0, 3], [0, 9]]]) { c4.moveTo(W / 2 + a[0], H / 2 + a[1]); c4.lineTo(W / 2 + b[0], H / 2 + b[1]); }
     c4.strokeStyle = C.seal; c4.lineWidth = 1.6; c4.stroke();
@@ -534,7 +602,7 @@ const CONF = {{CONF}};
     $('#yl').textContent = fy(y) + ' 年'; $('#cur').style.left = sx(y) + '%';
     evNow = G.events.filter(e => e[1] === y);
     if (sel && sel[1] !== y) { sel = null; $('#det').hidden = true; }
-    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash();
+    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash(); prefetch();
   }
   yr.addEventListener('input', () => { stop(); setYear(+yr.value); });
   document.querySelectorAll('.tl [data-d]').forEach(b => b.addEventListener('click', () => { stop(); const d = +b.dataset.d; let y = Y + d; if ((Y < 0) !== (y < 0) || y === 0) y += Math.sign(d); setYear(y); }));
@@ -587,7 +655,9 @@ const CONF = {{CONF}};
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new ResizeObserver(resize).observe(cv[4]);
-  $('#ld').hidden = true;
+  // 首屏：先载入此刻焦点处要画的各卷与底图，再撤下“正在载入”
+  { choose(); try { await Promise.all(picks.filter(Boolean).map(p => loadVol(p.vi))); } catch (e) { $('#ld').textContent = '疆域数据没有载入：' + e.message; return; } }
+  $('#ld').hidden = true; hiGo();
   resize(); setYear(Y);
   window.__globe = { setYear, flyTo, showEvent, get active() { return active && V[active.vi].id; }, get rot() { return rot; }, get events() { return evNow; } };
 })();
