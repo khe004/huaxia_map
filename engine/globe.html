@@ -160,25 +160,28 @@ const CONF = {{CONF}};
   const KN = { war: '战事', pol: '政事', dip: '外交', eco: '民生', cul: '文化' };
 
   // 与引擎一致：面积超过半球的多边形是绕向反了，翻过来
-  const rewind = rings => { if (d3.geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI) rings.forEach(r => r.reverse()); };
+  const rewind = rings => { if (d3.geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI) { rings.forEach(r => r.reverse()); return true; } return false; };
+  // 记下每个多边形翻没翻（__rv），化简后的拼块照原样翻，不再按面积判断（化简后很小的环面积判断不可靠）
+  const rewindG = geo => { if (geo.type === 'Polygon') geo.__rv = rewind(geo.coordinates); else if (geo.type === 'MultiPolygon') geo.__rv = geo.coordinates.map(rewind); return geo; };
+  const applyRv = (geo, rv) => { const f = (rings, r) => { if (r) rings.forEach(x => x.reverse()); }; if (geo.type === 'Polygon') f(geo.coordinates, rv); else if (geo.type === 'MultiPolygon') geo.coordinates.forEach((c, i) => f(c, rv && rv[i])); return geo; };
   // —— 拼块：与 tools/land.js 的拆法一致（带 w 的整块，其余多块拆开），序号与各卷 assign 对应
   // 各套底图（bm/<序号>.json）与各卷的着色数据（vol/<序号>.json）按需载入：BM、WATER 在载入前是空位
   const BM = [], WATER = [];
   const procBM = (T, bmIx) => {
-    const units = [], geomOf = [];
+    const units = [], geomOf = [], objOf = new WeakMap();
     T.objects.units.geometries.forEach((g, gi) => {
       const geo = topojson.feature(T, g).geometry;
       if (!geo) { if (g.properties.w) { units.push(null); geomOf.push(gi); } return; }
-      if (geo.type === 'Polygon') rewind(geo.coordinates); else if (geo.type === 'MultiPolygon') geo.coordinates.forEach(rewind);
-      if (g.properties.w || geo.type === 'Polygon') { units.push(geo); geomOf.push(gi); }
-      else geo.coordinates.forEach(c => { units.push({ type: 'Polygon', coordinates: c }); geomOf.push(gi); });
+      rewindG(geo);
+      // objOf：拼块 → 拓扑里对应的对象（拆开的多块各给一个单块对象），拖动时按颜色合并拼块用
+      if (g.properties.w || geo.type === 'Polygon') { units.push(geo); geomOf.push(gi); objOf.set(geo, g); }
+      else geo.coordinates.forEach((c, i) => { const u = { type: 'Polygon', coordinates: c, __rv: geo.__rv[i] }; units.push(u); geomOf.push(gi); objOf.set(u, { type: 'Polygon', arcs: g.arcs[i] }); });
     });
     const area = units.map(u => (u ? d3.geoArea(u) : 0)), cen = units.map(u => (u ? d3.geoCentroid(u) : [0, 0]));
     const firstU = []; geomOf.forEach((gi, ui) => { if (firstU[gi] == null) firstU[gi] = ui; });
     const ix = new Map(T.objects.units.geometries.map((g, i) => [g, i]));
     // 周边陆地（各卷 BOOK.outer 上色用），序号与拓扑 nb 一致
-    const nb = T.objects.nb ? T.objects.nb.geometries.map(g => { const geo = topojson.feature(T, g).geometry; if (!geo) return null;
-      if (geo.type === 'Polygon') rewind(geo.coordinates); else if (geo.type === 'MultiPolygon') geo.coordinates.forEach(rewind); return geo; }) : [];
+    const nb = T.objects.nb ? T.objects.nb.geometries.map(g => { const geo = topojson.feature(T, g).geometry; return geo ? rewindG(geo) : null; }) : [];
     // globeCover 各框：框内陆地以本底图（拼块 + 周边陆地）为准
     // 经度跨度超过 120° 的框按经度切成几段（world 底图的全经度框整框超过半球，rewind 会把它翻成补集）
     // 相邻两段互压 0.05°（与 engine/app.js 一致），接缝处不留细缝
@@ -186,7 +189,7 @@ const CONF = {{CONF}};
     const cover = { type: 'MultiPolygon', coordinates: (G.cover[bmIx] || []).flatMap(splitBox).map(([x0, y0, x1, y1]) => {
       const r = d3.geoGraticule().extent([[x0, y0], [x1, y1]]).precision(1).outline().coordinates; rewind(r); return r; }) };
     const land = units.filter(Boolean).concat(nb.filter(Boolean));
-    return { T, units, geomOf, area, cen, firstU, ix, nb, cover, land };
+    return { T, units, geomOf, area, cen, firstU, ix, nb, cover, land, objOf };
   };
   const procWater = w => ({
     big: w.rv.filter(r => r[0]).flatMap(r => (r[1] === 'LineString' ? [r[2]] : r[2])).map(c => ({ type: 'LineString', coordinates: c })),
@@ -252,6 +255,7 @@ const CONF = {{CONF}};
   // 屏幕外的判断：正射投影把球面上两点的弦长按比例缩短，几何体投影后离中心点投影不超过 半径 × 弦长
   function emit(t, g) {
     SINK.t = t; const cap = capOf(g);
+    if (LOD) g = LOD.get(g) || g;
     if (!cap) { pathC(g); return; }
     const cd = cap.c[0] * VV[0] + cap.c[1] * VV[1] + cap.c[2] * VV[2], d = Math.acos(Math.max(-1, Math.min(1, cd)));
     if (d - cap.r > Math.PI / 2) return;
@@ -263,6 +267,61 @@ const CONF = {{CONF}};
   const parts = g => g.type === 'FeatureCollection' ? g.features.flatMap(f => parts(f.geometry)) : g.type === 'Feature' ? parts(g.geometry) : g.type === 'GeometryCollection' ? g.geometries.flatMap(parts)
     : g.type === 'MultiPolygon' ? g.coordinates.map(c => ({ type: 'Polygon', coordinates: c })) : g.type === 'MultiLineString' ? g.coordinates.map(c => ({ type: 'LineString', coordinates: c })) : [g];
   const world = parts(world0), grat = parts(grat0);
+  // —— 拖动、缩放时的轻量画法：几何体按当前缩放化简（误差约 2 像素以内），画布按 1 倍像素画；停下 0.18 秒后按原样完整重画
+  // 化简在拓扑的弧上做（Douglas–Peucker，经纬度），相邻拼块共用的边一起化简，不留缝；每个化简精度只算一次，按原几何体查（LOD）
+  let LOD = null, moving = false;
+  const LODS = [0.3, 0.12, 0.05, 0.02], LODM = new Map();
+  const simplifyLine = (p, eps) => {
+    const n = p.length; if (n <= 3) return p;
+    const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+    const closed = p[0][0] === p[n - 1][0] && p[0][1] === p[n - 1][1];
+    const anchors = closed ? [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1] : [0, n - 1];
+    anchors.forEach(i => { keep[i] = 1; });
+    const st = []; for (let i = 0; i + 1 < anchors.length; i++) st.push([anchors[i], anchors[i + 1]]);
+    const e2 = eps * eps;
+    while (st.length) {
+      const [a, b] = st.pop(); if (b - a < 2) continue;
+      const [ax, ay] = p[a], dx = p[b][0] - ax, dy = p[b][1] - ay, L2 = dx * dx + dy * dy;
+      let md = -1, mi = -1;
+      for (let i = a + 1; i < b; i++) { const px = p[i][0] - ax, py = p[i][1] - ay; let d;
+        if (L2 === 0) d = px * px + py * py; else { const t = Math.max(0, Math.min(1, (px * dx + py * dy) / L2)), qx = px - t * dx, qy = py - t * dy; d = qx * qx + qy * qy; }
+        if (d > md) { md = d; mi = i; } }
+      if (md > e2) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+    }
+    return p.filter((_, i) => keep[i]);
+  };
+  const simplifyGeo = (g, eps) => { const ring = c => simplifyLine(c, eps);
+    if (g.type === 'LineString') return { type: g.type, coordinates: ring(g.coordinates) };
+    if (g.type === 'Polygon') { const c = g.coordinates.map(ring); return { type: g.type, coordinates: c }; }
+    if (g.type === 'MultiPolygon') return { type: g.type, coordinates: g.coordinates.map(pp => pp.map(ring)) };
+    return g; };
+  const lodMap = eps => LODM.get(eps) || (LODM.set(eps, new WeakMap()), LODM.get(eps));
+  // 一套底图在某精度下的化简：拓扑的弧化简后重新组装拼块、周边陆地（拆法、序号、绕向规则与 procBM 相同），河湖逐条化简
+  function lodBM(bi, eps) {
+    const B = BM[bi], w = WATER[bi]; B.lodT = B.lodT || {}; if (B.lodT[eps]) return B.lodT[eps];
+    const M = lodMap(eps), T = B.T, tf = T.transform;
+    const arcs = T.arcs.map(a => { let x = 0, y = 0; return simplifyLine(tf ? a.map(q => { x += q[0]; y += q[1]; return [x * tf.scale[0] + tf.translate[0], y * tf.scale[1] + tf.translate[1]]; }) : a, eps); });
+    const Ts = { type: 'Topology', objects: T.objects, arcs };
+    let ui = 0;
+    T.objects.units.geometries.forEach(g => {
+      const geo = topojson.feature(Ts, g).geometry;
+      if (!geo) { if (g.properties.w) ui++; return; }
+      if (g.properties.w || geo.type === 'Polygon') { const o = B.units[ui++]; if (o) M.set(o, applyRv(geo, o.__rv)); }
+      else geo.coordinates.forEach(c => { const o = B.units[ui++]; if (o) M.set(o, applyRv({ type: 'Polygon', coordinates: c }, o.__rv)); });
+    });
+    if (T.objects.nb) T.objects.nb.geometries.forEach((g, k) => { const geo = topojson.feature(Ts, g).geometry; if (geo && B.nb[k]) M.set(B.nb[k], applyRv(geo, B.nb[k].__rv)); });
+    for (const l of [...w.big, ...w.small]) M.set(l, simplifyGeo(l, eps));
+    for (const l of w.lakes) M.set(l, simplifyGeo(l, eps));
+    return (B.lodT[eps] = Ts);
+  }
+  // 拖动中把同色的拼块在化简后的拓扑上合并成整片（topojson.merge），一帧要投影的多边形从上万个降到几百个；形状与逐块画的并集相同
+  const fixPolys = mp => parts(mp).map(g => { if (d3.geoArea(g) > 2 * Math.PI) g.coordinates.forEach(r => r.reverse()); return g; });
+  const mergeUs = (bi, eps, us) => { const B = BM[bi], Ts = B.lodT[eps], objs = us.map(u => B.objOf.get(u)).filter(Boolean); return objs.length ? fixPolys(topojson.merge(Ts, objs)) : []; };
+  const mergedLand = (bi, eps) => { const B = BM[bi]; B.mland = B.mland || {};
+    return B.mland[eps] || (B.mland[eps] = fixPolys(topojson.merge(B.lodT[eps], [...B.units.map(u => u && B.objOf.get(u)).filter(Boolean), ...(B.T.objects.nb ? B.T.objects.nb.geometries : [])]))); };
+  const lodWorld = eps => { const M = lodMap(eps); if (!M.has(world[0])) for (const g of world) M.set(g, simplifyGeo(g, eps)); };
+  // 当前缩放下误差不超过约 2 像素的最粗精度（放得很大时不化简）
+  const lodEps = () => { const ppd = R0 * zoomK * Math.PI / 180; return LODS.find(e => e * ppd <= 2) || null; };
   const ST = CONF.start || {};
   let W = 0, H = 0, DPR = 1, R0 = 1, zoomK = ST.k || 1.9, rot = [-(ST.ll || [0, 30])[0], -(ST.ll || [0, 30])[1], 0];
   const HOME = { rot: rot.slice(), k: zoomK };
@@ -319,7 +378,7 @@ const CONF = {{CONF}};
     return () => {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (!ready) return false;
-      gl.uniform2f(U('ctr'), W / 2 * DPR, H / 2 * DPR); gl.uniform1f(U('sc'), R0 * zoomK * DPR); gl.uniform1f(U('hh'), canvas.height);
+      const gs = canvas.width / W; gl.uniform2f(U('ctr'), W / 2 * gs, canvas.height / 2); gl.uniform1f(U('sc'), R0 * zoomK * gs); gl.uniform1f(U('hh'), canvas.height);
       gl.uniform2f(U('rot'), rot[0] * Math.PI / 180, rot[1] * Math.PI / 180);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
@@ -334,10 +393,13 @@ const CONF = {{CONF}};
     GC[i].addEventListener('webglcontextrestored', () => { GL[i] = terrainGL(GC[i], tsrc(w), tsrc(h)); draw(); });
   });
 
+  // 拖动、缩放中画布按 1 倍像素画（高分屏上像素少四分之三），停下后恢复
+  let DPRF = 1;
   function resize() {
-    const r = cv[4].getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv[4].getBoundingClientRect(); DPRF = Math.min(2, window.devicePixelRatio || 1); DPR = moving ? Math.min(1, DPRF) : DPRF;
     W = r.width; H = r.height;
-    [...cv, ...GC, MK].forEach(c => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
+    [...cv, MK].forEach(c => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
+    GC.forEach(c => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
     [...ctx, mk].forEach(c => c.setTransform(DPR, 0, 0, DPR, 0, 0));
     R0 = Math.min(W, H) / 2 - 14; draw();
   }
@@ -387,7 +449,7 @@ const CONF = {{CONF}};
     }
     // 势力分界：一个几何体两侧属不同势力（或一侧不在本卷）
     const gf = g => { const u = B.firstU[B.ix.get(g)]; return u == null ? undefined : facOfU[u]; };
-    const mesh = parts(topojson.mesh(B.T, B.T.objects.units, (a, b) => { const fa = gf(a), fb = gf(b); return (fa || fb) && fa !== fb; }));
+    const mf = (a, b) => { const fa = gf(a), fb = gf(b); return (fa || fb) && fa !== fb; }, mesh = parts(topojson.mesh(B.T, B.T.objects.units, mf));
     const labels = [...acc.entries()].map(([fk, o]) => {
       const F = v.fac[fk], name = at(F[0], t); if (!name) return null;
       const c = [Math.atan2(o.y, o.x) * 180 / Math.PI, Math.atan2(o.z, Math.hypot(o.x, o.y)) * 180 / Math.PI];
@@ -396,7 +458,7 @@ const CONF = {{CONF}};
     }).filter(Boolean).sort((a, b) => b.A - a.A);
     // 城邑：名字随年份，'' 或首个起始年之前不画
     const cities = v.cities.map(c => { const nm = c[0][0][0] <= t ? at(c[0], t) : ''; const cap = Array.isArray(c[3]) ? (c[3][0][0] <= t + 1e-9 ? at(c[3], t) : 0) : c[3]; return nm ? { n: nm, ll: [c[1], c[2]], cap: !!cap, m: c[4] } : null; }).filter(Boolean);
-    return { vi, bmi: v.bm, byFac, blank, mesh, labels, cities };
+    return { vi, bmi: v.bm, byFac, blank, mesh, mf, meshL: {}, labels, cities };
   }
   // 各系列对同一国家的简称不同（如西方卷“联合王国”“法兰西”、华夏卷与列国卷“英国”“法国”，“蒙古帝国”与“大蒙古国”），取色与去重时视为同一势力
   const ALIAS = { 联合王国: '英国', 大不列颠: '英国', 法兰西: '法国', 蒙古帝国: '大蒙古国', 帖木儿帝国: '帖木儿', 帖木儿王朝: '帖木儿', 萨曼王朝: '萨曼',
@@ -448,13 +510,19 @@ const CONF = {{CONF}};
   }
 
   // —— 绘制
-  let evNow = [], sel = null, hits = [];
+  let evNow = [], sel = null, hits = [], lastDraw = 0;
   function draw() {
     if (!W) return;
+    try { draw1(); } finally { lastDraw = performance.now(); }
+  }
+  function draw1() {
     proj.translate([W / 2, H / 2]).scale(R0 * zoomK).rotate(rot);
     projN.translate([W / 2, H / 2]).scale(R0 * zoomK).rotate(rot);
     const k = zoomK, f = focus();
     { const lo = f[0] * Math.PI / 180, la = f[1] * Math.PI / 180; VV = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; VR = R0 * zoomK; }
+    // 拖动、缩放中：用化简后的几何体
+    const eps = moving ? lodEps() : null;
+    if (eps) { for (const bi of new Set(layers.map(L => L.bmi))) lodBM(bi, eps); lodWorld(eps); LOD = lodMap(eps); } else LOD = null;
     ctx.forEach(c => c && c.clearRect(0, 0, W, H));
     // c0：海、经纬网、全球陆地、各卷范围内未着色的陆地
     const c0 = ctx[0];
@@ -464,12 +532,13 @@ const CONF = {{CONF}};
     // 陆地形状投影一次存成 Path2D，c0 与地形蒙版共用
     const shownBm = [...new Set(layers.map(L => L.bmi))].map(i => BM[i]);
     const LP = { world: new Path2D() }; emitAll(LP.world, world);
-    if (shownBm.length) { LP.cover = new Path2D(); SINK.t = LP.cover; for (const B of shownBm) pathC(B.cover); LP.land = new Path2D(); for (const B of shownBm) emitAll(LP.land, B.land); }
+    if (shownBm.length) { LP.cover = new Path2D(); SINK.t = LP.cover; for (const B of shownBm) pathC(B.cover); LP.land = new Path2D(); for (const B of shownBm) emitAll(LP.land, LOD ? mergedLand(BM.indexOf(B), eps) : B.land); }
     const landShape = (land, sea) => { land(LP.world); if (!LP.cover) return; sea(LP.cover); land(LP.land); };
     landShape(P => { c0.fillStyle = C['land-x']; c0.fill(P); }, P => { c0.fillStyle = C.sea; c0.fill(P); });
     // 各卷拼块按颜色投影一次存成 Path2D：c0 的陆地底色与 c2 的势力着色共用
     for (const L of layers) {
-      const pp = us => { const P = new Path2D(); emitAll(P, us); return P; };
+      const mg = LOD ? (L.mg = L.mg || {}, L.mg[eps] = L.mg[eps] || new Map()) : null;
+      const pp = us => { const P = new Path2D(); if (mg) { if (!mg.has(us)) mg.set(us, mergeUs(L.bmi, eps, us)); emitAll(P, mg.get(us)); } else emitAll(P, us); return P; };
       L.P = { blank: pp(L.blank), fills: new Map([...L.fills].map(([col, us]) => [col, pp(us)])), wfills: new Map([...L.wfills].map(([col, us]) => [col, pp(us)])) };
       c0.fillStyle = C.land; c0.fill(L.P.blank); for (const M of [L.P.fills, L.P.wfills]) for (const P of M.values()) c0.fill(P);
     }
@@ -477,7 +546,7 @@ const CONF = {{CONF}};
     mk.clearRect(0, 0, W, H); mk.fillStyle = '#000';
     landShape(P => { mk.globalCompositeOperation = 'source-over'; mk.fill(P); }, P => { mk.globalCompositeOperation = 'destination-out'; mk.fill(P); });
     mk.globalCompositeOperation = 'source-over';
-    const terr = (k, c) => { if (!GL[k] || !GL[k]()) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(GC[k], 0, 0);
+    const terr = (k, c) => { if (!GL[k] || !GL[k]()) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(GC[k], 0, 0, c.canvas.width, c.canvas.height);
       c.globalCompositeOperation = 'destination-in'; c.drawImage(MK, 0, 0); c.restore(); };
     terr(0, ctx[1]);
     // c2：势力着色、河湖
@@ -502,7 +571,8 @@ const CONF = {{CONF}};
     terr(1, ctx[3]);
     // c4：边界、城邑、事件、标签、焦点
     const c4 = ctx[4];
-    for (const L of layers) { c4.beginPath(); emitAll(c4, L.mesh); c4.strokeStyle = C.edge; c4.lineWidth = Math.min(1.4, 0.5 + 0.25 * k); c4.stroke(); }
+    const meshOf = L => { if (!LOD) return L.mesh; const Ts = BM[L.bmi].lodT[eps]; return L.meshL[eps] || (L.meshL[eps] = parts(topojson.mesh(Ts, Ts.objects.units, L.mf))); };
+    for (const L of layers) { c4.beginPath(); emitAll(c4, meshOf(L)); c4.strokeStyle = C.edge; c4.lineWidth = Math.min(1.4, 0.5 + 0.25 * k); c4.stroke(); }
     const vis = ll => d3.geoDistance(ll, f) < Math.PI / 2 - 0.03;
     const placed = [], hitBox = (bx) => placed.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
     c4.textAlign = 'center'; c4.textBaseline = 'middle';
@@ -602,7 +672,7 @@ const CONF = {{CONF}};
     $('#yl').textContent = fy(y) + ' 年'; $('#cur').style.left = sx(y) + '%';
     evNow = G.events.filter(e => e[1] === y);
     if (sel && sel[1] !== y) { sel = null; $('#det').hidden = true; }
-    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash(); prefetch();
+    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash(); prefetch(); prepLod();
   }
   yr.addEventListener('input', () => { stop(); setYear(+yr.value); });
   document.querySelectorAll('.tl [data-d]').forEach(b => b.addEventListener('click', () => { stop(); const d = +b.dataset.d; let y = Y + d; if ((Y < 0) !== (y < 0) || y === 0) y += Math.sign(d); setYear(y); }));
@@ -613,13 +683,25 @@ const CONF = {{CONF}};
 
   // —— 转动：拖动改经纬，滚轮/双指缩放（d3.zoom 只用来取手势增量）；点一下（没拖动）选事件点
   let last = d3.zoomIdentity.scale(zoomK), raf = 0, dragged = 0, dragEnd = 0;
+  // 转动、缩放、飞行中每一帧都调 motion()：进入轻量画法，最后一次之后 0.18 秒恢复原样完整重画
+  // 按住拖动时，停顿 0.5 秒以上才恢复（慢机器上一帧可能就超过 0.18 秒，不能只看定时器）
+  let mt = 0, lastMo = 0, held = false;
+  const endMotion = () => {
+    // 从最后一次手势与最后一帧画完两者中较晚的算起：一帧画得久时，期间积压的手势事件还没处理，不能当作已经停下
+    const idle = performance.now() - Math.max(lastMo, lastDraw), need = held ? 500 : 180;
+    if (idle < need) { mt = setTimeout(endMotion, need - idle + 10); return; }
+    mt = 0; moving = false; resize(); prepLod(); };
+  const motion = () => { lastMo = performance.now(); if (!mt) mt = setTimeout(endMotion, 180); if (!moving) { moving = true; resize(); } };
+  // 空闲时预先算好当前缩放下的化简，第一次拖动不卡
+  const prepLod = () => setTimeout(() => { const e = lodEps(); if (!e || moving) return; for (const bi of new Set(layers.map(L => L.bmi))) lodBM(bi, e); lodWorld(e); }, 300);
   const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi; choose(); if ((active && active.vi) !== before) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
   const zoom = d3.zoom().scaleExtent([0.8, 14]).on('zoom', ev => {
     const t = ev.transform, dk = t.k / last.k;
     if (Math.abs(dk - 1) > 1e-6) zoomK = t.k;
     else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); dragged += Math.abs(t.x - last.x) + Math.abs(t.y - last.y); }
-    last = t; redraw();
-  }).on('start', () => { dragged = 0; }).on('end', () => { if (dragged > 4) dragEnd = Date.now(); saveHash(); });
+    last = t; motion(); redraw();
+  }).on('start', ev => { dragged = 0; held = !!(ev.sourceEvent && /^(mouse|pointer|touch)/.test(ev.sourceEvent.type)); })
+    .on('end', () => { held = false; if (dragged > 4) dragEnd = Date.now(); saveHash(); });
   const sel4 = d3.select(cv[4]).call(zoom).call(zoom.transform, last).on('dblclick.zoom', null);
   cv[4].addEventListener('click', ev => {
     if (Date.now() - dragEnd < 300) return;   // 拖动转球松手时不当作点选事件点
@@ -630,7 +712,7 @@ const CONF = {{CONF}};
   function flyTo(ll, k) {
     const r0 = rot.slice(), r1 = [-ll[0], -ll[1], 0]; r1[0] = r0[0] + wrapLon(r1[0] - r0[0]);
     const it = d3.interpolate(r0, r1), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
-    sel4.transition('fly').duration(dur).tween('rot', () => s => { rot = it(s); redraw(); }).on('end', saveHash);
+    sel4.transition('fly').duration(dur).tween('rot', () => s => { rot = it(s); motion(); redraw(); }).on('end', saveHash);
     if (k) sel4.call(zoom.scaleTo, k);
   }
   $('#home').insertAdjacentHTML('beforebegin', (CONF.jump || []).map(([n, lo, la]) => '<button type="button" data-ll="' + lo + ',' + la + '">' + E(n) + '</button>').join(''));
