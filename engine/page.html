@@ -73,9 +73,20 @@ button { font: inherit; color: inherit; }
 .nextbook.end { color: var(--land); background: var(--seal); border-color: var(--seal); animation: nbpulse 1.6s ease-in-out infinite; }
 @keyframes nbpulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--seal) 25%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .nextbook.end { animation: none; } }
-.toggles { display: flex; gap: 6px; flex-wrap: wrap; }
-.toggles label { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; color: var(--ink2); cursor: pointer; user-select: none; }
-.toggles input { accent-color: var(--seal); margin: 0; }
+.toggles { position: relative; }
+/* 图层菜单：页头一个按钮，点开选择显示哪些底图要素与文字；选择记在本机，各卷通用 */
+.ly-btn { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.ly-btn[aria-expanded="true"] { border-color: var(--ink2); }
+.ly-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 236px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 22px rgba(0, 0, 0, .14); font-size: 13px; }
+.ly-pre { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.ly-pre button { flex: 1; border: 0; background: var(--panel); padding: 5px 0; cursor: pointer; font-size: 12.5px; color: var(--ink2); }
+.ly-pre button + button { border-left: 1px solid var(--line); }
+.ly-pre button.on { background: var(--ink); color: var(--panel); }
+.ly-h { margin: 8px 0 2px; font-size: 11.5px; color: var(--muted); letter-spacing: .12em; }
+.ly-menu label { display: flex; align-items: center; gap: 7px; padding: 3px 0; color: var(--ink2); cursor: pointer; user-select: none; }
+.ly-menu label small { color: var(--muted); font-size: 11px; }
+.ly-menu input { accent-color: var(--seal); margin: 0; }
+.ly-note { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
 
 /* map */
 .mapwrap { grid-area: map; position: relative; min-height: 0; background: var(--sea); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -109,9 +120,9 @@ button { font: inherit; color: inherit; }
 .city.cap circle { fill: var(--ink); }
 .city text { font-size: 11px; fill: var(--ink2); }
 .fac-lbl { font-family: var(--f-display); fill: var(--ink); stroke: var(--land); stroke-width: 4px; paint-order: stroke; text-anchor: middle; pointer-events: none; opacity: .88; }
-.hide-modern .modern, .hide-modern .prov-lbl:not(.always) { display: none; }
+.hide-modern .modern { display: none; }
 .hide-zhou .zhou, .hide-zhou .zhouline { display: none; }
-.hide-city .city { display: none; }
+.hide-fac .fac-lbl, .hide-jun .jun-lbl, .hide-modname .prov-lbl, .hide-modname .country-lbl { display: none; }
 .ln path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ln .ln-hit { stroke: transparent; stroke-width: 10; pointer-events: stroke; }
 .ln .ln-base { pointer-events: none; stroke-width: 2.2; stroke-linecap: round; }
@@ -168,13 +179,14 @@ button { font: inherit; color: inherit; }
 .stamp .now { font-family: var(--f-serif); font-weight: 700; font-size: 15px; color: var(--seal); text-shadow: 0 0 6px var(--sea), 0 0 2px var(--sea); }
 .stamp .phase { justify-self: start; margin-top: 4px; font-family: var(--f-display); font-size: 17px; padding: 2px 8px 1px; background: var(--seal); color: var(--land); border-radius: 3px; }
 
-.legend { position: absolute; left: 12px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: min(560px, calc(100% - 80px)); padding: 6px 10px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+.legend { position: absolute; left: 12px; bottom: 40px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: min(560px, calc(100% - 80px)); padding: 6px 10px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
 .legend .note { color: var(--muted); flex-basis: 100%; white-space: normal; }
-/* 图例很长时（势力多的卷）不压住整张地图：桌面限高滚动；窄屏默认收起，点“图例”展开 */
+/* 图例很长时（势力多的卷）不压住整张地图：限高滚动，并可点左下角按钮收起（选择记在本机）；窄屏默认收起 */
 .legend { max-height: min(38%, calc(100% - 150px)); overflow-y: auto; }
-.lg-tog { display: none; position: absolute; left: 12px; bottom: 8px; padding: 5px 10px; font: inherit; font-size: 12px; color: var(--ink2); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.mapwrap.lg-closed .legend { display: none; }
+.lg-tog { display: block; position: absolute; left: 12px; bottom: 8px; padding: 5px 10px; font: inherit; font-size: 12px; color: var(--ink2); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
 .legend .rg { font-weight: 700; color: var(--ink2); }
 /* 每个阵营（realm）另起一行，免得读者把阵营名当成上一个阵营的图例项 */
 .legend .br { flex-basis: 100%; height: 0; }
@@ -366,9 +378,7 @@ button { font: inherit; color: inherit; }
   /* 人物交汇图按容器高度排行，窄屏下要给定高度，否则行高塌到最小 */
   .story { height: 78vh; min-height: 420px; }
   .stamp .big { font-size: 34px; }
-  .legend { font-size: 11px; max-width: calc(100% - 24px); bottom: 42px; max-height: calc(100% - 120px); display: none; }
-  .mapwrap.lg-open .legend { display: flex; }
-  .lg-tog { display: block; }
+  .legend { font-size: 11px; max-width: calc(100% - 24px); bottom: 42px; max-height: calc(100% - 120px); }
   .tl-hint { display: none; }
   .series { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
   .series .ovl { flex-basis: 100%; text-align: right; }
@@ -395,11 +405,24 @@ button { font: inherit; color: inherit; }
       <button data-mode="story" aria-pressed="false">人物交汇</button>
     </div>
     <div class="toggles">
-      <label><input type="checkbox" id="tg-terrain" checked> 地形</label>
-      <label><input type="checkbox" id="tg-modern" checked> {{modernToggle}}</label>
-      <label><input type="checkbox" id="tg-zhou" checked> {{regionToggle}}</label>
-      <label><input type="checkbox" id="tg-city" checked> 城邑</label>
-      <label><input type="checkbox" id="tg-lines"> {{linesToggle}}</label>
+      <button class="ly-btn" id="ly-btn" aria-expanded="false" aria-controls="ly-menu">图层 ▾</button>
+      <div class="ly-menu" id="ly-menu" hidden>
+        <div class="ly-pre" role="group" aria-label="预设"><button data-pre="simple">简洁</button><button data-pre="std">标准</button><button data-pre="full">详尽</button></div>
+        <div class="ly-h">底图</div>
+        <label><input type="checkbox" id="tg-terrain"> 地形</label>
+        <label><input type="checkbox" id="tg-modern"> {{modernToggle}}</label>
+        <label><input type="checkbox" id="tg-zhou"> {{regionToggle}}</label>
+        <label><input type="checkbox" id="tg-lines"> {{linesToggle}}</label>
+        <div class="ly-h">文字</div>
+        <label><input type="checkbox" id="tg-fac"> 势力名</label>
+        <label><input type="checkbox" id="tg-evlbl"> 事件标签</label>
+        <label><input type="checkbox" id="tg-cap"> 都城</label>
+        <label><input type="checkbox" id="tg-cityev"> 有事件的城邑</label>
+        <label><input type="checkbox" id="tg-cityo"> 其他城邑 <small>放大后</small></label>
+        <label><input type="checkbox" id="tg-jun"> 地块名 <small>放大后</small></label>
+        <label><input type="checkbox" id="tg-modname"> 今地名</label>
+        <p class="ly-note">文字重叠时，势力名、事件、都城优先，其余挤不下的先隐去，鼠标悬停仍可查看。选择记在本机，各卷通用。</p>
+      </div>
     </div>
   </header>
 
