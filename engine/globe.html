@@ -317,6 +317,7 @@ const CONF = {{CONF}};
   // 拖动中把同色的拼块在化简后的拓扑上合并成整片（topojson.merge），一帧要投影的多边形从上万个降到几百个；形状与逐块画的并集相同
   const fixPolys = mp => parts(mp).map(g => { if (d3.geoArea(g) > 2 * Math.PI) g.coordinates.forEach(r => r.reverse()); return g; });
   const mergeUs = (bi, eps, us) => { const B = BM[bi], Ts = B.lodT[eps], objs = us.map(u => B.objOf.get(u)).filter(Boolean); return objs.length ? fixPolys(topojson.merge(Ts, objs)) : []; };
+  const layerMg = (L, eps) => { L.mg = L.mg || {}; return L.mg[eps] || (L.mg[eps] = new Map()); };
   const mergedLand = (bi, eps) => { const B = BM[bi]; B.mland = B.mland || {};
     return B.mland[eps] || (B.mland[eps] = fixPolys(topojson.merge(B.lodT[eps], [...B.units.map(u => u && B.objOf.get(u)).filter(Boolean), ...(B.T.objects.nb ? B.T.objects.nb.geometries : [])]))); };
   const lodWorld = eps => { const M = lodMap(eps); if (!M.has(world[0])) for (const g of world) M.set(g, simplifyGeo(g, eps)); };
@@ -470,7 +471,7 @@ const CONF = {{CONF}};
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
     const tok = ++want, miss = order.filter(o => !isLoaded(o.vi));
     if (miss.length) {
-      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); } }, () => {});
+      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); prepLod(); } }, () => {});
       return false;
     }
     layers = order.map(o => layerFor(o.vi));
@@ -537,7 +538,7 @@ const CONF = {{CONF}};
     landShape(P => { c0.fillStyle = C['land-x']; c0.fill(P); }, P => { c0.fillStyle = C.sea; c0.fill(P); });
     // 各卷拼块按颜色投影一次存成 Path2D：c0 的陆地底色与 c2 的势力着色共用
     for (const L of layers) {
-      const mg = LOD ? (L.mg = L.mg || {}, L.mg[eps] = L.mg[eps] || new Map()) : null;
+      const mg = LOD ? layerMg(L, eps) : null;
       const pp = us => { const P = new Path2D(); if (mg) { if (!mg.has(us)) mg.set(us, mergeUs(L.bmi, eps, us)); emitAll(P, mg.get(us)); } else emitAll(P, us); return P; };
       L.P = { blank: pp(L.blank), fills: new Map([...L.fills].map(([col, us]) => [col, pp(us)])), wfills: new Map([...L.wfills].map(([col, us]) => [col, pp(us)])) };
       c0.fillStyle = C.land; c0.fill(L.P.blank); for (const M of [L.P.fills, L.P.wfills]) for (const P of M.values()) c0.fill(P);
@@ -693,7 +694,23 @@ const CONF = {{CONF}};
     mt = 0; moving = false; resize(); prepLod(); };
   const motion = () => { lastMo = performance.now(); if (!mt) mt = setTimeout(endMotion, 180); if (!moving) { moving = true; resize(); } };
   // 空闲时预先算好当前缩放下的化简，第一次拖动不卡
-  const prepLod = () => setTimeout(() => { const e = lodEps(); if (!e || moving) return; for (const bi of new Set(layers.map(L => L.bmi))) lodBM(bi, e); lodWorld(e); }, 300);
+  // 空闲时分小步预先算好：化简、陆地合并、各卷同色拼块合并（否则第一下拖动要当场算，手机上会顿一下）。
+  // 每步一套底图或一卷的一组颜色，用 requestIdleCallback 排在空闲时，手势一开始就停下，不挡住拖动
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1000 }) : f => setTimeout(f, 50);
+  let prepTok = 0;
+  const prepLod = () => {
+    const tok = ++prepTok, e = lodEps(); if (!e) return;
+    const steps = [() => lodWorld(e)];
+    for (const bi of new Set(layers.map(L => L.bmi))) steps.push(() => lodBM(bi, e), () => mergedLand(bi, e).forEach(capOf));
+    for (const L of layers) { const mg = layerMg(L, e); for (const us of [L.blank, ...L.fills.values(), ...L.wfills.values()]) steps.push(() => { if (!mg.has(us)) mg.set(us, mergeUs(L.bmi, e, us)); mg.get(us).forEach(capOf); }); }
+    // 最后一步：按轻量画法把这些几何体投影一遍（画进一个不用的 Path2D），让浏览器先把这条代码路径编译好
+    steps.push(() => { const P = new Path2D(), keep = LOD; LOD = lodMap(e);
+      try { emitAll(P, world); for (const bi of new Set(layers.map(L => L.bmi))) emitAll(P, mergedLand(bi, e)); for (const L of layers) for (const gs of layerMg(L, e).values()) emitAll(P, gs); } finally { LOD = keep; } });
+    const run = dl => { if (tok !== prepTok || moving) return;
+      while (steps.length && (!dl || !dl.timeRemaining || dl.timeRemaining() > 2)) { steps.shift()(); if (!dl || !dl.timeRemaining) break; }
+      if (steps.length) idle(run); };
+    idle(run);
+  };
   const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi; choose(); if ((active && active.vi) !== before) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
   const zoom = d3.zoom().scaleExtent([0.8, 14]).on('zoom', ev => {
     const t = ev.transform, dk = t.k / last.k;
