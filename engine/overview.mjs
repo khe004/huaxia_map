@@ -78,6 +78,10 @@ export function overview(S, r, rd = r) {
 export function dynasties(rd) {
   const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c);
   // 类别：p 时期在最上，其余按 z、n、b、x 与各合集自定的类别（如西域的 o、s，东北亚的 k、j）首次出现的顺序
+  // 按卷分段写的同一政权（同名、同类、首尾相接、未注卷）合成一条，免得一个政权被切成几段、泳道暴涨
+  const D = [];
+  for (const d of c.D) { const m = d[3] !== 'p' && !d[4] && D.find(x => x[0] === d[0] && x[3] === d[3] && !x[4] && x[2] === d[1]); if (m) m[2] = d[2]; else D.push(d.slice()); }
+  c.D = D;
   const order = [...new Set(['p', 'z', 'n', 'b', 'x', ...c.D.map(d => d[3])])], rows = [];
   for (const g of order) {
     const lanes = [];
