@@ -122,7 +122,7 @@ const FACTIONS = {
   yemen:      { color: '#a09060', name: () => '也门诸王朝', mapName: () => '也门' },
   hejaz:      { color: '#f0b878', name: () => '汉志（麦加谢里夫）', mapName: () => '汉志' },
   arabs:      { color: '#d0d8a0', name: () => '阿拉伯诸部', mapName: () => '阿拉伯诸部', hideLabel: () => true },
-  qarmatians: { color: '#c09890', name: () => '卡尔马特派', mapName: () => '卡尔马特派' },
+  qarmatians: { color: '#c09890', name: t => (t < T(1077, 6) ? '卡尔马特派' : '乌尤尼王朝'), mapName: t => (t < T(1077, 6) ? '卡尔马特派' : '乌尤尼') },
   makuria:    { color: '#3a7a8a', name: () => '马库里亚', mapName: () => '马库里亚' },
   nobatia:    { color: '#d07a5a', name: () => '诺巴德', mapName: () => '诺巴德' },
   alodia:     { color: '#9a6ac0', name: () => '阿勒瓦', mapName: () => '阿勒瓦' },
@@ -146,7 +146,7 @@ const FACTIONS = {
 
 
 // 拼块默认归最近的种子点；个别拼块在这里指定
-const UNIT_OVERRIDES = { 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
+const UNIT_OVERRIDES = { 'Assoungha': '阿贝歇', 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
   // 河流两岸：按所在一岸的种子点归属
   'Hurghada 1': '东部沙漠', 'Marsa Alam': '贝雷尼凯', 'Dongola 27.60,18.60': '达尔富尔北部', 'Dongola 28.80,19.20': '塞代因加', 'Delgo 29.40,19.20': '塞代因加', 'Shendam': '拉菲亚',
   'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨', 'Mangai': '基奎特', 'Lubao': '孔戈洛', 'Kabambare': '卡松戈', 'Wase': '包奇', 'Sekyere Afram Plains North': '库马西', 'Song': '比乌', 'Bilene': '马普托', 'Yumbi': '伊农戈', 'Djolu': '博恩代', 'Kindu': '洛科莱', 'Akoko-Edo': '卡巴', 'Mulobezi': '卡奥马' };
@@ -497,7 +497,7 @@ const EVENTS = [
     d: '约 1220 年，K2 的统治者迁到近旁的一座平顶砂岩山上，平民住在山下。山顶的墓葬里有用金箔包裹的木犀牛与权杖，马蓬古布韦成为南部非洲最早的王国，控制林波波河流域的黄金与象牙贸易。',
     who: [] },
   { y: 1221, mo: 6, t: '杜纳马·达巴莱米', p: '恩吉米', ll: [14.9,14.6], k: 'war', refs: ['阿拉伯史家'],
-    d: '加涅姆王杜纳马·达巴莱米据说拥有数万骑兵，向北控制了卡瓦尔绿洲与费赞的商路，与突尼斯的哈夫斯王朝互通使节，又在麦加附近的开罗为加涅姆学生建了学舍。他打开了被视为王国护符的神物，后世的史家认为这引发了王国的内乱。',
+    d: '加涅姆王杜纳马·达巴莱米据说拥有数万骑兵，向北控制了卡瓦尔绿洲与费赞的商路，与突尼斯的哈夫斯王朝互通使节，又在开罗为加涅姆的学生建了学舍。他打开了被视为王国护符的神物，后世的史家认为这引发了王国的内乱。',
     who: ['杜纳马·达巴莱米'] },
   { y: 1229, mo: 2, t: '哈夫斯王朝', p: '突尼斯', ll: [10.17,36.8], k: 'pol', refs: ['阿拉伯史家'],
     d: '穆瓦希德王朝在安达卢斯战败后衰落，驻突尼斯的总督艾布·扎卡里亚宣布自立，建立哈夫斯王朝。同年也门的拉苏勒家族也取代阿尤布家族自立。详见西方舆图的《教皇之巅》卷。',

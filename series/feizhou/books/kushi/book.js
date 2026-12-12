@@ -125,7 +125,7 @@ const SEEDS_RAW = `
 `;
 
 // 拼块默认归最近的种子点；个别拼块在这里指定
-const UNIT_OVERRIDES = { 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
+const UNIT_OVERRIDES = { 'Assoungha': '阿贝歇', 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
   // 河流两岸：按所在一岸的种子点归属
   'Hurghada 1': '东部沙漠', 'Marsa Alam': '贝雷尼凯', 'Dongola 27.60,18.60': '达尔富尔北部', 'Dongola 28.80,19.20': '塞代因加', 'Delgo 29.40,19.20': '塞代因加', 'Shendam': '拉菲亚',
   'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨', 'Mangai': '基奎特', 'Lubao': '孔戈洛', 'Kabambare': '卡松戈', 'Wase': '包奇', 'Sekyere Afram Plains North': '库马西', 'Song': '比乌', 'Bilene': '马普托', 'Yumbi': '伊农戈', 'Djolu': '博恩代', 'Kindu': '洛科莱', 'Akoko-Edo': '卡巴', 'Mulobezi': '卡奥马' };
@@ -160,9 +160,11 @@ const SNAPSHOTS = [
   [-631, 6, [['cyrene', '昔兰尼', '希罗多德']]],
   [-593, 6, [['kush', '穆萨瓦拉特 喀土穆 索巴', q('麦罗埃以南的范围由墓地与神庙遗址推断', '考古')]]],
   [-560, 6, [['cyrene', '巴尔卡 班加西 德尔纳', '希罗多德']]],
+  [-525, 6, [['persia', '#egypt', q('波斯征服埃及，与西方舆图同一画法：埃及画作波斯帝国的一部分', '希腊作家')]]],
   [-514, 6, [['carthage', '大莱普提斯 萨布拉塔 的黎波里 祖瓦拉', q('迦太基只控制海岸的港口，内地仍是利比亚人诸部', '希罗多德')]]],
   [-500, 6, [['urewe', '布科巴 卡拉圭 基加利 布塔雷 鲁亨盖里 基特加 恩戈齐 姆巴拉拉 马萨卡 卡巴莱', ARC]]],
   [-450, 6, [['carthage', '纳布勒 宰格万 贝雅 阿里亚纳 苏塞 莫纳斯提尔 马赫迪耶', q('迦太基在北非的直辖领土何时形成，只能大致推断', '希腊作家')]]],
+  [-404, 6, [['egypt', '#persia', '埃及铭文']]],
   [-400, 6, [['main', '马因', SAB], ['qataban', '阿塔格 亚丁 塔伊兹 摩卡', SAB]]],
   [-400, 7, [['wild', '#dmt', ARC]]],
 ];
