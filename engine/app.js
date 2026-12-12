@@ -207,7 +207,9 @@ const vis = ll => !GLOBE || d3.geoDistance(ll, gCenter()) < Math.PI / 2 - 0.02;
 const tp = ll => (vis(ll) ? `translate(${proj(ll)})` : 'translate(-99999,-99999)');
 const setT = (sel, llf) => { sel.attr('transform', d => tp(llf(d))); if (GLOBE) TREG.push([sel, llf]); return sel; };
 // 标注、标记的缩放：平面地图整组按 1 / K 缩放抵消放大；球面不缩放整组，字号随缩放略增
-const kS = () => (GLOBE ? 1 : 1 / K), kF = () => (GLOBE ? Math.min(1.8, Math.sqrt(K)) : 1 / Math.sqrt(K));
+// 势力名、古代地区名随放大略为变大，但到 FCAP 为止（相对初始视野），免得越放大越压住底下的城名与事件
+const FCAP = () => Math.max(1, Math.sqrt(HOME.k || 1)) * 1.25;
+const kS = () => (GLOBE ? 1 : 1 / K), kF = () => (GLOBE ? Math.min(1.8, Math.sqrt(K)) : Math.min(Math.sqrt(K), FCAP()) / K);
 let svg2 = null, cvBase = null, cvRel = null;
 if (GLOBE) {
   const mw = svg.node().parentNode; mw.classList.add('globe');
@@ -453,9 +455,9 @@ const provLbl = gLabels.append('g').selectAll('text').data(GEO.cn.features.filte
   .text(f => '今' + f.properties.n);
 const zhouLbl = gLabels.append('g').selectAll('text').data(ZHOU_LABELS).join('text')
   .attr('class', 'lbl zhou').attr('text-anchor', 'middle').call(setT, d => [d[1], d[2]]).text(d => d[0]);
-gLabels.append('g').selectAll('text').data(SEEDS.filter(s => HAS_LAND.has(byName.get(s.n)))).join('text')
+const junLbl = gLabels.append('g').selectAll('text').data(SEEDS.filter(s => HAS_LAND.has(byName.get(s.n)))).join('text')
   .attr('class', 'lbl jun-lbl').attr('text-anchor', 'middle').call(setT, d => [d.lon, d.lat]).attr('dy', 13).text(d => d.n);
-gLabels.append('g').selectAll('text').data(BASEMAP.countryLabels || []).join('text')
+const countryLbl = gLabels.append('g').selectAll('text').data(BASEMAP.countryLabels || []).join('text')
   .attr('class', 'lbl country-lbl').attr('text-anchor', 'middle').call(setT, d => [d[1], d[2]]).text(d => '今' + d[0]);
 
 const gCity = rootT.append('g');
@@ -478,6 +480,16 @@ const gEv = rootT.append('g');
 
 // ---------- zoom ----------
 let K = 1;
+// 图层：读者在页头「图层」菜单里选择显示哪些底图要素与哪几类文字，记在本机（localStorage yutu-layers），各合集、各卷通用。
+// 三个预设：简洁、标准（默认）、详尽。旧版单独记的线状图层开关（yutu-lines）沿用
+const LY_STD = { terrain: 1, modern: 1, zhou: 1, lines: 0, fac: 1, cap: 1, cityev: 1, cityo: 1, jun: 0, modname: 1, evlbl: 1 };
+const LY_PRE = { simple: { ...LY_STD, modern: 0, zhou: 0, cityo: 0, modname: 0 }, std: LY_STD, full: Object.fromEntries(Object.keys(LY_STD).map(k => [k, 1])) };
+const LY = { ...LY_STD };
+try {
+  const sv = JSON.parse(localStorage.getItem('yutu-layers') || 'null');
+  if (sv) for (const k in LY) { if (k in sv) LY[k] = sv[k] ? 1 : 0; }
+  else if (localStorage.getItem('yutu-lines') === '1') LY.lines = 1;
+} catch (e) {}
 // 初始视野：BOOK.view 给出若干经纬度点（本卷要看的地区的边缘，不是经纬度矩形的四角：圆锥投影下矩形四角比边的中点偏北，会把视野推向北方），
 // 缩放到恰好容纳它们（可以小于 1，用于需要看到漠北、西域的书）。按地图框实际的宽高比与底部图例遮住的高度来算，
 // 宽屏时左右多出的地方也用上，图例压住的那一条不算可见区域
@@ -547,14 +559,12 @@ const zoom = d3.zoom().scaleExtent([0.4, 9]).translateExtent(PAN)
     if (GLOBE) return globeZoom(e);
     root.attr('transform', e.transform); K = e.transform.k; hatch.attr('patternTransform', `scale(${1 / K})`);
     root.selectAll('.sc').attr('transform', `scale(${1 / K})`);
-    gFac.selectAll('text').attr('transform', d => `translate(${d.p}) scale(${1 / Math.sqrt(K)})`);
-    zhouLbl.style('font-size', `${15 / Math.sqrt(K)}px`);
-    provLbl.style('font-size', `${10 / K * 1.3}px`);
-    svg.classed('show-prov', K >= 1.8 && $('#tg-modern').checked);
+    gFac.selectAll('text').attr('transform', d => `translate(${d.p}) scale(${kF()})`);
+    labelSizes();
+    svg.classed('show-prov', K >= 1.8 && LY.modname);
     svg.classed('show-jun', K >= 2.4);
-    gLabels.selectAll('.jun-lbl').style('font-size', `${10 / K * 1.4}px`).attr('dy', 13 / K);
   })
-  .on('end', () => { placeLabels(); cityDeclutter(); });
+  .on('end', () => { facLabels(); placeLabels(); });
 svg.call(zoom).on('dblclick.zoom', null);
 $('#zin').onclick = () => (GLOBE ? globeTo({ k: GS.k * 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1.6));
 $('#zout').onclick = () => (GLOBE ? globeTo({ k: GS.k / 1.6 }) : svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
@@ -595,13 +605,11 @@ function reprojectNow() {
   gEv.selectAll('g.ev').attr('transform', d => tp(d.ll));
   pts = SEEDS.map(s => proj([s.lon, s.lat]));
   facLabels();
-  cityDeclutter();
   renderPersonPath();
-  zhouLbl.style('font-size', `${15 * Math.sqrt(K)}px`);
-  provLbl.style('font-size', '13px');
-  svgC.classed('show-prov', K >= 1.8 && $('#tg-modern').checked);
+  placeLabels();
+  labelSizes();
+  svgC.classed('show-prov', K >= 1.8 && LY.modname);
   svgC.classed('show-jun', K >= 2.4);
-  gLabels.selectAll('.jun-lbl').style('font-size', '14px').attr('dy', 13);
   drawGlobe();
 }
 // 画布：cvBase 海、经纬网、陆地、地形与海岸线（SVG 势力着色之下）；cvRel 地形明暗（势力着色之上、边界与标注之下）
@@ -794,7 +802,8 @@ function renderTerritory() {
 // 球面：只用朝向读者一面的种子点，整个势力都在背面时不标
 function facLabels() {
   const y = state.year, st = curSt(), T = curT();
-  const evPts = EVENTS.filter(e => e.y === y && EV_STEP[e.i] <= state.step && onLine(e) && vis(e.ll)).map(e => proj(e.ll));
+  const tz = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node()), zk = GLOBE ? 1 : K;
+  const evPts = EVENTS.filter(e => e.y === y && EV_STEP[e.i] <= state.step && onLine(e) && vis(e.ll)).map(e => tz.apply(proj(e.ll)));
   const groups = d3.group(st.map((f, i) => [f, i]).filter(([f, i]) => HAS_LAND.has(i) && !(typeof FACTIONS[f].hideLabel === 'function' ? FACTIONS[f].hideLabel(T) : FACTIONS[f].hideLabel)), d => d[0]);
   const labels = [];
   for (const [f, arr] of groups) {
@@ -803,9 +812,11 @@ function facLabels() {
     // 取最居中的郡，并避开当年事件标记
     const score = i => idx.reduce((s, j) => s + Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), 0);
     const ranked = idx.map(i => [i, score(i)]).sort((a, b) => a[1] - b[1]).map(d => d[0]);
-    const best = ranked.find(i => evPts.every(p => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]) > 45)) ?? ranked[0];
-    const n = arr.length;
-    labels.push({ f, p: [pts[best][0], pts[best][1] + 6], fs: Math.max(15, Math.min(40, 12 + Math.sqrt(n) * 3.6)), name: mapName(f, T) });
+    // 按当前缩放在屏幕上估出字的外框，外框（外扩 12 像素）里不能有当年事件的标记
+    const n = arr.length, fs = Math.max(15, Math.min(40, 12 + Math.sqrt(n) * 3.6)), name = mapName(f, T), px = fs * kF() * zk, hw = String(name).length * px / 2 + 12;
+    const clear = i => { const [x, yy] = tz.apply([pts[i][0], pts[i][1] + 6]); return evPts.every(p => p[0] < x - hw || p[0] > x + hw || p[1] < yy - px - 12 || p[1] > yy + px * 0.3 + 12); };
+    const best = ranked.find(clear) ?? ranked[0];
+    labels.push({ f, p: [pts[best][0], pts[best][1] + 6], fs, name });
   }
   gFac.selectAll('text').data(labels, d => d.f).join(
     en => en.append('text').attr('class', 'fac-lbl').style('opacity', 0).call(s => s.transition().duration(400).style('opacity', null)),
@@ -827,7 +838,7 @@ function LEGEND() {
   cityText.text(d => cityName(d, T));
   cityG.style('display', d => (cityName(d, T) ? null : 'none')).classed('cap', d => cityCap(d, T));
   cityDot.attr('r', d => (cityCap(d, T) ? 3.2 : 2.6));
-  cityDeclutter();
+  placeLabels();
 }
 // 城邑分级：都城为 0 级，本卷有事件落在附近（0.35°内）的为 1 级，其余为 2 级。
 // 2 级只在放大到 CITY_K2 以后显示；显示的城名按级别与都城优先、在屏幕上互相避让，挤不下的只留圆点
@@ -835,23 +846,62 @@ const CITY_K2 = 2.4;
 // 事件点在城邑 0.35° 以内算作该城有事件；经度差乘 cos(纬度)，高纬度不至于把东西方向的半径缩小
 const CITY_EV = CITIES.map(c => EVENTS.some(e => e.ll && Math.hypot((e.ll[0] - c.ll[0]) * Math.cos(c.ll[1] * Math.PI / 180), e.ll[1] - c.ll[1]) < 0.35));
 let syncGlobe = () => {};
-function cityDeclutter() {
-  // 球面模式下投影本身已含缩放旋转，不再叠 zoom 变换；转到背面的城邑不参与避让（正射投影会把背面点折到正面）
-  const T = curT(), t = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node()), boxes = [];
+// 地名的字号与描边：都按屏幕像素给定，换算成地图坐标（平面图除以缩放倍数 K；球面不缩放）
+function labelSizes() {
+  const z = GLOBE ? 1 : 1 / K, zf = GLOBE ? Math.min(1.8, Math.sqrt(K)) : Math.min(Math.sqrt(K), FCAP());
+  zhouLbl.style('font-size', `${15 * zf * z}px`).style('stroke-width', `${3 * z}px`);
+  provLbl.style('font-size', `${13 * z}px`).style('stroke-width', `${3 * z}px`);
+  countryLbl.style('font-size', `${12 * z}px`).style('stroke-width', `${3 * z}px`);
+  junLbl.style('font-size', `${14 * z}px`).style('stroke-width', `${3 * z}px`).attr('dy', 13 * z);
+}
+// 事件以外的地名统一避让（placeLabels 先放好势力名与当年事件，把占位 boxes 传进来）。先后：
+// 都城 > 有事件的城邑 > 古代地区名 > 其他城邑 > 地块名 > 今地名，碰到前面已放下的就隐去（城邑留圆点），悬停仍可查看。
+// 地块名与附近（1.5° 内）显示着的同名城邑、或同名势力名重复时不写。各类是否显示由图层菜单（LY）决定
+function declutterRest(boxes, t, facNames) {
+  const T = curT(), hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const rank = (d, i) => (cityCap(d, T) ? 0 : CITY_EV[i] ? 1 : 2);
-  const items = [];
+  const cities = [], shown = new Map();
   cityG.each(function (d, i) {
-    const r = rank(d, i), nm = cityName(d, T), on = !!nm && (r < 2 || K >= CITY_K2);
+    const r = rank(d, i), nm = cityName(d, T), on = !!nm && [LY.cap, LY.cityev, LY.cityo][r] && (r < 2 || K >= CITY_K2);
     this.style.display = on ? null : 'none';
-    if (on && vis(d.ll)) items.push({ el: this, r, nm, p: t.apply(proj(d.ll)) });
+    if (!on || !vis(d.ll)) return;
+    cities.push({ el: this, r, nm, p: t.apply(proj(d.ll)) });
+    if (!shown.has(nm)) shown.set(nm, []); shown.get(nm).push(d.ll);
   });
-  items.sort((a, b) => a.r - b.r || a.nm.length - b.nm.length);
-  for (const it of items) {
-    const [x, y] = it.p, w = it.nm.length * 11 + 6, b = [x + 3, y - 16, x + 3 + w, y];
-    const ok = !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  cities.sort((a, b) => a.r - b.r || a.nm.length - b.nm.length);
+  const placeCity = it => {
+    const [x, y] = it.p, w = it.nm.length * 11 + 6, b = [x + 3, y - 16, x + 3 + w, y], ok = !hit(b);
     if (ok) boxes.push(b);
-    d3.select(it.el).select('text').style('display', ok ? null : 'none');
-  }
+    it.el.lastChild.lastChild.style.display = ok ? null : 'none';
+  };
+  cities.filter(c => c.r < 2).forEach(placeCity);
+  const zpx = 15 * (GLOBE ? Math.min(1.8, Math.sqrt(K)) : Math.min(Math.sqrt(K), FCAP()));
+  zhouLbl.each(function (d) {
+    if (!LY.zhou) { this.style.display = null; return; }
+    const ll = [d[1], d[2]], [x, y] = t.apply(proj(ll)), w = d[0].length * zpx * 1.35, b = [x - w / 2, y - zpx * 0.85, x + w / 2, y + zpx * 0.2];
+    const ok = vis(ll) && !facNames.has(d[0]) && !hit(b);
+    if (ok) boxes.push(b);
+    this.style.display = ok ? null : 'none';
+  });
+  cities.filter(c => c.r === 2).forEach(placeCity);
+  const junOn = LY.jun && K >= 2.4;
+  junLbl.each(function (d) {
+    if (!junOn) { this.style.display = null; return; }
+    const ll = [d.lon, d.lat], [x, y] = t.apply(proj(ll)), w = d.n.length * 14, b = [x - w / 2, y + 1, x + w / 2, y + 16];
+    const dup = facNames.has(d.n) || (shown.get(d.n) || []).some(c => Math.hypot(c[0] - ll[0], c[1] - ll[1]) < 1.5);
+    const ok = vis(ll) && !dup && !hit(b);
+    if (ok) boxes.push(b);
+    this.style.display = ok ? null : 'none';
+  });
+  const modOne = (sel, px, on) => sel.each(function (d) {
+    if (!LY.modname || !on(this)) { this.style.display = null; return; }
+    const ll = d.cen || [d[1], d[2]], [x, y] = t.apply(proj(ll)), w = this.textContent.length * px * 1.15, b = [x - w / 2, y - px * 0.85, x + w / 2, y + px * 0.2];
+    const ok = vis(ll) && !hit(b);
+    if (ok) boxes.push(b);
+    this.style.display = ok ? null : 'none';
+  });
+  modOne(provLbl, 13, el => K >= 1.8 || el.classList.contains('always'));
+  modOne(countryLbl, 12, () => true);
 }
 
 // ---------- render: events ----------
@@ -891,11 +941,18 @@ function renderEvents() {
 function placeLabels() {
   const y = state.year, t = GLOBE ? d3.zoomIdentity : d3.zoomTransform(svg.node());
   const focus = !!state.person;
-  const boxes = [];
-  const items = gEv.selectAll('g.ev').filter(d => (focus || d.y === y || state.sel === d.i) && vis(d.ll)).data()
+  const boxes = [], facNames = new Set();
+  // 势力名最先占位（字的外框按字号估算：汉字约一字一个字号宽）
+  if (LY.fac) gFac.selectAll('text').each(d => {
+    const px = d.fs * kF() * (GLOBE ? 1 : K), [x, yy] = t.apply(d.p), w = d.name.length * px;
+    boxes.push([x - w / 2, yy - px * 0.85, x + w / 2, yy + px * 0.15]); facNames.add(d.name);
+  });
+  const cur = gEv.selectAll('g.ev').filter(d => (focus || d.y === y || state.sel === d.i) && vis(d.ll)).data();
+  // 事件标签图层关掉时（人物行迹模式除外）只给选中的事件写标签，其余只留标记
+  const items = cur.filter(d => focus || LY.evlbl || state.sel === d.i)
     .sort((a, b) => (b.i === state.sel) - (a.i === state.sel) || a.ll[0] - b.ll[0]);
   // markers themselves are obstacles
-  items.forEach(d => { const [x, yy] = t.apply(proj(d.ll)); boxes.push([x - 7, yy - 7, x + 7, yy + 7]); });
+  cur.forEach(d => { const [x, yy] = t.apply(proj(d.ll)); boxes.push([x - 7, yy - 7, x + 7, yy + 7]); });
   const pos = new Map();
   for (const d of items) {
     const [x, yy] = t.apply(proj(d.ll));
@@ -930,6 +987,7 @@ function placeLabels() {
     txt.attr('x', c[0]).attr('y', c[1]).attr('text-anchor', c[2]);
     txt.append('tspan').attr('class', 'yr').text(fmtYear(s0.y) + ' '); txt.append('tspan').text(s0.note + (d.items.length > 1 ? ' 等' : ''));
   });
+  declutterRest(boxes, t, facNames);
 }
 function renderPersonPath() {
   gPath.selectAll('*').remove();
@@ -1317,19 +1375,39 @@ function renderPerson(n) {
 }
 
 // ---------- toggles ----------
-const tg = (id, cls) => { const el = $(id); const f = () => { svgC.classed(cls, !el.checked); svgC.classed('show-prov', K >= 1.8 && $('#tg-modern').checked); if (GLOBE) reproject(); }; el.addEventListener('change', f); f(); };
 // 文化事件（文学、学术、宗教、艺术、科技）可以从地图与时间轴上隐去，只看战事、政事、外交；本卷没有文化事件时不显示这个开关
-// 线状图层：页头开关同时隐去图例里的线条一项；本卷没有线条时不显示开关。
-// 长城、运河、丝路等线条较醒目，默认不显示；读者打开或关上后记在本机，翻到其他卷时沿用
-// 窄屏的图例默认收起（见 page.html 的 .lg-tog）
-$('#lg-tog').addEventListener('click', () => { const o = $('#mapwrap').classList.toggle('lg-open'); $('#lg-tog').textContent = o ? '收起图例' : '图例'; $('#lg-tog').setAttribute('aria-expanded', o); });
-if (LINES.length) {
-  const el = $('#tg-lines'), f = () => { svgC.classed('hide-lines', !el.checked); $('#legend').classList.toggle('hide-lines', !el.checked); };
-  try { el.checked = localStorage.getItem('yutu-lines') === '1'; } catch (e) {}
-  el.addEventListener('change', () => { f(); try { localStorage.setItem('yutu-lines', el.checked ? '1' : '0'); } catch (e) {} }); f();
+// 图层菜单（LY 见上）：线状图层开关同时隐去图例里的线条一项；本卷没有线条时不显示该项
+function applyLayers(save) {
+  for (const k in LY) { const el = $('#tg-' + k); if (el) el.checked = !!LY[k]; }
+  for (const [k, c] of [['terrain', 'hide-terrain'], ['modern', 'hide-modern'], ['zhou', 'hide-zhou'], ['lines', 'hide-lines'], ['fac', 'hide-fac'], ['jun', 'hide-jun'], ['modname', 'hide-modname']]) svgC.classed(c, !LY[k]);
+  $('#legend').classList.toggle('hide-lines', !LY.lines);
+  svgC.classed('show-prov', K >= 1.8 && LY.modname);
+  document.querySelectorAll('#ly-menu [data-pre]').forEach(b => { const P = LY_PRE[b.dataset.pre], on = Object.keys(LY).every(k => !!LY[k] === !!P[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if (save) try { localStorage.setItem('yutu-layers', JSON.stringify(LY)); } catch (e) {}
+  if (GLOBE) reproject(); else placeLabels();
 }
-else $('#tg-lines').parentNode.hidden = true;
-tg('#tg-terrain', 'hide-terrain'); tg('#tg-modern', 'hide-modern'); tg('#tg-zhou', 'hide-zhou'); tg('#tg-city', 'hide-city');
+document.querySelectorAll('#ly-menu input[type=checkbox]').forEach(el => el.addEventListener('change', () => { LY[el.id.slice(3)] = el.checked ? 1 : 0; applyLayers(true); }));
+document.querySelectorAll('#ly-menu [data-pre]').forEach(b => b.addEventListener('click', () => { Object.assign(LY, LY_PRE[b.dataset.pre]); applyLayers(true); }));
+if (!LINES.length) $('#tg-lines').parentNode.hidden = true;
+{
+  const btn = $('#ly-btn'), menu = $('#ly-menu'), set = o => { menu.hidden = !o; btn.setAttribute('aria-expanded', o); };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(menu.hidden); });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+}
+applyLayers(false);
+// 图例可折叠：收起后只留一个「图例」按钮；读者的选择记在本机（yutu-legend），各合集通用。窄屏默认收起
+{
+  const mw = $('#mapwrap'), bt = $('#lg-tog');
+  let st = null; try { st = localStorage.getItem('yutu-legend'); } catch (e) {}
+  const set = (o, save) => {
+    mw.classList.toggle('lg-open', o); mw.classList.toggle('lg-closed', !o);
+    bt.textContent = o ? '收起图例 ▾' : '图例 ▸'; bt.setAttribute('aria-expanded', o);
+    if (save) try { localStorage.setItem('yutu-legend', o ? '1' : '0'); } catch (e) {}
+  };
+  set(st ? st === '1' : !matchMedia('(max-width: 860px)').matches, false);
+  bt.addEventListener('click', () => set(!mw.classList.contains('lg-open'), true));
+}
 $('#music').title = B.musicTitle || '原创合成的背景音';
 // 史事 / 文化 两条线的切换；读者手动选的线记在本机，翻到下一卷时沿用。
 // 打开另一条线上的事件、深链跳转时自动换线（quiet）只换当前页面，不改记下的选择
