@@ -131,7 +131,7 @@ const UNIT_OVERRIDES = { Sidhi: '达沙尔纳', Singrauli: '达沙尔纳', 'Balr
   Panchkula: '俱卢', Chandigarh: '俱卢', 'Sahibzada Ajit Singh Nagar': '俱卢', Sirsa: '俱卢', 'Fatehgarh Sahib': '俱卢', Sangrur: '俱卢', Mansa: '俱卢', Hanumangarh: '俱卢',
   Barkhan: '德拉', Nasirabad: '俾路支中', Karachi: '拉斯贝拉', Barguna: '三摩呾吒', Patuakhali: '三摩呾吒', Gazipur: '三摩呾吒', Mymensingh: '锡尔赫特',
   // 古都与要地所在的拼块
-  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Karakalpakstan': '马萨格泰', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗'
 };
 
 const q = (s, ref) => ({ ref, q: s });

@@ -41,12 +41,12 @@ function renderO() {
       return '<text x="' + x[3] + '" y="' + (x[4] + fs * 0.35) + '" font-size="' + fs + '"' + (fs > 30 ? ' class="big"' : '') + '>' + E(x[1]) + '</text>';
     }).join('');
     $('#ovy').textContent = fy(F.y) + ' 年';
-    $('#ovn').innerHTML = (F.rep ? '<span class="rep">' + (O.repLabel || '谭图{}总图之年').replace('{}', E(F.rep)) + '</span>' : '<span>卷末</span>') + '据卷' + CN(F.k + 1) + '《' + E(B[1]) + '》';
+    $('#ovn').innerHTML = (F.rep ? '<span class="rep">' + (O.repLabel || '谭图{}总图之年').replace('{}', E(F.rep)) + '</span>' : '<span>卷末</span>') + '据' + (B[3] || '卷' + CN(F.k + 1)) + '《' + E(B[1]) + '》';
     $('#ovgo').href = B[0] + '/index.html?y=' + F.y;
     $('#ovleg').innerHTML = F.f.map(x => x).sort((p, q) => q[5] - p[5]).slice(0, 14).map(x => '<span><i style="background:' + mix(land, x[0], 0.6) + '"></i>' + E(x[2]) + '</span>').join('');
     document.querySelectorAll('#ovrep button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
     const cx = X(F.y + 0.5); curL.setAttribute('x1', cx); curL.setAttribute('x2', cx);
-    try { history.replaceState(null, '', '#tab=overview&y=' + F.y + (F.rep ? '' : '&v=' + B[0])); } catch (err) {}
+    try { history.replaceState(null, '', '#tab=overview&y=' + F.y + '&v=' + B[0]); } catch (err) {}
     if (!keepScroll && (cx < strip.scrollLeft + 40 || cx > strip.scrollLeft + strip.clientWidth - 40)) strip.scrollLeft = cx - strip.clientWidth / 2;
   }
   rg.addEventListener('input', () => { stop(); draw(+rg.value); });

@@ -14,6 +14,8 @@ const ALIAS = eval('(' + rf('engine/globe.html').match(/const ALIAS = (\{[\s\S]*
 const canon = n => ALIAS[n] || n;
 // 底图栅格：每格记拼块序号（与 land.js、各卷 assign 同一拆法）与 nb 序号
 function fill(grid, polys, val) {
+  // 跨过 180° 经线、写成经度大于 180 的拼块（大洋洲底图 dayang 东经 180° 以东诸岛）：平移 360° 再填一遍
+  if (polys.some(p => p.some(r => r.some(c => c[0] > 180)))) fill(grid, polys.map(p => p.map(r => r.map(c => [c[0] - 360, c[1]]))), val);
   for (const p of polys) {
     const edges = []; let y0 = 1e9, y1 = -1e9;
     for (const r of p) for (let i = 0; i + 1 < r.length; i++) { edges.push([r[i], r[i + 1]]); y0 = Math.min(y0, r[i][1]); y1 = Math.max(y1, r[i][1]); }

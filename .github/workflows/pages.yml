@@ -75,8 +75,16 @@ jobs:
       - run: YUTU_SERIES=series/nanyang node tools/smoke.js
       - run: YUTU_SERIES=series/nanyang node tools/adjcolor.js --ci
       - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/nanyang/index.html
+      # 非洲舆图（撒哈拉以南非洲、尼罗河谷与阿拉伯半岛南部，series/feizhou）：检查、构建到 dist/series/feizhou/，发布在 /feizhou/
+      - run: YUTU_SERIES=series/feizhou sh tools/check.sh
+      - run: YUTU_SERIES=series/feizhou node build-series.mjs
+      - run: YUTU_SERIES=series/feizhou node tools/smoke.js
+      - run: YUTU_SERIES=series/feizhou node tools/adjcolor.js --ci
+      - run: sed -i '1i <!doctype html>\n<html lang="zh-CN">' dist/series/feizhou/index.html
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
+      # 地球页引用的各合集都要构建出来（globe.json 的 site 下有 data/events.json），地球页本身与数据也要在
+      - run: node -e 'const G=require("./globe.json"),fs=require("fs");const miss=G.series.map(S=>"dist/series/"+S.site.replace(/^\.\//,"")+"data/events.json").concat(["dist/series/globe/index.html","dist/series/globe/globe-data.json"]).filter(f=>!fs.existsSync(f));if(miss.length){console.error("缺少："+miss.join(" "));process.exit(1)}'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/series

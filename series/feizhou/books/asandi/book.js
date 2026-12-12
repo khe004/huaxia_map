@@ -4,9 +4,9 @@
 
 const T = (y, mo) => Math.floor((y + (mo - 1) / 12 - 0.0005) * 1000) / 1000;
 
-function fzYear1(y) {
-  const a = y < 1717 ? '奥塞·图图' : y < 1750 ? '奥波库·瓦雷' : y < 1764 ? '库西·奥布多姆' : y < 1777 ? '奥塞·夸多' : '奥塞·夸梅';
-  const d = y < 1718 ? '阿卡巴与阿加加之前' : y < 1740 ? '阿加加' : y < 1774 ? '特格贝苏' : '克彭格拉与阿冈戈洛';
+function fzYear1(y, t = y) {
+  const a = t < 1717 ? '奥塞·图图' : t < 1750 ? '奥波库·瓦雷' : t < 1764 ? '库西·奥布多姆' : t < 1777 ? '奥塞·夸多' : '奥塞·夸梅';
+  const d = t < 1716 ? '阿卡巴' : t < 1740 ? '阿加加' : t < 1774 ? '特格贝苏' : '克彭格拉与阿冈戈洛';
   return [{ d: '', s: `阿散蒂 · ${a}` }, { d: '', s: `达荷美 · ${d}` }];
 }
 
@@ -35,7 +35,7 @@ const BOOK = {
     legendNote: '地区按后世的河谷、高原、海岸与绿洲大致划分，由今天的区县归入最近的中心拼合而成，边界为近似。撒哈拉以南的国家范围大多只能大致推断；未着色处是缺少材料之地，并非无人居住。',
     order: ['埃及', '努比亚', '苏丹中部', '科尔多凡与达尔富尔', '南苏丹', '埃塞俄比亚', '非洲之角', '东非沿海', '东非内陆', '大湖地区', '刚果河下游', '刚果盆地', '加丹加与开赛', '喀麦隆与加蓬', '乍得湖', '豪萨与尼日利亚北部', '尼日利亚南部', '尼日尔河中游', '塞内冈比亚', '撒哈拉西部', '上几内亚', '黄金海岸与贝宁湾', '安哥拉', '赞比亚', '赞比西河下游与马拉维', '津巴布韦', '博茨瓦纳与纳米比亚', '南非', '马达加斯加与诸岛', '阿拉伯南部', '马格里布', '利比亚', '大西洋诸岛'],
   },
-  calendar: { ganzhi: false, label: y => fzYear1(y) },
+  calendar: { ganzhi: false, label: (y, t) => fzYear1(y, t) },
   source: {
     type: 'sections', heading: '依据',
     titles: {
@@ -167,7 +167,7 @@ const FACTIONS = {
 
 
 // 拼块默认归最近的种子点；个别拼块在这里指定
-const UNIT_OVERRIDES = { 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
+const UNIT_OVERRIDES = { 'Assoungha': '阿贝歇', 'Misratah': '米苏拉塔', 'Al Butnan': '托布鲁克', 'Musina': '马蓬古布韦',
   // 河流两岸：按所在一岸的种子点归属
   'Hurghada 1': '东部沙漠', 'Marsa Alam': '贝雷尼凯', 'Dongola 27.60,18.60': '达尔富尔北部', 'Dongola 28.80,19.20': '塞代因加', 'Delgo 29.40,19.20': '塞代因加', 'Shendam': '拉菲亚',
   'Zemam Out (Al Buhayrah)': '孟菲斯', 'Gebrat Al Sheikh': '索德里', 'Al Butanah': '加达里夫', 'Atbara 33.00,17.40': '拜尤达', 'Chigubo': '曼贾卡泽', 'Ansongo -1.00,15.00': '布雷姆', 'Dangura': '罗赛雷斯', 'Owan East': '贝宁城', 'Esan South-East': '贝宁城', 'Tondikiwindi': '梅纳卡', 'Gourma-Rharous -4.00,15.00': '杜恩扎', 'Baw': '阿索萨', 'Mangai': '基奎特', 'Lubao': '孔戈洛', 'Kabambare': '卡松戈', 'Wase': '包奇', 'Sekyere Afram Plains North': '库马西', 'Song': '比乌', 'Bilene': '马普托', 'Yumbi': '伊农戈', 'Djolu': '博恩代', 'Kindu': '洛科莱', 'Akoko-Edo': '卡巴', 'Mulobezi': '卡奥马' };

@@ -63,7 +63,7 @@ export function overview(S, r, rd = r) {
   // 同一年的卷末帧与总图帧并存时只留总图帧（几套底图的合集只在同一卷时去掉，别卷的卷末帧画的是另一片地方）
   const out = frames.filter((f, i) => !(!f.rep && frames.some(g => g !== f && g.rep && g.y === f.y && (!multi || g.k === f.k))));
   const G = gOf(S.basemap || 'china');
-  const o = { w: G.w, h: G.h, units: G.units, nb: G.nb, frames: out, books: vols.map(V => [V.id, V.X.BOOK.brand, V.X.BOOK.range]) };
+  const o = { w: G.w, h: G.h, units: G.units, nb: G.nb, frames: out, books: vols.map(V => { const m = /^附卷[一二三四五六七八九十]+/.exec(((S.books || []).find(b => b.id === V.id) || {}).era || ''); return m ? [V.id, V.X.BOOK.brand, V.X.BOOK.range, m[0]] : [V.id, V.X.BOOK.brand, V.X.BOOK.range]; }) };
   if (multi) { delete o.units; delete o.nb; o.maps = Object.fromEntries(Object.entries(GS).map(([k, g]) => [k, { units: g.units, nb: g.nb, vb: (S.overviewVb || {})[k] || g.vb || '-170 -110 1250 990' }])); }
   // 华夏舆图沿用原有的默认值，不写进数据（目录页产物不变）
   if (S.repLabel) o.repLabel = S.repLabel;
@@ -78,6 +78,10 @@ export function overview(S, r, rd = r) {
 export function dynasties(rd) {
   const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c);
   // 类别：p 时期在最上，其余按 z、n、b、x 与各合集自定的类别（如西域的 o、s，东北亚的 k、j）首次出现的顺序
+  // 按卷分段写的同一政权（同名、同类、首尾相接、未注卷）合成一条，免得一个政权被切成几段、泳道暴涨
+  const D = [];
+  for (const d of c.D) { const m = d[3] !== 'p' && !d[4] && D.find(x => x[0] === d[0] && x[3] === d[3] && !x[4] && x[2] === d[1]); if (m) m[2] = d[2]; else D.push(d.slice()); }
+  c.D = D;
   const order = [...new Set(['p', 'z', 'n', 'b', 'x', ...c.D.map(d => d[3])])], rows = [];
   for (const g of order) {
     const lanes = [];

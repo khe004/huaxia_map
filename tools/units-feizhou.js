@@ -121,11 +121,12 @@ for (const { g, cn, target, keep, lvl, a3, extra, ne1, split } of jobs) {
     const tg = (typeof target === 'function' ? target(s, cc) : target) * 0.6, k = tg ? Math.max(1, Math.round(tot / tg)) : arr.length;
     const as = k >= arr.length ? arr.map((_, j) => j) : kmeans(arr, k);
     const groups = {}; arr.forEach((it, j) => (groups[as[j]] = groups[as[j]] || []).push(it));
-    for (const [gi, g] of Object.entries(groups)) {
-      const w = g.reduce((a, b) => a + b.area, 0), cx = [g.reduce((a, b) => a + b.c[0] * b.area, 0) / w, g.reduce((a, b) => a + b.c[1] * b.area, 0) / w];
-      const ctr = g.reduce((a, b) => (dist2(a.c, cx) <= dist2(b.c, cx) ? a : b));
+    // 组内的区叫 grp，不要遮蔽外层的国家代号 g：拼块编号要带国家前缀，否则不同国家同名一级区（Northern、Eastern……）的同号组会在 dissolve2 时并成一块
+    for (const [gi, grp] of Object.entries(groups)) {
+      const w = grp.reduce((a, b) => a + b.area, 0), cx = [grp.reduce((a, b) => a + b.c[0] * b.area, 0) / w, grp.reduce((a, b) => a + b.c[1] * b.area, 0) / w];
+      const ctr = grp.reduce((a, b) => (dist2(a.c, cx) <= dist2(b.c, cx) ? a : b));
       const id = `gb-${g || a3}-${s}-${gi}`;
-      for (const it of g) units.push({ type: 'Feature', properties: { n: ctr.n, p: cn, s, g: id }, geometry: it.f.geometry });
+      for (const it of grp) units.push({ type: 'Feature', properties: { n: ctr.n, p: cn, s, g: id }, geometry: it.f.geometry });
       nu++;
     }
   }
@@ -161,7 +162,7 @@ console.log('原始拼块', units.length, '· 范围外', nb.length);
 execFileSync(MS, ['-i', path.join(T, 'all.json'), 'snap', 'snap-interval=0.0002', '-clip', 'bbox=' + BIG.join(','),
   '-dissolve2', 'g', 'copy-fields=n,p,s,k',
   '-clean', 'gap-fill-area=0.004', 'snap-interval=0.0002',
-  '-simplify', 'weighted', 'percentage=' + (process.env.XY_SIMPLIFY || '6%'), 'keep-shapes',
+  '-simplify', 'weighted', 'percentage=' + (process.env.FZ_SIMPLIFY || '6%'), 'keep-shapes',
   '-clean',
   '-filter-slivers', 'min-area=0.00005',
   '-each', 'delete g',

@@ -110,15 +110,16 @@ function cnNum(n) {
 }
 // 年号：BOOK.calendar.eras / spans（[起年, 年号, 起年记作第几年]，第三项缺省为 1，用于不立年号、以帝号接续纪年的“明帝二年”）；也可以直接给 BOOK.calendar.label(y) 返回 [{d, s}]
 // 唐天宝三载至至德三载（744–758）称“载”：BOOK.calendar.zai = [744, 758]（各家都写“载”），或 { 唐: [744, 758] }（只有这一家）
-function eras(y) { return erasFor(B.calendar || {}, y); }
+function eras(y, t) { return erasFor(B.calendar || {}, y, t); }
 // 干支：按天文纪年（公元前 1 年 = 0 年）推算；BOOK.calendar.ganzhi = false 时不用（西方各卷）
 function ganzhi(y) { if (APPROX(y) || (B.calendar || {}).ganzhi === false) return ''; const a = y < 0 ? y + 1 : y; const i = ((a - 4) % 60 + 60) % 60; return '甲乙丙丁戊己庚辛壬癸'[i % 10] + '子丑寅卯辰巳午未申酉戌亥'[i % 12]; }
 function phaseOf(y) { return PHASES.find(p => y >= p[0] && y <= p[1]) || [y, y, '']; }
 /*CAL*/
 // 时间轴与年份标题只列 BOOK.calendar.axis 中的几家（五代十国并存的年号太多）；事件详情仍按家补全
-function eraLine(y, sep = ' · ') { const ax = (B.calendar || {}).axis, es = eras(y).filter(x => !ax || ax.includes(x.d)); return !es.length ? '' : es.length === 1 ? es[0].s : es.map(eraFmt).join(sep); }
+function eraLine(y, sep = ' · ', t) { const ax = (B.calendar || {}).axis, es = eras(y, t).filter(x => !ax || ax.includes(x.d)); return !es.length ? '' : es.length === 1 ? es[0].s : es.map(eraFmt).join(sep); }
 const calLine = e => calText(e, B.calendar || {}, B.range, eras);
-const yearLine = (y, sep = ' · ') => [ganzhi(y) && ganzhi(y) + '年', eraLine(y, sep)].filter(Boolean).join(sep);
+// t：当前一步的时间（年中换届、改元的 calendar.label 按它取），时间轴与年份标题传 STEPS[state.step].t
+const yearLine = (y, sep = ' · ', t) => [ganzhi(y) && ganzhi(y) + '年', eraLine(y, sep, t)].filter(Boolean).join(sep);
 const fName = (f, y) => FACTIONS[f].name(y);
 // 所属：FACTIONS[f].realm（字符串或 t => 字符串）。同一所属的势力之间只画细边界，图例和面板按 BOOK.realms 分组
 const realmOf = (f, t) => { const r = FACTIONS[f] && FACTIONS[f].realm; return (typeof r === 'function' ? r(t) : r) || null; };
@@ -1002,6 +1003,8 @@ function overlapNote(a, b) {
   if (!a || !b || !a.last || !b.first) return '';
   const [y0, m0] = b.first, [y1, m1] = a.last;
   if (y1 + (m1 - 1) / 12 <= y0 + (m0 - 1) / 12) return '';
+  // 后卷整个早于前卷的开头（南洋卷十三之后的大洋洲附卷一 1768–1850）：两段并不相交，不算重叠
+  if (b.last && a.first && b.last[0] + (b.last[1] - 1) / 12 <= a.first[0] + (a.first[1] - 1) / 12) return '';
   return `在 ${ovSpan(b, a)} 重叠，两卷各从不同的线索叙述`;
 }
 function ovSpan(b, a) {
@@ -1086,7 +1089,7 @@ function renderStamp() {
   const y = state.year;
   const ev = STEPS[state.step].ev != null && onLine(EVENTS[STEPS[state.step].ev]) ? STEPS[state.step].ev : null;
   const ph = phaseOf(y)[2];
-  $('#stamp').innerHTML = `<div class="big">${fmtYear(y)}<small>年</small></div><div class="era">${yearLine(y)}</div>${ev != null ? `<div class="now">▸ ${EVENTS[ev].t}</div>` : ''}${ph ? `<div class="phase">${ph}</div>` : ''}`;
+  $('#stamp').innerHTML = `<div class="big">${fmtYear(y)}<small>年</small></div><div class="era">${yearLine(y, ' · ', STEPS[state.step].t)}</div>${ev != null ? `<div class="now">▸ ${EVENTS[ev].t}</div>` : ''}${ph ? `<div class="phase">${ph}</div>` : ''}`;
 }
 
 // ---------- panel ----------
@@ -1188,7 +1191,7 @@ function renderYear() {
     evHtml = `<div class="empty">本年没有收录大事。地图上的灰点是此前发生过的事件。</div><div class="pnav">${pv != null ? `<button class="btn" data-year="${pv}">‹ ${fmtYear(pv)} 年</button>` : '<span></span>'}${nx != null ? `<button class="btn" data-year="${nx}">${fmtYear(nx)} 年 ›</button>` : ''}</div>`;
   }
   pbody.innerHTML = `
-    <div class="yhead"><div class="n">${fmtYear(y)}</div><div class="e">${yearLine(y, '<br>')}</div></div>
+    <div class="yhead"><div class="n">${fmtYear(y)}</div><div class="e">${yearLine(y, '<br>', STEPS[state.step].y === y ? STEPS[state.step].t : undefined)}</div></div>
     <h3>本年大事 <span>${evs.length || ''}</span></h3>${evHtml}
     <h3>势力 <span>按所据${B.regions?.unit || '地'}数</span></h3>
     <div class="bars">${groupByRealm(counts, curT()).map(([rn, sum, fs]) => (rn ? `<div class="bargrp">${rn}<span>${sum}</span></div>` : '') + fs.map(([f, c]) => `<div class="bar"><span>${fName(f, curT())}</span><div class="track2"><div style="width:${c / max * 100}%;background:${fColor(f)}"></div></div><span class="c">${c}</span></div>`).join('')).join('')}</div>
