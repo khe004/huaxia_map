@@ -1,4 +1,4 @@
-// 生成西域舆图底图包的陆地拼块 basemaps/dongbeiya/units.topo.json。
+// 生成西域舆图底图包的陆地拼块 basemaps/xiyu/units.topo.json。
 // 用法：node tools/units-xiyu.js <数据目录>（在 tools/ 下 npm i 之后）
 // 数据目录里放：
 //   ne_10m_admin_1_states_provinces.geojson、ne_10m_admin_0_countries.geojson   Natural Earth 1:1000 万（https://github.com/nvkelso/natural-earth-vector）

@@ -131,7 +131,7 @@ console.log('原始拼块', units.length, '· 范围外', nb.length);
 execFileSync(MS, ['-i', path.join(T, 'all.json'), 'snap', 'snap-interval=0.0002', '-clip', 'bbox=' + BIG.join(','),
   '-dissolve2', 'g', 'copy-fields=n,p,s,k',
   '-clean', 'gap-fill-area=0.004', 'snap-interval=0.0002',
-  '-simplify', 'weighted', 'percentage=' + (process.env.XY_SIMPLIFY || '6%'), 'keep-shapes',
+  '-simplify', 'weighted', 'percentage=' + (process.env.NY_SIMPLIFY || '6%'), 'keep-shapes',
   '-clean',
   '-filter-slivers', 'min-area=0.00005',
   '-each', 'delete g',

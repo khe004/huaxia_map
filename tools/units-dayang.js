@@ -140,12 +140,12 @@ for (const u of units) u.properties.n = label[u.properties.g];
 
 { const cc = {}; for (const u of units) cc[u.properties.p] = (cc[u.properties.p] || 0) + 1; if (process.env.DY_DEBUG) console.log(cc); }
 const all = { type: 'FeatureCollection', features: [...units.map(f => ({ ...f, properties: { ...f.properties, k: 'u' } })), ...nb.map(f => ({ ...f, properties: { ...f.properties, k: 'nb' } }))] };
-fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all)); if (process.env.DY_DEBUG) fs.writeFileSync('/tmp/claude-0/dy/all.json', JSON.stringify(all));
+fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all)); if (process.env.DY_DEBUG) fs.writeFileSync(process.env.DY_DEBUG, JSON.stringify(all));
 console.log('原始拼块', units.length, '· 范围外', nb.length);
 execFileSync(MS, ['-i', path.join(T, 'all.json'), 'snap', 'snap-interval=0.0002', '-clip', 'bbox=' + BIG.join(','),
   '-dissolve2', 'g', 'copy-fields=n,p,s,k,c',
   '-clean', 'gap-fill-area=0.004', 'snap-interval=0.0002',
-  '-simplify', 'weighted', 'percentage=' + (process.env.XY_SIMPLIFY || '6%'), 'keep-shapes',
+  '-simplify', 'weighted', 'percentage=' + (process.env.DY_SIMPLIFY || '6%'), 'keep-shapes',
   '-clean',
   '-filter-slivers', 'min-area=0.00005',
   '-each', 'delete g',

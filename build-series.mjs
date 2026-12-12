@@ -39,11 +39,13 @@ const [CALTEXT, ERASFOR] = (() => { const c = {}; vm.createContext(c); vm.runInC
 const rows = S.books.map((b, i) => {
   execFileSync(process.execPath, [new URL('./build.mjs', import.meta.url).pathname, b.id, '--series'], { stdio: 'inherit' });
   const c = {}; vm.createContext(c);
-  vm.runInContext(rd(`./books/${b.id}/book.js`) + '\n;this.__ = { BOOK, EVENTS, PEOPLE_RAW, FACTIONS, SNAPSHOTS, SEEDS_RAW };', c);
-  const { BOOK, EVENTS, PEOPLE_RAW, FACTIONS, SNAPSHOTS, SEEDS_RAW } = c.__;
+  vm.runInContext(rd(`./books/${b.id}/book.js`) + '\n;this.__ = { BOOK, EVENTS, PEOPLE_RAW, FACTIONS, SNAPSHOTS, SEEDS_RAW, CITIES: typeof CITIES === "undefined" ? [] : CITIES };', c);
+  const { BOOK, EVENTS, PEOPLE_RAW, FACTIONS, SNAPSHOTS, SEEDS_RAW, CITIES } = c.__;
+  // 没写今地名（e.m）的事件：与引擎 app.js 同样从 CITIES 的说明里取“今…”，取不到就留空，免得检索里显示“（null）”
+  EVENTS.forEach(e => { if (e.m == null) { const ct = CITIES.find(x => x.n.some(n => n[1] === e.p)), mm = ct && ct.m && ct.m.match(/今[^，；。]*/); e.m = mm ? mm[0] : ''; } });
   // 王年、年号纪年：与引擎 eras() 同一算法（BOOK.calendar.label 或 eras/spans），事件没写 cal 时也能按纪年检索
   const CAL = BOOK.calendar || {};
-  const erasOf = y => ERASFOR(CAL, y);
+  const erasOf = (y, t) => ERASFOR(CAL, y, t);
   const calOf = e => CALTEXT(e, CAL, BOOK.range, erasOf);
   IDX.books.push([b.id, BOOK.brand, BOOK.approxBefore ?? null]);
   const evOf = new Map(), postOf = new Map();
@@ -215,7 +217,7 @@ function run() {
       + '<span class="s">' + mk(snip(p.bio, terms), terms) + '</span><span class="m">' + p.bk.map(b => { const [k, f] = b; return '<a class="vb" href="' + pHref(p.n, k) + '" title="' + esc(B[k][1]) + ' · ' + esc(f) + ' · ' + evCnt(b) + '">' + vol(k) + ' ' + esc(B[k][1]) + '</a>'; }).join('') + '</span></div>'; }).join('')
     + '</div>' + (ps.length > lp ? '<button class="more" data-more="p">显示全部 ' + ps.length + ' 位 ›</button>' : '') + '</div>';
   if (es.length) he = '<div><h2><span>事件</span></h2><div class="rl">' + es.slice(0, lim.e).map(e => '<a class="hit" href="' + evHref(e) + '"><span class="y">' + fy(e.y, e.k) + '</span><span class="t"><i class="k ' + e.kind + '"></i>' + mk(e.t, terms) + '</span>'
-      + '<span class="s">' + mk(snip(e.d, terms), terms) + '</span><span class="m"><span>' + vol(e.k) + '《' + esc(B[e.k][1]) + '》</span><span>' + mk(e.p + '（' + e.m + '）', terms) + '</span>' + (e.cal ? '<span>' + mk(e.cal, terms) + '</span>' : '') + '<span>' + KN[e.kind] + '</span>' + (e.who ? '<span>' + mk(e.who.length > 40 ? e.who.slice(0, 40) + '…' : e.who, terms) + '</span>' : '') + '</span></a>').join('')
+      + '<span class="s">' + mk(snip(e.d, terms), terms) + '</span><span class="m"><span>' + vol(e.k) + '《' + esc(B[e.k][1]) + '》</span><span>' + mk(e.m ? e.p + '（' + e.m + '）' : e.p, terms) + '</span>' + (e.cal ? '<span>' + mk(e.cal, terms) + '</span>' : '') + '<span>' + KN[e.kind] + '</span>' + (e.who ? '<span>' + mk(e.who.length > 40 ? e.who.slice(0, 40) + '…' : e.who, terms) + '</span>' : '') + '</span></a>').join('')
     + '</div>' + (es.length > lim.e ? '<button class="more" data-more="e">显示全部 ' + es.length + ' 个 ›</button>' : '') + '</div>';
   const h = evFirst ? he + hp : hp + he;
   res.innerHTML = h || '<p class="empty">没有找到“' + esc(raw) + '”。${S.emptyHint || '可以换个写法，如人名、字、古地名、今地名或年号。'}</p>';
@@ -249,6 +251,8 @@ const ABOUT = (() => { const L = JSON.parse(process.env.YUTU_SERIES && existsSyn
   return (existsSync(new URL('./about.html', ROOT)) && process.env.YUTU_SERIES ? rd('./about.html') : r('./engine/about.html')).replace(/<!--[\s\S]*?-->\n?/, '').replace('{{books}}', cn(S.books.length)).replace('{{q_all}}', q).replace('{{q_found}}', f).replace('{{q_miss}}', q - f); })();
 // 目录页“总览”：历代疆域总览与朝代条带（engine/overview.mjs）
 const OV = overview(S, r, rd), DY = dynasties(rd);
+// 条带类别 p z n b x 之外，各合集自定的类别（非洲 e w、东北亚 k j、西域 o s、南洋 m i 等）按出现顺序配色，免得没有 --g 而画成纯黑
+const DY_CSS = [...new Set(DY.rows.map(x => x[3]))].filter(g => !'pznbx'.includes(g)).map((g, i) => `.ovstrip .db.${g} { --g: ${['#a0522d', '#2e7d6b', '#8a6d1f', '#9c3d6b', '#4a7a9c'][i % 5]}; }`).join(' ');
 // 总览图右下角注明投影（与各卷底图同一投影）
 const OV_PJ = { miller: '米勒投影', mercator: '墨卡托投影', equirectangular: '等距圆柱投影', conicEqualArea: '等积圆锥投影', conicConformal: '兰伯特等角圆锥投影', equalEarth: '等地球投影' }[JSON.parse(r(`./basemaps/${S.basemap || 'china'}/basemap.json`)).projection?.type] || '';
 const html = `<meta charset="utf-8">
@@ -342,7 +346,7 @@ li.era-start:not(:first-child) { margin-top: 14px; }
 .ovstrip .db rect { fill: var(--g); opacity: .85; }
 .ovstrip .db:hover rect { opacity: 1; }
 .ovstrip .db text { font-size: 11.5px; fill: #fff; text-anchor: middle; pointer-events: none; font-weight: 500; }
-.ovstrip .db.p { --g: var(--muted); } .ovstrip .db.z { --g: var(--seal); } .ovstrip .db.n { --g: var(--dip); } .ovstrip .db.b { --g: #3c5aa6; } .ovstrip .db.x { --g: #7a4fa8; }
+.ovstrip .db.p { --g: var(--muted); } .ovstrip .db.z { --g: var(--seal); } .ovstrip .db.n { --g: var(--dip); } .ovstrip .db.b { --g: #3c5aa6; } .ovstrip .db.x { --g: #7a4fa8; } ${DY_CSS}
 .ovstrip .cur { stroke: var(--hl); stroke-width: 2; }
 @media (max-width: 640px) { .ov .ovhead a { margin-left: 0; } }
 .vols ol { margin-top: 0; }

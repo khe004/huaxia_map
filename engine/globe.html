@@ -211,7 +211,8 @@ const CONF = {{CONF}};
     for (let j = 0; j < v.snaps.length; j++) { const [ts, set] = v.snaps[j]; if (j > 0 && ts > t + 1e-9) break; for (const f in set) for (const i of set[f]) cur[i] = f; }
     return cur;
   }
-  const covers = (v, y) => y >= Math.floor(v.t0) && y <= Math.floor(v.t1);
+  // 卷覆盖的年份：BOOK.range 与首末事件的并（y0、y1；旧数据没有时按首末事件）
+  const covers = (v, y) => y >= (v.y0 ?? Math.floor(v.t0)) && y <= (v.y1 ?? Math.floor(v.t1));
 
   // —— 颜色
   const css = () => getComputedStyle(document.documentElement);
@@ -246,7 +247,7 @@ const CONF = {{CONF}};
     for (const q of geoms(g)) if (q && q.coordinates) walk(q.coordinates);
     const n = Math.hypot(x, y, z); let cap = null;
     if (pts.length && n > 1e-9) { const c = [x / n, y / n, z / n]; let m = 1; for (const v of pts) m = Math.min(m, v[0] * c[0] + v[1] * c[1] + v[2] * c[2]);
-      const r = Math.acos(Math.max(-1, Math.min(1, m))) + 1e-4; if (r < 80 * Math.PI / 180) cap = { c, r, ll: [Math.atan2(c[1], c[0]) * 180 / Math.PI, Math.asin(c[2]) * 180 / Math.PI], ch: 2 * Math.sin(r / 2) }; }
+      const r = Math.acos(Math.max(-1, Math.min(1, m))) + 1e-4; if (r < 80 * Math.PI / 180) cap = { c, r, ll: [Math.atan2(c[1], c[0]) * 180 / Math.PI, Math.asin(Math.max(-1, Math.min(1, c[2]))) * 180 / Math.PI], ch: 2 * Math.sin(r / 2) }; }
     return (g.__cap = cap);
   };
   // 每帧的视向（焦点的单位向量），draw 开头设定
@@ -408,12 +409,13 @@ const CONF = {{CONF}};
   // —— 年份、焦点与选卷
   const focus = () => [-rot[0], -rot[1]];
   const dist = (a, b) => d3.geoDistance(a, b) * 180 / Math.PI;
-  // 选卷：焦点落在卷的覆盖范围（着色拼块所在的 5° 格）内的卷优先，其中地域半径小的专卷优先于全球卷；都不覆盖时取地域中心最近的卷
+  // 选卷：焦点落在卷的覆盖范围（着色拼块所在的 5° 格）内的卷优先，其中焦点相对靠近卷中心的优先；都不覆盖时取地域中心最近的卷
   // 远距提示：焦点不在这一卷的覆盖格内，且离卷的中心超过 45°
   const isFar = () => !!active && !V[active.vi].G.has(cellOf(focus())) && active.d > 45;
   const cellOf = f => { const y = Math.floor((f[1] + 90) / 5), x = Math.floor((((f[0] + 180) % 360 + 360) % 360) / 5); return Math.min(35, Math.max(0, y)) * 72 + x; };
   function score(v, f, y) { const span = Math.max(1, v.t1 - v.t0), mid = Math.min(y - v.t0, v.t1 - y) / span, r = Math.max(8, v.r || 20), d = dist(f, v.c);
-    return (v.G.has(cellOf(f)) ? r / 4 + Math.min(10, d * 10 / r) : 60 + d) - 5 * Math.max(0, mid); }
+    // 覆盖焦点的卷按“焦点离卷中心有多远（以卷的地域半径为单位）”比，半径只作小幅加权：半径小的边缘附带区不再抢走主场卷（1300 年德黑兰归西方、拉萨归华夏）
+    return (v.G.has(cellOf(f)) ? 15 * d / r + r / 10 : 60 + d) - 5 * Math.max(0, mid); }
   let picks = [];
   function choose() {
     const f = focus();
@@ -421,7 +423,7 @@ const CONF = {{CONF}};
     const cand = picks.filter(Boolean).sort((a, b) => a.s - b.s);
     if (!cand.length) { active = null; return; }
     let next = cand[0];
-    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - next.s < 4) next = keep; }
+    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - next.s < 2) next = keep; }
     active = next;
   }
 
@@ -471,7 +473,7 @@ const CONF = {{CONF}};
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
     const tok = ++want, miss = order.filter(o => !isLoaded(o.vi));
     if (miss.length) {
-      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); } }, () => {});
+      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); } }, e => console.warn('疆域数据没有载入', e));
       return false;
     }
     layers = order.map(o => layerFor(o.vi));
@@ -564,6 +566,8 @@ const CONF = {{CONF}};
       for (const [col, P] of L.P.fills) fillU(col, P);
     }
     const shown = new Set(layers.map(L => L.bmi));
+    // 河湖的圆头圆角只在这里用：save/restore 免得留到下一帧的 fillU 描边（resize 会重置、地形图载入后的 draw 不会，结果随载入顺序不同）
+    c2.save();
     for (const bi of shown) {
       const w = WATER[bi];
       c2.beginPath(); emitAll(c2, w.lakes); c2.fillStyle = C.lake; c2.fill();
@@ -571,6 +575,7 @@ const CONF = {{CONF}};
       if (k >= 2.2) { c2.beginPath(); emitAll(c2, w.small); c2.lineWidth = Math.min(1.1, 0.25 * k); c2.globalAlpha = 0.75; c2.stroke(); c2.globalAlpha = 1; }
       c2.beginPath(); emitAll(c2, w.big); c2.lineWidth = Math.min(2, 0.45 + 0.25 * k); c2.stroke();
     }
+    c2.restore();
     terr(1, ctx[3]);
     // c4：边界、城邑、事件、标签、焦点
     const c4 = ctx[4];
@@ -717,15 +722,21 @@ const CONF = {{CONF}};
       if (steps.length) idle(run); };
     idle(run);
   };
-  const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi; choose(); if ((active && active.vi) !== before) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
+  const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const before = active && active.vi, sig = picks.map(p => p && p.vi).join(); choose();
+    // 焦点卷不变、别的合集换了卷（转到另一块地方）也要重建图层，否则画布还是旧卷而右栏已是新卷
+    if ((active && active.vi) !== before || picks.map(p => p && p.vi).join() !== sig) rebuild(); const k = pkey(); if (k !== lastKey) { lastKey = k; panel(); } draw(); }); };
+  // 初始化时 zoom.transform 设到起始缩放（同步触发 zoom/end）：不算手势，不进入轻量画法、不重画、不写地址
+  let booting = true;
   const zoom = d3.zoom().scaleExtent([0.8, 14]).on('zoom', ev => {
     const t = ev.transform, dk = t.k / last.k;
+    if (booting) { last = t; return; }
     if (Math.abs(dk - 1) > 1e-6) zoomK = t.k;
     else { const s = 0.25 / zoomK * (300 / R0); rot[0] += (t.x - last.x) * s; rot[1] = Math.max(-89, Math.min(89, rot[1] - (t.y - last.y) * s)); dragged += Math.abs(t.x - last.x) + Math.abs(t.y - last.y); }
     last = t; motion(); redraw();
-  }).on('start', ev => { dragged = 0; held = !!(ev.sourceEvent && /^(mouse|pointer|touch)/.test(ev.sourceEvent.type)); })
-    .on('end', () => { held = false; if (dragged > 4) dragEnd = Date.now(); saveHash(); });
+  }).on('start', ev => { if (booting) return; dragged = 0; held = !!(ev.sourceEvent && /^(mouse|pointer|touch)/.test(ev.sourceEvent.type)); })
+    .on('end', () => { if (booting) return; held = false; if (dragged > 4) dragEnd = Date.now(); saveHash(); });
   const sel4 = d3.select(cv[4]).call(zoom).call(zoom.transform, last).on('dblclick.zoom', null);
+  booting = false;
   cv[4].addEventListener('click', ev => {
     if (Date.now() - dragEnd < 300) return;   // 拖动转球松手时不当作点选事件点
     const r = cv[4].getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;

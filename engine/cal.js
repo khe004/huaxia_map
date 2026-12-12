@@ -17,8 +17,9 @@ const eraLabel = (C, k, it, y, all) => {
   const same = n === 1 && all ? all.filter(x => x[0] === y && (x[2] || 1) === 1) : [];
   return (same.length > 1 ? same.map(x => x[1]).join('、') : it[1]) + cnNumC(n) + zaiOfC(C, y, k);
 };
-function erasFor(C, y) {
-  if (C.label) return C.label(y) || [];
+// t：精确到月的时间（y + (月 - 1) / 12），给 C.label(y, t) 判断年中换届、改元（BOOK.calendar.label 按 T(年, 月) 比较的写 t）；不给时按 y
+function erasFor(C, y, t) {
+  if (C.label) return C.label(y, t ?? y) || [];
   const out = [];
   for (const k of Object.keys(C.eras || {})) {
     const span = (C.spans || {})[k]; if (span && (y < span[0] || y > span[1])) continue;
@@ -36,7 +37,7 @@ const prevEra = (list, cur, y, mon) => {
 };
 const eraFmt = x => (x.d && !x.s.startsWith(x.d) ? x.d : '') + x.s;
 function calText(e, C, range, eras) {
-  const es0 = eras(e.y);
+  const es0 = eras(e.y, e.y + ((e.mo || 1) - 1) / 12);
   if (!e.cal) {
     // 没写原书纪年的事件：年中改元、建国的（eras 第四项），按事件月份取新旧年号，事件在建国之前的不列
     const es = es0.map(x => {

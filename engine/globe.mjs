@@ -12,6 +12,8 @@ const rf = f => readFileSync(new URL(f, REPO), 'utf8');
 const val = (v, t) => (typeof v === 'function' ? v(t) : v);
 const r3 = x => Math.round(x * 1000) / 1000;
 const r2 = x => Math.round(x * 100) / 100;
+// 卷首、卷末时刻往上取到千分位：四舍五入会落在“T(年, 月)”式阈值之前（宁远卷末 1635.333 < 1635.3333，蒙古仍叫察哈尔）
+const c3 = x => Math.ceil(x * 1000 - 1e-6) / 1000;
 
 // 引擎的时刻：年 + (月 − 1) / 12；第一条快照是开局形势，不论几月都从卷首生效（记为 -1e9）
 function snapshots(X, seeds) {
@@ -45,13 +47,15 @@ export function globeData(SERIES) {
       ';this.X={BOOK,FACTIONS,SEEDS_RAW,SNAPSHOTS,EVENTS,CITIES:typeof CITIES!=="undefined"?CITIES:[],UNIT_OVERRIDES:typeof UNIT_OVERRIDES!=="undefined"?UNIT_OVERRIDES:{}}', c);
     const X = c.X, B = X.BOOK, bm = B.basemap || 'china', L = land(X), U = units(bm);
     if (!BMS.includes(bm)) BMS.push(bm);
-    const ts = X.EVENTS.map(e => e.y + (e.mo - 1) / 12), t0 = Math.min(...ts), t1 = Math.max(...ts);
+    const ts = X.EVENTS.map(e => e.y + (e.mo - 1) / 12), t0 = c3(Math.min(...ts)), t1 = c3(Math.max(...ts));
+    // 卷的年份范围（BOOK.range）：首末事件之外的年份也算这一卷（江户卷 1697 年后没有事件，仍覆盖到 1700 年）；地球页按它选卷
+    const y0 = Math.min(Math.floor(B.range[0]), Math.floor(t0)), y1 = Math.max(Math.floor(B.range[1]), Math.floor(t1));
     const assign = new Array(U.length).fill(-1); L.assign.forEach(a => { assign[a.i] = a.j; });
     const { snaps, end } = snapshots(X, L.seeds);
     // 势力：在卷首、各快照、卷中每年（地球页取 年 + 0.5）与卷末取值，相同的不重复记。[地图名, 颜色, blank, 全名(卷末)]
     // 只取快照时刻会让没有疆域变动的年份沿用旧名（改名而疆域不变的势力在地球页滞后）
-    const yrs = []; for (let y = Math.ceil(B.range[0]); y <= Math.floor(t1); y++) yrs.push(y + 0.5);
-    const tt = [B.range[0], ...X.SNAPSHOTS.map(([y, m]) => y + (m - 1) / 12), ...yrs, t1].sort((p, q) => p - q);
+    const yrs = []; for (let y = y0; y <= y1; y++) yrs.push(y + 0.5);
+    const tt = [B.range[0], t0, ...X.SNAPSHOTS.map(([y, m]) => y + (m - 1) / 12), ...yrs, t1].sort((p, q) => p - q);
     const fac = {};
     for (const [k, F] of Object.entries(X.FACTIONS)) {
       const nm = [], co = [], fu = [];
@@ -86,7 +90,7 @@ export function globeData(SERIES) {
       NBN.forEach((m, k) => { if (m === n) outer.push([k, seq]); });
     }
     const vi = vols.length;
-    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0: r3(t0), t1: r3(t1), c: ctr, r: rad, g: [...grid].sort((a, b) => a - b), bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
+    vols.push({ s: si, n: bi + 1, id: b.id, brand: B.brand, era: b.era, years: b.years, t0, t1, y0, y1, c: ctr, r: rad, g: [...grid].sort((a, b) => a - b), bm: BMS.indexOf(bm), fac, assign, snaps, cities, outer });
     for (const e of X.EVENTS) events.push([vi, e.y, Math.floor(e.mo), e.t, r2(e.ll[0]), r2(e.ll[1]), e.k]);
   }));
   const topo = BMS.map(TOPO);

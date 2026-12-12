@@ -134,7 +134,7 @@ const UNIT_OVERRIDES = { Balaghat: '南憍萨罗', Kabeerdham: '南憍萨罗', C
   '不丹/Pemagatsel': '不丹',
   // 按今国界归属完,
   // 古都与要地所在的拼块
-  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
+  'Bhavnagar': '苏拉什特拉', 'Bidar': '卡纳塔克北', 'Swabi': '犍陀罗', 'Bellary': '苏瓦纳吉里', 'Kozhikode': '克拉拉补多', 'Kannur': '克拉拉补多', 'Wayanad': '克拉拉补多', 'Banda': '车底', 'Tashauz': '花剌子模', 'Karakalpakstan': '马萨格泰', 'Baghlan': '巴克特里亚东', 'Chittoor': '南安达罗',
   // 古都与要地所在的拼块
   'Chittaurgarh': '阿布山',
   // 古都与要地所在的拼块
