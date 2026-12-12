@@ -269,7 +269,7 @@ const CONF = {{CONF}};
   const world = parts(world0), grat = parts(grat0);
   // —— 拖动、缩放时的轻量画法：几何体按当前缩放化简（误差约 2 像素以内），画布按 1 倍像素画；停下 0.18 秒后按原样完整重画
   // 化简在拓扑的弧上做（Douglas–Peucker，经纬度），相邻拼块共用的边一起化简，不留缝；每个化简精度只算一次，按原几何体查（LOD）
-  let LOD = null, moving = false;
+  let LOD = null, moving = false, prepTok = 0;
   const LODS = [0.3, 0.12, 0.05, 0.02], LODM = new Map();
   const simplifyLine = (p, eps) => {
     const n = p.length; if (n <= 3) return p;
@@ -471,10 +471,12 @@ const CONF = {{CONF}};
     const order = picks.filter(Boolean).sort((a, b) => (active && a.vi === active.vi ? 1 : 0) - (active && b.vi === active.vi ? 1 : 0));
     const tok = ++want, miss = order.filter(o => !isLoaded(o.vi));
     if (miss.length) {
-      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); prepLod(); } }, () => {});
+      Promise.all(miss.map(o => loadVol(o.vi))).then(() => { if (tok === want) { rebuild(); draw(); panel(); prefetch(); } }, () => {});
       return false;
     }
     layers = order.map(o => layerFor(o.vi));
+    // 图层换了：作废进行中的预算，等当前这一轮同步代码跑完再按新图层重排
+    prepTok++; setTimeout(() => prepLod(), 0);
     // 同名势力跨卷（跨系列）统一取色：各卷对同一势力（地图上的名字相同）配色不一，如华夏卷与西方卷的俄罗斯；
     // 取此刻在各层里面积最大的那一卷的颜色，各层一律用它。只在两卷以上都有这个名字时统一；
     // 同一卷里两个势力同名（如宁汉分裂时的两个国民政府、两个刚果）是有意分开的，不合并
@@ -673,7 +675,7 @@ const CONF = {{CONF}};
     $('#yl').textContent = fy(y) + ' 年'; $('#cur').style.left = sx(y) + '%';
     evNow = G.events.filter(e => e[1] === y);
     if (sel && sel[1] !== y) { sel = null; $('#det').hidden = true; }
-    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash(); prefetch(); prepLod();
+    choose(); rebuild(); draw(); panel(); lastKey = pkey(); saveHash(); prefetch();
   }
   yr.addEventListener('input', () => { stop(); setYear(+yr.value); });
   document.querySelectorAll('.tl [data-d]').forEach(b => b.addEventListener('click', () => { stop(); const d = +b.dataset.d; let y = Y + d; if ((Y < 0) !== (y < 0) || y === 0) y += Math.sign(d); setYear(y); }));
@@ -693,21 +695,25 @@ const CONF = {{CONF}};
     if (idle < need) { mt = setTimeout(endMotion, need - idle + 10); return; }
     mt = 0; moving = false; resize(); prepLod(); };
   const motion = () => { lastMo = performance.now(); if (!mt) mt = setTimeout(endMotion, 180); if (!moving) { moving = true; resize(); } };
-  // 空闲时预先算好当前缩放下的化简，第一次拖动不卡
   // 空闲时分小步预先算好：化简、陆地合并、各卷同色拼块合并（否则第一下拖动要当场算，手机上会顿一下）。
   // 每步一套底图或一卷的一组颜色，用 requestIdleCallback 排在空闲时，手势一开始就停下，不挡住拖动
-  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1000 }) : f => setTimeout(f, 50);
-  let prepTok = 0;
+  // 没有 requestIdleCallback 的浏览器（iOS Safari）用 setTimeout 模拟：每片按 8 毫秒预算连续做几步
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1000 })
+    : f => setTimeout(() => { const t0 = performance.now(); f({ timeRemaining: () => Math.max(0, 8 - (performance.now() - t0)) }); }, 16);
   const prepLod = () => {
     const tok = ++prepTok, e = lodEps(); if (!e) return;
+    // 按此刻的图层排好步骤；图层再变时 rebuild 会作废这一轮
+    const Ls = layers.slice(), bms = [...new Set(Ls.map(L => L.bmi))];
     const steps = [() => lodWorld(e)];
-    for (const bi of new Set(layers.map(L => L.bmi))) steps.push(() => lodBM(bi, e), () => mergedLand(bi, e).forEach(capOf));
-    for (const L of layers) { const mg = layerMg(L, e); for (const us of [L.blank, ...L.fills.values(), ...L.wfills.values()]) steps.push(() => { if (!mg.has(us)) mg.set(us, mergeUs(L.bmi, e, us)); mg.get(us).forEach(capOf); }); }
-    // 最后一步：按轻量画法把这些几何体投影一遍（画进一个不用的 Path2D），让浏览器先把这条代码路径编译好
-    steps.push(() => { const P = new Path2D(), keep = LOD; LOD = lodMap(e);
-      try { emitAll(P, world); for (const bi of new Set(layers.map(L => L.bmi))) emitAll(P, mergedLand(bi, e)); for (const L of layers) for (const gs of layerMg(L, e).values()) emitAll(P, gs); } finally { LOD = keep; } });
+    for (const bi of bms) steps.push(() => lodBM(bi, e), () => mergedLand(bi, e).forEach(capOf));
+    for (const L of Ls) { const mg = layerMg(L, e); for (const us of [L.blank, ...L.fills.values(), ...L.wfills.values()]) steps.push(() => { if (!mg.has(us)) mg.set(us, mergeUs(L.bmi, e, us)); mg.get(us).forEach(capOf); }); }
+    // 最后按轻量画法把这些几何体投影一遍（画进用完即弃的 Path2D），让浏览器先把这条代码路径编译好；按底图、按卷分步
+    const warm = gs => () => { const keep = LOD; LOD = lodMap(e); try { emitAll(new Path2D(), gs); } finally { LOD = keep; SINK.t = null; } };
+    steps.push(warm(world)); for (const bi of bms) steps.push(() => warm(mergedLand(bi, e))());
+    for (const L of Ls) steps.push(() => warm([...layerMg(L, e).values()].flat())());
+    // 每次回调至少做一步（requestIdleCallback 超时触发时 timeRemaining 为 0），空闲时间够就接着做
     const run = dl => { if (tok !== prepTok || moving) return;
-      while (steps.length && (!dl || !dl.timeRemaining || dl.timeRemaining() > 2)) { steps.shift()(); if (!dl || !dl.timeRemaining) break; }
+      let n = 0; while (steps.length && (n === 0 || dl.timeRemaining() > 2)) { steps.shift()(); n++; }
       if (steps.length) idle(run); };
     idle(run);
   };
