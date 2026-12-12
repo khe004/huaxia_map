@@ -70,7 +70,7 @@ const FACTIONS = {
   nanchao:   { color: '#3a8a5a', name: () => '南朝（吉野）', mapName: () => '南朝' },
   zhengxi:   { color: '#9ac46a', name: () => '征西府（怀良亲王，属南朝）', mapName: () => '征西府' },
   satsumon:  { color: '#4a8a9a', name: () => '虾夷（阿伊努）', mapName: () => '虾夷' },
-  ohotsk:    { color: '#1f4f6a', name: () => '库页岛与千岛的北方诸族', mapName: () => '北方诸族' },
+  ohotsk:    { color: '#7a4a6a', name: () => '库页岛与千岛的北方诸族', mapName: () => '北方诸族' },
   kaizuka:   { color: '#e0a0c8', name: t => (t < T(1314, 6) ? '格斯克时代（冲绳诸岛的按司）' : '奄美诸岛的按司'), mapName: t => (t < T(1314, 6) ? '格斯克时代' : '奄美诸岛') },
   shanbei:   { color: '#7a6aa8', name: () => '山北（北山，今归仁）', mapName: () => '山北' },
   zhongshan: { color: '#c07aa0', name: () => '中山（浦添）', mapName: () => '中山' },
