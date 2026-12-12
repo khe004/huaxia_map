@@ -248,7 +248,9 @@ addEventListener('hashchange', () => { const t = new URLSearchParams(location.ha
 const ABOUT = (() => { const L = JSON.parse(process.env.YUTU_SERIES && existsSync(new URL('./quotes-log.json', ROOT)) ? rd('./quotes-log.json') : r('./tools/quotes-log.json')), ids = new Set(S.books.map(b => b.id)); let q = 0, f = 0;
   for (const [k, v] of Object.entries(L)) if (ids.has(k) || k === '_people') { q += v.quotes; f += v.found; }
   // 合集根目录下有 about.html 的用它，否则用 engine/about.html（华夏舆图的凡例）
-  return (existsSync(new URL('./about.html', ROOT)) && process.env.YUTU_SERIES ? rd('./about.html') : r('./engine/about.html')).replace(/<!--[\s\S]*?-->\n?/, '').replace('{{books}}', cn(S.books.length)).replace('{{q_all}}', q).replace('{{q_found}}', f).replace('{{q_miss}}', q - f); })();
+  return (existsSync(new URL('./about.html', ROOT)) && process.env.YUTU_SERIES ? rd('./about.html') : r('./engine/about.html')).replace(/<!--[\s\S]*?-->\n?/, '').replace('{{books}}', cn(S.books.length))
+    // 全书没有引文（quotes-log.json 为空）时，删去“全书 0 条，找到 0 条”这一条
+    .replace(/\s*<li>[^<]*(?:<(?!\/li>)[^<]*)*\{\{q_all\}\}[\s\S]*?<\/li>/, m => (q ? m : '')).replace('{{q_all}}', q).replace('{{q_found}}', f).replace('{{q_miss}}', q - f); })();
 // 目录页“总览”：历代疆域总览与朝代条带（engine/overview.mjs）
 const OV = overview(S, r, rd), DY = dynasties(rd);
 // 条带类别 p z n b x 之外，各合集自定的类别（非洲 e w、东北亚 k j、西域 o s、南洋 m i 等）按出现顺序配色，免得没有 --g 而画成纯黑
