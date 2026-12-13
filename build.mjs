@@ -89,7 +89,10 @@ const dataSrc = bookSrc + (/\bconst CITIES\b/.test(bookSrc) ? '' : '\nconst CITI
 
 // 线状图层（books/_lines.js）：只注入与本卷年代有交集的各条
 const LINES = (() => { const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_lines.js') + '\n;this.L = LINES;', c); return c.L; })()
-  .filter(l => l.y[0] <= BOOK.range[1] && l.y[1] + 1 > BOOK.range[0]);
+  .filter(l => l.y[0] <= BOOK.range[1] && l.y[1] + 1 > BOOK.range[0])
+  // 几套底图的合集（如南洋与大洋洲）：一个点也不落在本卷底图范围（basemap.json 的 globeCover）里的线不注入，免得图层菜单与图例出现画面外的幽灵线
+  .filter(l => { const cv = JSON.parse(r(`./basemaps/${BOOK.basemap}/basemap.json`)).globeCover;
+    return !cv || l.p.some(seg => seg.some(([x, y]) => cv.some(([w, s, e, n]) => x >= w && x <= e && y >= s && y <= n))); });
 // 行迹补点（books/_stops.js，见 engine/stops.mjs）：只注入本卷人物、年份在本卷时间轴内的各条
 const { list: STOPS, problems: stopProblems } = stopsFor(loadStops(ROOT), id, BOOK, PEOPLE_RAW, common);
 problems.push(...stopProblems);
