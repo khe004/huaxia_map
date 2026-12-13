@@ -888,7 +888,7 @@ function declutterRest(boxes, t, facNames) {
   junLbl.each(function (d) {
     if (!junOn) { this.style.display = null; return; }
     const ll = [d.lon, d.lat], [x, y] = t.apply(proj(ll)), w = d.n.length * 14, b = [x - w / 2, y + 1, x + w / 2, y + 16];
-    const dup = facNames.has(d.n) || (shown.get(d.n) || []).some(c => Math.hypot(c[0] - ll[0], c[1] - ll[1]) < 1.5);
+    const dup = facNames.has(d.n) || (shown.get(d.n) || []).some(c => { const dx = Math.abs(c[0] - ll[0]) % 360; return Math.hypot(Math.min(dx, 360 - dx) * Math.cos(ll[1] * Math.PI / 180), c[1] - ll[1]) < 1.5; });
     const ok = vis(ll) && !dup && !hit(b);
     if (ok) boxes.push(b);
     this.style.display = ok ? null : 'none';
@@ -1382,7 +1382,7 @@ function applyLayers(save) {
   for (const [k, c] of [['terrain', 'hide-terrain'], ['modern', 'hide-modern'], ['zhou', 'hide-zhou'], ['lines', 'hide-lines'], ['fac', 'hide-fac'], ['jun', 'hide-jun'], ['modname', 'hide-modname']]) svgC.classed(c, !LY[k]);
   $('#legend').classList.toggle('hide-lines', !LY.lines);
   svgC.classed('show-prov', K >= 1.8 && LY.modname);
-  document.querySelectorAll('#ly-menu [data-pre]').forEach(b => { const P = LY_PRE[b.dataset.pre], on = Object.keys(LY).every(k => !!LY[k] === !!P[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#ly-menu [data-pre]').forEach(b => { const P = LY_PRE[b.dataset.pre], on = Object.keys(LY).every(k => (k === 'lines' && !LINES.length) || !!LY[k] === !!P[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   if (save) try { localStorage.setItem('yutu-layers', JSON.stringify(LY)); } catch (e) {}
   if (GLOBE) reproject(); else placeLabels();
 }
@@ -1390,7 +1390,9 @@ document.querySelectorAll('#ly-menu input[type=checkbox]').forEach(el => el.addE
 document.querySelectorAll('#ly-menu [data-pre]').forEach(b => b.addEventListener('click', () => { Object.assign(LY, LY_PRE[b.dataset.pre]); applyLayers(true); }));
 if (!LINES.length) $('#tg-lines').parentNode.hidden = true;
 {
-  const btn = $('#ly-btn'), menu = $('#ly-menu'), set = o => { menu.hidden = !o; btn.setAttribute('aria-expanded', o); };
+  // 页头换行后按钮可能落在左端：右对齐展开会伸出视口左边，这时改为左对齐
+  const btn = $('#ly-btn'), menu = $('#ly-menu'), set = o => { menu.hidden = !o; btn.setAttribute('aria-expanded', o);
+    if (o) { menu.classList.remove('left'); if (menu.getBoundingClientRect().left < 4) menu.classList.add('left'); } };
   btn.addEventListener('click', e => { e.stopPropagation(); set(menu.hidden); });
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
@@ -1461,6 +1463,8 @@ if (B.view) {
   zoom.on('start.home', e => { if (e.sourceEvent) moved = true; });
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!moved) applyHome(); }); ro.observe(svg.node()); ro.observe(svg.node().parentNode); }
 }
+// 没写 BOOK.view 的卷启动时不经过缩放事件：按当前缩放倍数补设一次地名字号，免得今省名先以样式表的 10px 显示、一缩放就跳到 13px
+labelSizes();
 // 从其他卷的人物页跳来：?ev=事件标题&p=人物，打开该事件，并沿此人的行迹浏览
 {
   const q = new URLSearchParams(location.search), ei = EVENTS.findIndex(e => e.t === q.get('ev')), pn = q.get('p');

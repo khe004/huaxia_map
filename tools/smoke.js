@@ -30,6 +30,8 @@ function tail(){try{
   click($('#viewsw button[data-mode="story"]'));click($('#viewsw button[data-mode="map"]'));
   var ls=$('#linesw');if(ls&&!ls.hidden){click($('#linesw button[data-line="cul"]'));click($('#linesw button[data-line="main"]'));}
   var tl=$('#tg-lines');if(tl){tl.click();tl.click();}
+  click($('#ly-btn'));[].forEach.call(document.querySelectorAll('#ly-menu [data-pre]'),function(b){click(b);});click($('#ly-menu [data-pre="std"]'));click($('#ly-btn'));
+  var lg=$('#lg-tog');if(lg){click(lg);click(lg);}
 }catch(x){E.push('操作出错：'+x.message);}setTimeout(done,1500);}
 function next(){var b=$('#nextEv');if(n<400&&b&&!b.disabled){click(b);n++;setTimeout(next,60);}else tail();}
 setTimeout(next,800);});</script>`;

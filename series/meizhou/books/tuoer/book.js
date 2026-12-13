@@ -133,7 +133,7 @@ const SEEDS_RAW = `
 太平洋|夏威夷|-157.0,20.5
 `;
 // 夏威夷各县整州归“夏威夷”；阿留申群岛跨过 180° 经线，按名指定
-const UNIT_OVERRIDES = { 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
+const UNIT_OVERRIDES = { 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Avalon Peninsula': '纽芬兰', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
   'Jacura': '委内瑞拉海岸', 'Iribarren': '马拉开波', 'Tubores': '特立尼达', 'Lackawanna (Pennsylvania)': '易洛魁', '@Hawaii': '夏威夷', 'Aleutians West (Alaska)': '阿留申',
   // 跨大河的拼块按河岸指定：俄亥俄河以南的肯塔基与西弗吉尼亚山地归阿巴拉契亚一侧；奥里诺科河以北归三角洲；埃塞奎博归圭亚那
   'Magoffin (Kentucky)': '阿巴拉契亚南', 'Greenbrier (West Virginia)': '弗吉尼亚', 'Barbour (West Virginia)': '宾夕法尼亚', 'Dillingham (Alaska)': '阿拉斯加南',

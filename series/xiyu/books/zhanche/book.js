@@ -106,7 +106,7 @@ const SEEDS_RAW = `
 const UNIT_OVERRIDES = { 'Ak Bugday': '尼萨',
   // 河流两岸：按所在一岸的绿洲归属
   'Kanimekh': '努拉塔', 'Peshku': '克孜勒库姆', 'Saykhunabad': '东曹', 'Gulistan (Sirdaryo)': '东曹', 'Bekabad city': '东曹', 'Zafarobod': '东曹',
-  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Yeniseisk (Krasnoyarsk)': '克拉斯诺亚尔斯克', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
+  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
 };
 
 const q = (s, ref) => ({ ref, q: s });

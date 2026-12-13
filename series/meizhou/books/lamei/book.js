@@ -129,7 +129,7 @@ const SEEDS_RAW = `
 太平洋|夏威夷|-157.0,20.5
 `;
 // 夏威夷各县整州归“夏威夷”；阿留申群岛跨过 180° 经线，按名指定
-const UNIT_OVERRIDES = { 'United States Virgin Islands': '圣托马斯', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
+const UNIT_OVERRIDES = { 'United States Virgin Islands': '圣托马斯', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Avalon Peninsula': '纽芬兰', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
   'Carter (Missouri)': '密苏里', 'Natrona (Wyoming)': '高平原', 'Porto Walter (Acre)': '阿克里', 'Jacura': '委内瑞拉海岸', 'Iribarren': '马拉开波', 'Tubores': '特立尼达', 'Lackawanna (Pennsylvania)': '易洛魁', '@Hawaii': '夏威夷', 'Aleutians West (Alaska)': '阿留申',
   // 跨大河的拼块按河岸指定：俄亥俄河以南的肯塔基与西弗吉尼亚山地归阿巴拉契亚一侧；奥里诺科河以北归三角洲；埃塞奎博归圭亚那
   'Magoffin (Kentucky)': '阿巴拉契亚南', 'Greenbrier (West Virginia)': '弗吉尼亚', 'Barbour (West Virginia)': '宾夕法尼亚', 'Dillingham (Alaska)': '阿拉斯加南',
@@ -152,8 +152,8 @@ const PERUH = '豪哈 帕斯科 万卡韦利卡 阿亚库乔 阿普里马克 库
 
 const SNAPSHOTS = [
   [1789, 1, [
-    ['franks', '圣皮埃尔', '政府文书'],
       ['wild', '*'],
+      ['franks', '圣皮埃尔', '政府文书'],
       ['denmark', '圣托马斯', q('丹麦西印度公司 1672 年占圣托马斯，1718 年占圣约翰，1733 年向法国买下圣克罗伊', '政府文书')],
       ['castile', MXN + ' ' + CAM + ' 古巴西 古巴中 古巴东 伊斯帕尼奥拉东 波多黎各 达连 科克莱 穆伊斯卡 通哈 纳里尼奥 马拉开波 埃斯梅拉达斯 考卡 圣玛尔塔 加勒比海岸 委内瑞拉海岸 委内瑞拉安第斯 安蒂奥基亚 金巴亚 锡努 特立尼达 马纳比 瓜亚斯 基多 昆卡 洛哈 通贝斯 皮乌拉 兰巴耶克 赫克特佩克 莫切 圣塔 卡斯马 卡哈马卡 查查波亚斯 苏佩 利马 卡涅特 ' + PERUH + ' ' + UPPER + ' 智利中部 马乌莱 奇洛埃 乌马瓦卡 卡尔查基 图库曼 圣地亚哥德尔埃斯特罗 库约 科尔多瓦 拉普拉塔河口 恩特雷里奥斯 东岸 巴拉圭河东 米西奥内斯 纳奇兹 佛罗里达北 亚拉巴马南', '编年史'],
       ['castile', '下加利福尼亚 旧金山湾 加利福尼亚中 加利福尼亚南', MISS],

@@ -60,17 +60,25 @@ export function overview(S, r, rd = r) {
     if (best >= 0) frames.push(frame(best, at ?? y + 0.5, y, n));
   }
   // 条带上的政权若年代里一帧也没有（点击会跳到存续期外），在其年代中点补一帧；注明卷的只在该卷补
+  // 先按 dynasties() 的规则把分卷写的同一政权合成一条，免得逐段各补一帧；未注卷时先在主底图的正卷里找，找不到再看附卷与别的底图
+  // （南洋合集的大洋洲附卷年代跨度更宽，按年代挑卷会把东南亚政权补到大洋洲底图上）
   let D = [];
-  try { const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c); D = c.D; } catch { }
+  try { const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c); for (const d of c.D) { const m = d[3] !== 'p' && !d[4] && D.find(x => x[0] === d[0] && x[3] === d[3] && !x[4] && x[2] === d[1]); if (m) m[2] = d[2]; else D.push(d.slice()); } } catch { }
+  const mainBm = S.basemap || 'china', isApx = V => /^附卷/.test(((S.books || []).find(b => b.id === V.id) || {}).era || '');
+  const tiers = [V => V.bm === mainBm && !isApx(V), V => V.bm === mainBm, () => true];
   for (const [, a, b, , v] of D) {
     const vk = v ? vols.findIndex(V => V.id === v) : -1;
     if (frames.some(f => f.y >= a && f.y <= b && (vk < 0 || f.k === vk))) continue;
     const m = (a + b) / 2;
-    let best = vk, bd = -Infinity;
-    if (best < 0) vols.forEach((V, k) => { const [ra, rb] = V.X.BOOK.range; if (m >= ra && m <= rb) { const d = Math.min(m - ra, rb - m); if (d > bd) { bd = d; best = k; } } });
+    let best = vk;
+    for (const ok of vk < 0 ? tiers : []) {
+      let bd = -Infinity;
+      vols.forEach((V, k) => { if (!ok(V)) return; const [ra, rb] = V.X.BOOK.range; if (m >= ra && m <= rb) { const d = Math.min(m - ra, rb - m); if (d > bd) { bd = d; best = k; } } });
+      if (best >= 0) break;
+    }
     if (best < 0) continue;
     const [ra, rb] = vols[best].X.BOOK.range, t = Math.min(Math.max(m, Math.max(a, ra)), Math.min(b, rb) + 0.99);
-    frames.push(frame(best, t, Math.floor(t), null));
+    const fr = frame(best, t, Math.floor(t), null); fr.mid = 1; frames.push(fr);
   }
   frames.sort((p, q) => p.t - q.t || (p.rep ? 1 : -1));
   // 同一年的卷末帧与总图帧并存时只留总图帧（几套底图的合集只在同一卷时去掉，别卷的卷末帧画的是另一片地方）

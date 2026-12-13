@@ -111,7 +111,7 @@ const UNIT_OVERRIDES = { 'Ak Bugday': '尼萨',
   'Kanimekh': '努拉塔', 'Peshku': '克孜勒库姆', 'Saykhunabad': '东曹', 'Gulistan (Sirdaryo)': '东曹', 'Bekabad city': '东曹', 'Zafarobod': '东曹', 'Sirdarya': '东曹',
   'Gulistan (Farah)': '法拉', 'Pur Chaman': '法拉',
   'Isatayskiy': '滨里海', 'Ualikhanovskiy': '科克舍套',
-  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Yeniseisk (Krasnoyarsk)': '克拉斯诺亚尔斯克', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
+  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
 };
 const q = (s, ref) => ({ ref, q: s });
 const NOMAD = q('游牧人的范围只能按史书所记方位大致推定', '正史');
@@ -350,7 +350,7 @@ const EVENTS = [
     who: ['岳钟琪', '年羹尧', '罗卜藏丹津'] },
   { y: 1727, mo: 9, t: '恰克图条约', p: '恰克图', ll: [106.45, 50.35], k: 'dip', refs: ['正史', '俄国文献'],
     d: '清朝与俄国订立恰克图条约，划定喀尔喀以北的边界，以恰克图为互市地点，叶尼塞河上游的米努辛斯克盆地与萨彦岭以北划归俄国。同年准噶尔的策妄阿拉布坦死去，长子噶尔丹策零继位。',
-    who: ['策妄阿拉布坦', '噶尔丹策零'], post: ['策妄阿拉布坦'] },
+    who: ['策妄阿拉布坦', '噶尔丹策零'] },
   { y: 1728, mo: 8, t: '颇罗鼐总理西藏', p: '拉萨', ll: [91.1, 29.65], k: 'pol', refs: ['正史', '藏文史书'],
     d: '西藏的噶伦们互相仇杀，后藏贵族颇罗鼐率兵攻入拉萨，平定内乱。清朝随后设驻藏大臣，由颇罗鼐总理西藏政务，他统治西藏近二十年，地方安定。',
     who: ['颇罗鼐'] },

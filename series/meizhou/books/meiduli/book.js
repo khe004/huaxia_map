@@ -113,7 +113,7 @@ const SEEDS_RAW = `
 太平洋|夏威夷|-157.0,20.5
 `;
 // 夏威夷各县整州归“夏威夷”；阿留申群岛跨过 180° 经线，按名指定
-const UNIT_OVERRIDES = { 'Angel Sandoval': '北查科', 'United States Virgin Islands': '圣托马斯', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
+const UNIT_OVERRIDES = { 'Angel Sandoval': '北查科', 'United States Virgin Islands': '圣托马斯', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Avalon Peninsula': '纽芬兰', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
   'Carter (Missouri)': '密苏里', 'Natrona (Wyoming)': '高平原', 'Porto Walter (Acre)': '阿克里', 'Jacura': '委内瑞拉海岸', 'Iribarren': '马拉开波', 'Tubores': '特立尼达', 'Lackawanna (Pennsylvania)': '易洛魁', '@Hawaii': '夏威夷', 'Aleutians West (Alaska)': '阿留申',
   // 跨大河的拼块按河岸指定：俄亥俄河以南的肯塔基与西弗吉尼亚山地归阿巴拉契亚一侧；奥里诺科河以北归三角洲；埃塞奎博归圭亚那
   'Magoffin (Kentucky)': '阿巴拉契亚南', 'Greenbrier (West Virginia)': '弗吉尼亚', 'Barbour (West Virginia)': '宾夕法尼亚', 'Dillingham (Alaska)': '阿拉斯加南',
@@ -132,8 +132,8 @@ const WEST = q('按和约归美国，各地仍由肖尼人、迈阿密人、切�
 
 const SNAPSHOTS = [
   [1763, 2, [
-    ['franks', '圣皮埃尔', '政府文书'],
       ['wild', '*'],
+      ['franks', '圣皮埃尔', '政府文书'],
       ['denmark', '圣托马斯', q('丹麦西印度公司 1672 年占圣托马斯，1718 年占圣约翰，1733 年向法国买下圣克罗伊', '政府文书')],
       ['castile', '托卢卡 图拉 塔巴斯科东 格雷罗海岸 格雷罗 奇南特拉 塔欣 莫塔瓜河谷 上韦拉帕斯 锡努 安蒂奥基亚 金巴亚 委内瑞拉安第斯 塔里哈 圣克鲁斯 奇瓦瓦 帕基梅 塔毛利帕斯 奥里诺科中游 帕帕洛阿潘 韦拉克鲁斯中部 瓦斯特卡 墨西哥谷地 阿斯卡波察尔科 霍奇米尔科 查尔科 哈尔托坎 特奥蒂瓦坎 特斯科科 莫雷洛斯 查尔卡辛戈 乔卢拉 特拉斯卡拉 瓜纳华托 特瓦坎 普埃布拉北 瓦哈卡谷地 米斯特克高地 米斯特克海岸 特万特佩克 米却肯 米却肯南 科利马 奇琴伊察 乌斯马尔 马亚潘 坎佩切 卡米纳尔胡尤 乌塔特兰 恰帕斯高地 恰帕德科尔索 伊萨帕 危地马拉太平洋岸 达连 科克莱 古巴西 古巴中 古巴东 伊斯帕尼奥拉东 波多黎各 穆伊斯卡 通哈 纳里尼奥 马拉开波 埃斯梅拉达斯 兰巴耶克 赫克特佩克 莫切 圣塔 卡斯马 卡哈马卡 查查波亚斯 瓦伊拉斯 瓦努科 苏佩 利马 卡涅特 帕斯科 豪哈 万卡韦利卡 阿亚库乔 钦查 伊卡 纳斯卡 阿卡里 阿雷基帕 莫克瓜 阿普里马克 库斯科 比尔卡班巴 普卡拉 普诺 蒂瓦纳库 奥鲁罗 科恰班巴 波托西 丘基萨卡 拉巴斯北 阿里卡 东岸', '编年史'],
       ['castile', '克雷塔罗 哈利斯科 纳亚里特 锡那罗亚 萨卡特卡斯 杜兰戈 索诺拉 科阿韦拉 新莱昂 南下加利福尼亚 圣路易斯波托西 蒂卡尔 科巴 图卢姆 琴图马尔 萨尔瓦多 洪都拉斯北 洪都拉斯中 尼科亚 尼加拉瓜太平洋岸 哥斯达黎加中部 特立尼达 考卡 圣玛尔塔 加勒比海岸 委内瑞拉海岸 瓦尔迪维亚 马纳比 瓜亚斯 基多 昆卡 洛哈 通贝斯 皮乌拉 智利中部 马乌莱 奇洛埃 乌马瓦卡 卡尔查基 图库曼 圣地亚哥德尔埃斯特罗 库约 科尔多瓦 拉普拉塔河口 恩特雷里奥斯 格兰德河谷 卡多 得克萨斯南', HOLD],
