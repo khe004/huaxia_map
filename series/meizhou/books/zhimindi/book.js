@@ -113,7 +113,7 @@ const SEEDS_RAW = `
 太平洋|夏威夷|-157.0,20.5
 `;
 // 夏威夷各县整州归“夏威夷”；阿留申群岛跨过 180° 经线，按名指定
-const UNIT_OVERRIDES = { 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
+const UNIT_OVERRIDES = { 'Angel Sandoval': '北查科', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
   'Jacura': '委内瑞拉海岸', 'Iribarren': '马拉开波', 'Tubores': '特立尼达', 'Lackawanna (Pennsylvania)': '易洛魁', '@Hawaii': '夏威夷', 'Aleutians West (Alaska)': '阿留申',
   // 跨大河的拼块按河岸指定：俄亥俄河以南的肯塔基与西弗吉尼亚山地归阿巴拉契亚一侧；奥里诺科河以北归三角洲；埃塞奎博归圭亚那
   'Magoffin (Kentucky)': '阿巴拉契亚南', 'Greenbrier (West Virginia)': '弗吉尼亚', 'Barbour (West Virginia)': '宾夕法尼亚', 'Dillingham (Alaska)': '阿拉斯加南',
@@ -133,7 +133,7 @@ const POST = q('只有几处毛皮贸易站、传教站或堡垒，各地仍由�
 const SNAPSHOTS = [
   [1600, 1, [
       ['wild', '*'],
-      ['castile', '帕帕洛阿潘 韦拉克鲁斯中部 墨西哥谷地 阿斯卡波察尔科 霍奇米尔科 查尔科 哈尔托坎 特奥蒂瓦坎 特斯科科 莫雷洛斯 查尔卡辛戈 乔卢拉 瓜纳华托 特瓦坎 普埃布拉北 米斯特克高地 米却肯 米却肯南 科利马 卡米纳尔胡尤 达连 科克莱 古巴西 古巴中 古巴东 牙买加 伊斯帕尼奥拉西 伊斯帕尼奥拉东 波多黎各 比尔卡班巴', '编年史'],
+      ['castile', '奇瓦瓦 帕基梅 托卢卡 图拉 塔巴斯科东 格雷罗海岸 格雷罗 奇南特拉 塔欣 莫塔瓜河谷 上韦拉帕斯 锡努 安蒂奥基亚 金巴亚 委内瑞拉安第斯 塔里哈 圣克鲁斯 帕帕洛阿潘 韦拉克鲁斯中部 墨西哥谷地 阿斯卡波察尔科 霍奇米尔科 查尔科 哈尔托坎 特奥蒂瓦坎 特斯科科 莫雷洛斯 查尔卡辛戈 乔卢拉 瓜纳华托 特瓦坎 普埃布拉北 米斯特克高地 米却肯 米却肯南 科利马 卡米纳尔胡尤 达连 科克莱 古巴西 古巴中 古巴东 牙买加 伊斯帕尼奥拉西 伊斯帕尼奥拉东 波多黎各 比尔卡班巴', '编年史'],
       ['castile', '瓦斯特卡 瓦哈卡谷地 米斯特克海岸 特万特佩克 奇琴伊察 乌斯马尔 马亚潘 坎佩切 乌塔特兰 恰帕斯高地 恰帕德科尔索 伊萨帕 危地马拉太平洋岸 穆伊斯卡 通哈 阿雷基帕 莫克瓜 普卡拉 普诺 蒂瓦纳库 奥鲁罗 科恰班巴 波托西 丘基萨卡 拉巴斯北 阿里卡', NEWC],
       ['castile', '特拉斯卡拉', q('特拉斯卡拉作为西班牙人的盟友保留了自治，免于委托监护', '编年史')],
       ['castile', '克雷塔罗 哈利斯科 纳亚里特 锡那罗亚 萨卡特卡斯 杜兰戈 新莱昂 圣路易斯波托西 科巴 图卢姆 琴图马尔 萨尔瓦多 洪都拉斯北 洪都拉斯中 尼科亚 尼加拉瓜太平洋岸 哥斯达黎加中部 库拉索 特立尼达 考卡 圣玛尔塔 加勒比海岸 委内瑞拉海岸 瓦尔迪维亚 马纳比 瓜亚斯 基多 昆卡 洛哈 通贝斯 皮乌拉 智利中部 奇洛埃 图库曼 圣地亚哥德尔埃斯特罗 库约 科尔多瓦 拉普拉塔河口 恩特雷里奥斯 佛罗里达北', HOLD],

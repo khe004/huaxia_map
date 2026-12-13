@@ -87,7 +87,9 @@ const SEEDS_RAW = `
 // 拼块默认归最近的种子点；个别拼块在这里指定（值写几个种子点时，在其中取最近的一个）
 const UNIT_OVERRIDES = {
   // 河流两岸：按所在一岸的种子点归属
-  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Mabein': '摩谷', 'Omkoi': '湄索', 'Gwa': '丹兑', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '西宁', 'Lubok Antu': '卡普阿斯上游',
+  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Mabein': '摩谷', 'Omkoi': '湄索', 'Gwa': '丹兑', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '磅湛', 'Svay Rieng': '波罗勉',
+  // 马六甲海峡、帝汶海对岸的印尼拼块不随马来半岛、东帝汶的种子
+  'Bengkalis': '廖内', 'Kota Dumai': '廖内', 'Kepulauan Meranti': '廖内', 'Pelalawan': '因德拉吉里 巴干巴鲁 廖内', 'Karimun': '廖内群岛', 'Bintan': '廖内群岛', 'Maluku Barat Daya': '西南群岛', 'Lubok Antu': '卡普阿斯上游',
   'Taiwan': '台湾',
 };
 

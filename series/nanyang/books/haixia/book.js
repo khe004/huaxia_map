@@ -88,7 +88,9 @@ const SEEDS_RAW = `
 // 拼块默认归最近的种子点；个别拼块在这里指定（值写几个种子点时，在其中取最近的一个）
 const UNIT_OVERRIDES = {
   // 河流两岸：按所在一岸的种子点归属
-  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Mabein': '摩谷', 'Omkoi': '湄索', 'Gwa': '丹兑', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '西宁', 'Lubok Antu': '卡普阿斯上游', 'Phonxay': '琅勃拉邦', 'Phoukhoune': '琅勃拉邦', 'Viengkham (Louangphrabang)': '琅勃拉邦', 'Kubu Raya': '坤甸', 'Betong (Sarawak)': '古晋', 'Kabong': '古晋',
+  'Pinlaung': '东枝', 'Feuang': '万象', 'Saw': '甘高', 'Mabein': '摩谷', 'Omkoi': '湄索', 'Gwa': '丹兑', 'Palawan': '巴拉望', 'Occidental Mindoro': '民都洛', 'Pauk': '甘高', 'Vangvieng': '万象', 'Memot': '磅湛', 'Svay Rieng': '波罗勉',
+  // 马六甲海峡、帝汶海对岸的印尼拼块不随马来半岛、东帝汶的种子
+  'Bengkalis': '廖内', 'Kota Dumai': '廖内', 'Kepulauan Meranti': '廖内', 'Pelalawan': '因德拉吉里 巴干巴鲁 廖内', 'Karimun': '廖内群岛', 'Bintan': '廖内群岛', 'Maluku Barat Daya': '西南群岛', 'Lubok Antu': '卡普阿斯上游', 'Phonxay': '琅勃拉邦', 'Phoukhoune': '琅勃拉邦', 'Viengkham (Louangphrabang)': '琅勃拉邦', 'Kubu Raya': '坤甸', 'Betong (Sarawak)': '古晋', 'Kabong': '古晋',
   'Taiwan': '台湾',
 };
 
@@ -122,7 +124,7 @@ const FACTIONS = {
   toungoo:   { color: '#d08a6a', name: () => '缅甸（贡榜王朝）', mapName: () => '缅' },
   manipur:   { color: '#88c8a8', name: t => (t < T(1826, 2) ? '曼尼普尔' : '曼尼普尔（英国的保护国）'), mapName: () => '曼尼普尔' },
   ahom:      { color: '#a0c870', name: t => (t < T(1817, 3) ? '阿霍姆王国' : '阿霍姆王国（缅甸扶立）'), mapName: () => '阿霍姆' },
-  english:   { color: '#7f1d4e', name: t => (t < T(1858, 8) ? '英国东印度公司' : '英属印度（英王直辖）'), mapName: t => (t < T(1858, 8) ? '英国' : '英属印度') },
+  english:   { color: '#7f1d4e', name: t => (t < T(1858, 8) ? '英国东印度公司' : '英属印度（英王直辖）'), mapName: () => '英属印度' },
   sarawak:   { color: '#c8a0a0', name: () => '沙捞越（布鲁克家族）', mapName: () => '沙捞越' },
   kedah:     { color: '#b89060', name: t => (t < T(1842, 6) ? '吉打' : '吉打（暹罗的属国）'), mapName: () => '吉打' },
   perak:     { color: '#7a9a6a', name: () => '霹雳', mapName: () => '霹雳' },
