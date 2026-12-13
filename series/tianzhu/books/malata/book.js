@@ -68,7 +68,7 @@ const FACTIONS = {
   kalhora:    { color: '#f0a0d0', name: () => '信德（卡尔霍拉家族）', mapName: () => '信德', of: t => (t < 1739.166 ? 'mughal' : t < 1747.416 ? 'safavid' : 'afghan') },
   portugal:   { color: '#2a9d8f', name: () => '葡萄牙（果阿等据点）', mapName: () => '葡萄牙' },
   dutch:      { color: '#e2483e', name: () => '荷兰东印度公司', mapName: () => '荷兰' },
-  english:    { color: '#7f1d4e', name: () => '英国东印度公司', mapName: () => '英国' },
+  english:    { color: '#7f1d4e', name: () => '英国东印度公司', mapName: () => '英属印度' },
   french:     { color: '#4f77e1', name: () => '法兰西东印度公司', mapName: () => '法兰西' },
   maratha:    { color: '#e07020', name: t => (t < 1708 ? '马拉塔王国（塔拉拜摄政）' : t < 1749.916 ? '马拉塔王国（沙胡）' : '马拉塔王国（佩什瓦巴拉吉·巴吉·拉奥）'), mapName: () => '马拉塔' },
   kolhapur:   { color: '#c8d090', name: () => '科尔哈布尔（马拉塔王室的另一支）', mapName: () => '科尔哈布尔' },

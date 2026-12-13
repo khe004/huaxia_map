@@ -59,6 +59,19 @@ export function overview(S, r, rd = r) {
     if (best < 0) vols.forEach((V, k) => { const a = V.X.BOOK.range[0], b = V.X.BOOK.range[1]; if (y >= a && y <= b) { const d = Math.min(y - a, b - y); if (d > bd) { bd = d; best = k; } } });
     if (best >= 0) frames.push(frame(best, at ?? y + 0.5, y, n));
   }
+  // 条带上的政权若年代里一帧也没有（点击会跳到存续期外），在其年代中点补一帧；注明卷的只在该卷补
+  let D = [];
+  try { const c = {}; vm.createContext(c); vm.runInContext(rd('./books/_dynasties.js') + ';this.D=DYNASTIES', c); D = c.D; } catch { }
+  for (const [, a, b, , v] of D) {
+    const vk = v ? vols.findIndex(V => V.id === v) : -1;
+    if (frames.some(f => f.y >= a && f.y <= b && (vk < 0 || f.k === vk))) continue;
+    const m = (a + b) / 2;
+    let best = vk, bd = -Infinity;
+    if (best < 0) vols.forEach((V, k) => { const [ra, rb] = V.X.BOOK.range; if (m >= ra && m <= rb) { const d = Math.min(m - ra, rb - m); if (d > bd) { bd = d; best = k; } } });
+    if (best < 0) continue;
+    const [ra, rb] = vols[best].X.BOOK.range, t = Math.min(Math.max(m, Math.max(a, ra)), Math.min(b, rb) + 0.99);
+    frames.push(frame(best, t, Math.floor(t), null));
+  }
   frames.sort((p, q) => p.t - q.t || (p.rep ? 1 : -1));
   // 同一年的卷末帧与总图帧并存时只留总图帧（几套底图的合集只在同一卷时去掉，别卷的卷末帧画的是另一片地方）
   const out = frames.filter((f, i) => !(!f.rep && frames.some(g => g !== f && g.rep && g.y === f.y && (!multi || g.k === f.k))));

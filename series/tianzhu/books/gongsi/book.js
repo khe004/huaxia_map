@@ -73,7 +73,7 @@ const FACTIONS = {
   patiala:    { color: '#6888d8', name: () => '帕蒂亚拉等萨特莱杰河以南诸邦', mapName: () => '帕蒂亚拉', of: () => 'english' },
   portugal:   { color: '#2a9d8f', name: () => '葡萄牙（果阿等据点）', mapName: () => '葡萄牙' },
   dutch:      { color: '#e2483e', name: () => '荷兰东印度公司', mapName: () => '荷兰' },
-  english:    { color: '#7f1d4e', name: () => '英国东印度公司', mapName: () => '英国' },
+  english:    { color: '#7f1d4e', name: () => '英国东印度公司', mapName: () => '英属印度' },
   ceylon:     { color: '#a6cbd6', name: () => '英属锡兰（王室殖民地）', mapName: () => '锡兰' },
   maratha:    { color: '#e07020', name: t => (t < 1761.416 ? '马拉塔王国（佩什瓦巴拉吉·巴吉·拉奥）' : '马拉塔联盟（浦那的佩什瓦）'), mapName: () => '马拉塔', of: t => (t < 1802.916 ? null : 'english') },
   scindia:    { color: '#907840', name: () => '瓜廖尔（辛迪亚家族）', mapName: () => '辛迪亚', of: t => (t < 1803.916 ? 'maratha' : t < 1817.833 ? null : 'english') },
