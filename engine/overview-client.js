@@ -60,7 +60,9 @@ function renderO() {
     if (g) { const a = +g.dataset.a, b = +g.dataset.b, v = g.dataset.v, vk = v ? O.books.findIndex(B => B[0] === v) : -1;
       if (vk >= 0) pool = pool.filter(([f]) => f.k === vk);
       const inside = pool.filter(([f]) => f.y >= a && f.y <= b);
-      if (inside.length) { const p = inside.find(([f]) => f.rep) || inside[0]; stop(); draw(p[1], true); return; } y = (a + b) / 2; }
+      // 未注卷时先挑正卷的帧（附卷如南洋合集的大洋洲两卷是另一片地方，条带上的东南亚政权不该跳到那里）
+      const main = ([f]) => vk >= 0 || !O.books[f.k][3];
+      if (inside.length) { const p = inside.find(x => x[0].rep && main(x)) || inside.find(main) || inside.find(([f]) => f.rep) || inside[0]; stop(); draw(p[1], true); return; } y = (a + b) / 2; }
     else { const r = strip.querySelector('svg').getBoundingClientRect(); y = (e.clientX - r.left) / PX + Y0; }
     let bi = 0, bd = Infinity; pool.forEach(([f, i]) => { const d = Math.abs(f.y - y); if (d < bd) { bd = d; bi = i; } }); stop(); draw(bi, true);
   });
