@@ -108,7 +108,7 @@ const FACTIONS = {
   arabs:      { color: '#d0d8a0', name: () => '内志（沙特家族）', mapName: () => '内志' },
   oman:       { color: '#f0c098', name: () => '马斯喀特与阿曼（布赛义德王朝）', mapName: () => '阿曼' },
   darfur:     { color: '#b8783c', name: () => '达尔富尔苏丹国', mapName: () => '达尔富尔' },
-  dervish:    { color: '#307070', name: () => '德尔维希国（穆罕默德·阿卜杜拉·哈桑）', mapName: () => '德尔维希' },
+  dervish:    { color: '#307070', name: () => '德尔维希国', mapName: () => '德尔维希' },
   wadai:      { color: '#5aa0a0', name: () => '瓦达伊苏丹国', mapName: () => '瓦达伊' },
   solomon:    { color: '#5a3a8a', name: () => '埃塞俄比亚帝国', mapName: () => '埃塞俄比亚' },
   adal:       { color: '#2a8a6a', name: () => '哈勒尔埃米尔国与奥萨', mapName: () => '哈勒尔' },
