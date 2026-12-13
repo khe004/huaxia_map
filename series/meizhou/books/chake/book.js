@@ -67,7 +67,7 @@ const FACTIONS = {
   dominica:   { color: '#e0a8c8', name: () => '多米尼加共和国', mapName: () => '多米尼加' },
   guatemala:  { color: '#48b0c8', name: () => '危地马拉', mapName: () => '危地马拉' },
   salvador:   { color: '#5a3a90', name: () => '萨尔瓦多', mapName: () => '萨尔瓦多' },
-  honduras:   { color: '#80b8b0', name: () => '洪都拉斯', mapName: () => '洪都拉斯' },
+  honduras:   { color: '#8cc48a', name: () => '洪都拉斯', mapName: () => '洪都拉斯' },
   nicaragua:  { color: '#d8d070', name: () => '尼加拉瓜', mapName: () => '尼加拉瓜' },
   costarica:  { color: '#c8607a', name: () => '哥斯达黎加', mapName: () => '哥斯达黎加' },
   panama:     { color: '#f0c878', name: () => '巴拿马共和国', mapName: () => '巴拿马' },
@@ -116,14 +116,17 @@ const SEEDS_RAW = `
 太平洋|夏威夷|-157.0,20.5
 `;
 // 夏威夷各县整州归“夏威夷”；阿留申群岛跨过 180° 经线，按名指定
-const UNIT_OVERRIDES = { '巴拿马/Panamá': '巴拿马城 运河区', '巴拿马/Chagres': '科克莱', '巴拿马/Capira': '科克莱', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', '危地马拉/Las Cruces': '亚斯奇兰 彼德拉斯内格拉斯', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
+const UNIT_OVERRIDES = { '巴拿马/Panamá': '巴拿马城 运河区', '巴拿马/Chagres': '科克莱', '巴拿马/Capira': '科克莱', 'Cayman Islands': '牙买加', 'Turks and Caicos Islands': '巴哈马', 'The Bahamas': '巴哈马', 'British Virgin Islands': '背风群岛', 'Sint Maarten': '库拉索', 'Saba': '库拉索', 'St. Eustatius': '库拉索', 'Saint Martin': '瓜德罗普', 'Saint Barthélemy': '瓜德罗普', 'Saint Pierre and Miquelon': '圣皮埃尔', 'Ocosingo': '托尼纳', 'Belo Jardim (Pernambuco)': '伯南布哥', '加拿大/Ottawa (Ontario)': '休伦尼亚', '加拿大/Kingston--Pembroke': '休伦尼亚', '乌拉圭/Tomás Gomensoro': '东岸', '乌拉圭/José Enrique Rodó': '东岸', '乌拉圭/Miguelete': '东岸', '乌拉圭/Municipality G': '东岸', '乌拉圭/Colonia Lavalleja': '东岸', '乌拉圭/Rodríguez': '东岸', '福克兰群岛/Falkland Islands': '福克兰',
   'Carter (Missouri)': '密苏里', 'Natrona (Wyoming)': '高平原', 'Porto Walter (Acre)': '阿克里', 'Jacura': '委内瑞拉海岸', 'Iribarren': '马拉开波', 'Tubores': '特立尼达', 'Lackawanna (Pennsylvania)': '易洛魁', '@Hawaii': '夏威夷', 'Aleutians West (Alaska)': '阿留申',
   // 跨大河的拼块按河岸指定：俄亥俄河以南的肯塔基与西弗吉尼亚山地归阿巴拉契亚一侧；奥里诺科河以北归三角洲；埃塞奎博归圭亚那
   'Magoffin (Kentucky)': '阿巴拉契亚南', 'Greenbrier (West Virginia)': '弗吉尼亚', 'Barbour (West Virginia)': '宾夕法尼亚', 'Dillingham (Alaska)': '阿拉斯加南',
   'Ezequiel Zamora (Monagas)': '奥里诺科三角洲', 'Zona en Reclamación': '圭亚那',
   'Richland (Illinois)': '卡霍基亚', 'Lake (Minnesota)': '威斯康星', 'Douglas (Wisconsin)': '威斯康星', 'Price (Wisconsin)': '威斯康星', 'La Macarena': '穆伊斯卡', 'Senador José Porfírio (Pará)': '托坎廷斯',
   'Jefferson Davis (Louisiana)': '卡多', 'Velasco': '莫霍斯', 'Marshall (Minnesota)': '明尼苏达', 'Sweetwater (Wyoming)': '落基山中', 'Glacier (Montana)': '落基山中', '@Chocó': '考卡', 'Angel Sandoval': '北查科', 'Brown (South Dakota)': '明尼苏达', 'Barnes (North Dakota)': '明尼苏达',
-  'Reeves (Texas)': '南部平原', 'Oriximiná (Pará)': '亚马孙中游', 'Jacareacanga (Pará)': '亚马孙下游', 'Primavera do Leste (Mato Grosso)': '欣古上游' };
+  'Reeves (Texas)': '南部平原', 'Oriximiná (Pará)': '亚马孙中游', 'Jacareacanga (Pará)': '亚马孙下游', 'Primavera do Leste (Mato Grosso)': '欣古上游',
+  // 现代各卷：跨国种子里少数拼块按今国界归入本国的近邻种子
+  '巴西/Japurá (Amazonas)': '内格罗河', '格陵兰/Greenland': '格陵兰', '危地马拉/San Andrés': '蒂卡尔 上韦拉帕斯 莫塔瓜河谷 乌塔特兰', '墨西哥/Benemérito de las Américas': '恰帕斯高地 伊萨帕 琴图马尔 塔巴斯科东', '墨西哥/Marqués de Comillas': '恰帕斯高地 伊萨帕 琴图马尔 塔巴斯科东', '墨西哥/Maravilla Tenejapa': '恰帕斯高地 塔巴斯科东 恰帕德科尔索 伊萨帕', '危地马拉/Las Cruces': '蒂卡尔 上韦拉帕斯 乌塔特兰 莫塔瓜河谷', '危地马拉/Zacapa': '莫塔瓜河谷 上韦拉帕斯 卡米纳尔胡尤 乌塔特兰', '危地马拉/Olopa': '莫塔瓜河谷 上韦拉帕斯 卡米纳尔胡尤 乌塔特兰', '危地马拉/Dolores (Petén)': '蒂卡尔 上韦拉帕斯 莫塔瓜河谷 卡米纳尔胡尤', '危地马拉/Poptún': '蒂卡尔 上韦拉帕斯 莫塔瓜河谷 卡米纳尔胡尤', '伯利兹/Cayo North East': '伯利兹中部 牙买加 巴哈马 背风群岛', '哥伦比亚/Puerto Nariño': '纳里尼奥 考卡 穆伊斯卡 金巴亚', '哥伦比亚/El Encanto': '纳里尼奥 考卡 穆伊斯卡 金巴亚', '巴西/Atalaia do Norte (Amazonas)': '阿克里 内格罗河 亚马孙中游 亚马孙下游', '哥伦比亚/Leticia': '穆伊斯卡 纳里尼奥 通哈 考卡', '哥伦比亚/Inírida': '通哈 穆伊斯卡 金巴亚 安蒂奥基亚', '哥伦比亚/Cacahual': '通哈 穆伊斯卡 金巴亚 安蒂奥基亚', '哥伦比亚/San Felipe (Guainía)': '通哈 穆伊斯卡 金巴亚 安蒂奥基亚', '圭亚那/I-1  Barima': '特立尼达 格林纳达 圣文森特 圭亚那', '委内瑞拉/Gran Sabana': '奥里诺科中游 委内瑞拉海岸 委内瑞拉安第斯 马拉开波', '圭亚那/IX-2 Rewa(Illiwa)/U.E': '圭亚那 特立尼达 格林纳达 圣文森特', '圭亚那/IX-1 Rupununi West': '圭亚那 特立尼达 格林纳达 圣文森特', '智利/Easter Island Province': '阿里卡 阿塔卡马 智利中部 马乌莱', '巴西/Guajará (Amazonas)': '阿克里 内格罗河 亚马孙中游 马托格罗索', '玻利维亚/Madre de Dios': '拉巴斯北 蒂瓦纳库 科恰班巴 奥鲁罗', '玻利维亚/Manuripi': '拉巴斯北 蒂瓦纳库 科恰班巴 奥鲁罗', '玻利维亚/Nicolás Suárez': '拉巴斯北 蒂瓦纳库 科恰班巴 奥鲁罗', '玻利维亚/Federico Román': '拉巴斯北 圣克鲁斯 科恰班巴 蒂瓦纳库', '玻利维亚/Vaca Diez': '拉巴斯北 圣克鲁斯 科恰班巴 蒂瓦纳库', '阿根廷/Río Chico': '圣克鲁斯河 巴塔哥尼亚 火地岛 内乌肯', '阿根廷/General Lamadrid': '卡尔查基 图库曼 库约 圣地亚哥德尔埃斯特罗', '阿根廷/Tinogasta': '卡尔查基 图库曼 库约 圣地亚哥德尔埃斯特罗', '阿根廷/Iglesia': '卡尔查基 图库曼 库约 圣地亚哥德尔埃斯特罗',
+};
 
 const q = (s, ref) => ({ ref, q: s });
 const COL = q('移民只占据沿海或河畔的几处定居点、矿区与堡垒，内地仍由当地部落自主', '编年史');
@@ -134,6 +137,20 @@ const MXC = '墨西哥谷地 阿斯卡波察尔科 霍奇米尔科 查尔科 哈
 
 const SNAPSHOTS = [
   [1929, 1, [
+    // 现代国家的内陆、边疆与北极部分（底图上原先残留的史前/部落种子）
+['usa', '落基山北 阿拉斯加北 阿拉斯加西 霍皮 莫戈永 梅萨维德 查科峡谷', '政府文书'],
+    ['canada', '哈得孙湾东 北极群岛 基瓦廷 巴芬岛', '政府文书'],
+    ['mexico', '希卡兰戈 埃尔米拉多尔 里奥贝克 卡拉克穆尔 托尼纳 帕伦克 圣洛伦索 拉本塔 特雷斯萨波特斯 彼德拉斯内格拉斯', '政府文书'],
+    ['guatemala', '塞巴尔 亚斯奇兰 纳兰霍 基里瓜', '政府文书'],
+    ['honduras', '科潘', '政府文书'],
+    ['anjou', '卡拉科尔 拉马奈', '政府文书'],
+    ['colombia', '哥伦比亚东南 圣阿古斯丁 哥伦比亚平原 图马科', '政府文书'],
+    ['peru', '秘鲁东北 查文 乌卡亚利 马德雷德迪奥斯', '政府文书'],
+    ['brazil', '亚马孙上游 罗赖马 朗多尼亚 托坎廷斯 欣古上游 阿马帕 皮奥伊 巴伊亚内陆', '政府文书'],
+    ['venezuela', '委内瑞拉南 奥里诺科三角洲', '政府文书'],
+    ['ecuador', '瓦尔迪维亚 厄瓜多尔东部 加拉帕戈斯', '政府文书'],
+    ['bolivia', '莫霍斯', '政府文书'],
+    ['chile', '巴塔哥尼亚西 科皮亚波', '政府文书'],
     ['usa', '运河区', q('美国租借的巴拿马运河区', '政府文书')],
     ['franks', '圣皮埃尔', '政府文书'],
     ['anjou', '福克兰', '政府文书'],
@@ -160,7 +177,6 @@ const SNAPSHOTS = [
     ['ecuador', '马纳比 埃斯梅拉达斯 瓜亚斯 基多 昆卡 洛哈', '编年史'],
     ['peru', '通贝斯 皮乌拉 兰巴耶克 赫克特佩克 莫切 卡哈马卡 查查波亚斯 瓦伊拉斯 瓦努科 帕斯科 豪哈 万卡韦利卡 阿亚库乔 纳斯卡 阿卡里 阿雷基帕 莫克瓜 阿普里马克 库斯科 比尔卡班巴 普卡拉 普诺', '编年史'],
     ['peru', '圣塔 卡斯马 苏佩 利马 卡涅特 钦查 伊卡', '政府文书'],
-    ['santos', '乌卡亚利', '编年史'],
     ['brazil', '阿克里 南里奥格兰德', '政府文书'],
     ['bolivia', '蒂瓦纳库 奥鲁罗 科恰班巴 波托西 丘基萨卡 塔里哈 圣克鲁斯 拉巴斯北', '编年史'],
     ['chile', '阿里卡', '政府文书'],
@@ -176,15 +192,12 @@ const SNAPSHOTS = [
     ['uruguay', '东岸', '政府文书'],
     ['brazil', '马拉若 亚马孙下游 南马托格罗索', '编年史'],
     ['brazil', '亚马孙中游 内格罗河 马托格罗索 马拉尼昂 塞阿拉 伯南布哥 帕尔马雷斯 巴伊亚 米纳斯 圣埃斯皮里图 里约 圣保罗 巴拉那 圣卡塔琳娜 戈亚斯', '书信日志'],
-    ['xingu', '欣古上游', '编年史'],
-    ['pueblo', '霍皮', '书信日志'],
     ['usa', '卡霍基亚 俄亥俄谷地 俄亥俄下游 切萨皮克北 特拉华河谷 哈得孙河谷 新英格兰南 新英格兰北 易洛魁 宾夕法尼亚 伊利诺伊北 密苏里', '编年史'],
     ['canada', '安大略南 休伦尼亚 西北海岸北 圣劳伦斯 新斯科舍 马尼托巴 萨斯喀彻温 艾伯塔 不列颠哥伦比亚内陆', '政府文书'],
     ['usa', '密歇根', '书信日志'],
     ['anjou', '拉布拉多', q('1927 年英国枢密院裁定分水岭以东的拉布拉多属纽芬兰，沿海只有渔站与传教站', '政府文书')],
     ['canada', '魁北克北 安大略北 大奴湖', POST],
     ['canada', '育空', COL],
-    ['thule', '基瓦廷 北极群岛 哈得孙湾东 巴芬岛 阿拉斯加北 阿拉斯加西', '书信日志'],
     ['usa', '阿拉斯加内陆', COL],
     ['usa', '阿拉斯加南 阿留申 阿拉斯加东南', POST],
     ['denmark', '格陵兰', q('丹麦的传教站与商站只在西岸几处，全岛仍是因纽特人的地方', '书信日志')],
