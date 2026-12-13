@@ -31,7 +31,12 @@ const GB = {
   RUS: ['俄罗斯', s => (["Astrakhan'", 'Tatarstan', "Tyumen'"].includes(s) ? 8000 : ['Krasnoyarsk', 'Irkutsk', 'Tomsk', 'Sverdlovsk', 'Chita'].includes(s) ? 60000 : s === 'Buryat' ? 30000 : 22000), RU_KEEP],
 };
 const WHOLE = {};
-const BIG = [44, 24.5, 120, 58];
+// BIG：底图范围（经纬度框）。北界原为北纬 58 度，整齐裁切会在西伯利亚留下一条纬线（寰宇图上南方诸势力的北界成了直线），
+// 现放到北冰洋（82 度）：取拼块的州（秋明、托木斯克、克拉斯诺亚尔斯克、伊尔库茨克等）各拼块保留完整轮廓；
+// 整块在 NORTH（北纬 58 度）以北的拼块并作该州的周边陆地（nb，只画陆地、不分拼块，名为「州名 north」），不再归入种子点；其余各州照旧作周边陆地。
+const BIG = [44, 24.5, 120, 82], NORTH = 58;
+// 拼块改名（与历来各卷写的 UNIT_OVERRIDES 保持一致）
+const RENAME = { 'Karatal`skiy': "Karatal'skiy", "городской округ Тобольск (Tyumen')": "Tobolsk (Tyumen')" };
 
 const bboxOf = g => { let a = [Infinity, Infinity, -Infinity, -Infinity];
   const walk = c => (typeof c[0] === 'number' ? (a = [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[0]), Math.max(a[3], c[1])]) : c.forEach(walk));
@@ -101,6 +106,10 @@ for (const [a3, [cn, target, keep]] of Object.entries(GB)) {
   }
   console.log(a3, items.length, '→', nu);
 }
+// 整块在 NORTH 以北的拼块：并作所在州的周边陆地
+{ const bb = {}; for (const u of units) { const b = bboxOf(u.geometry), o = bb[u.properties.g]; bb[u.properties.g] = o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b; }
+  for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (bb[u.properties.g][1] < NORTH) continue;
+    units.splice(i, 1); nb.push({ type: 'Feature', properties: { n: u.properties.s + ' north', g: 'nb-north-' + u.properties.s }, geometry: u.geometry }); } }
 // 中国、俄罗斯在范围内而不取拼块的一级行政区：只画陆地
 for (const f of A1) { const a3 = f.properties.adm0_a3, keep = GB[a3] && GB[a3][2]; if (!keep || keep.includes(f.properties.name)) continue;
   const b = bboxOf(f.geometry); if (b[2] < BIG[0] || b[0] > BIG[2] || b[3] < BIG[1] || b[1] > BIG[3]) continue;
@@ -118,7 +127,7 @@ const label = {};
 for (const u of Object.values(ids)) { const n = u.properties.n; label[u.properties.g] = nm[n].size > 1 || u.properties.p === '中国' || u.properties.p === '俄罗斯' ? `${n} (${u.properties.s || u.properties.p})` : n; }
 const cnt2 = {}; for (const l of Object.values(label)) cnt2[l] = (cnt2[l] || 0) + 1;
 for (const g of Object.keys(label)) if (cnt2[label[g]] > 1) label[g] = `${label[g]} ${g.slice(-2).replace('-', '')}`;
-for (const u of units) u.properties.n = label[u.properties.g];
+for (const u of units) u.properties.n = RENAME[label[u.properties.g]] || label[u.properties.g];
 
 const all = { type: 'FeatureCollection', features: [...units.map(f => ({ ...f, properties: { ...f.properties, k: 'u' } })), ...nb.map(f => ({ ...f, properties: { ...f.properties, k: 'nb' } }))] };
 fs.writeFileSync(path.join(T, 'all.json'), JSON.stringify(all));
@@ -126,7 +135,8 @@ console.log('原始拼块', units.length, '· 范围外', nb.length);
 execFileSync(MS, ['-i', path.join(T, 'all.json'), 'snap', 'snap-interval=0.0002', '-clip', 'bbox=' + BIG.join(','),
   '-dissolve2', 'g', 'copy-fields=n,p,s,k',
   '-clean', 'gap-fill-area=0.004', 'snap-interval=0.0002',
-  '-simplify', 'weighted', 'percentage=' + (process.env.XY_SIMPLIFY || '6%'), 'keep-shapes',
+  // 简化阈值：原用 percentage=6%（范围到北纬 58 度时），扩到北冰洋后改用等效的固定阈值，南边各拼块的轮廓几乎不变
+  '-simplify', 'weighted', ...(process.env.XY_SIMPLIFY || 'interval=5869.4').split(' '), 'keep-shapes',
   '-clean',
   '-filter-slivers', 'min-area=0.00005',
   '-each', 'delete g',
