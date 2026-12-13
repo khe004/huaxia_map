@@ -115,7 +115,7 @@ const UNIT_OVERRIDES = { 'Ak Bugday': '尼萨',
   // 河流两岸：按所在一岸的绿洲归属
   'Kanimekh': '努拉塔', 'Peshku': '克孜勒库姆', 'Saykhunabad': '东曹', 'Gulistan (Sirdaryo)': '东曹', 'Bekabad city': '东曹', 'Zafarobod': '东曹', 'Sirdarya': '东曹',
   'Gulistan (Farah)': '法拉', 'Pur Chaman': '法拉',
-  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
+  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Yeniseisk (Krasnoyarsk)': '克拉斯诺亚尔斯克', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
 };
 const q = (s, ref) => ({ ref, q: s });
 const NOMAD = q('游牧人的范围只能按史书所记方位大致推定', '正史');
