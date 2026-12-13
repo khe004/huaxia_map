@@ -422,8 +422,11 @@ const CONF = {{CONF}};
     picks = SER.map((S, si) => { let b = null, bs = Infinity; V.forEach((v, vi) => { if (v.s !== si || !covers(v, Y)) return; const s = score(v, f, Y); if (s < bs) { bs = s; b = vi; } }); return b == null ? null : { vi: b, s: bs, d: dist(f, V[b].c), si }; });
     const cand = picks.filter(Boolean).sort((a, b) => a.s - b.s);
     if (!cand.length) { active = null; return; }
-    let next = cand[0];
-    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - next.s < 2) next = keep; }
+    // 几套合集的得分相差不到 1 分（两边的覆盖格都含焦点、离各自中心差不多远）时，按先做的合集为准（与跨合集颜色、日期冲突的规则一致），
+    // 如 1700 年拉萨归华夏而不归天竺、德黑兰归西方而不归西域；这时不再沿用刚才的卷，免得从东边拖来就锁在后做的合集上
+    const tied = cand.filter(c => c.s - cand[0].s < 1).sort((a, b) => a.si - b.si);
+    let next = tied[0];
+    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - cand[0].s < 2 && !tied.includes(keep)) next = keep; }
     active = next;
   }
 
