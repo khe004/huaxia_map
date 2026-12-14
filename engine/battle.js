@@ -135,7 +135,11 @@ function declutter() {
       const r = el.getBoundingClientRect(); if (!hit(r)) { el.style.visibility = ''; take(el); return; } }
     el.style.visibility = 'hidden'; });
   unitSel.each(function () { if (this.__p) this.querySelectorAll('.nm').forEach(tryShow); });
-  place.filter(d => d.key).select('text').each(function () { tryShow(this); });
+  // 战役地名：右侧放不下就试左、下、上，免得被部队旗号盖住
+  place.filter(d => d.key).select('text').each(function () { const el = this;
+    for (const [x, y, a] of [[6, 4, 'start'], [-6, 4, 'end'], [0, 19, 'middle'], [0, -8, 'middle'], [0, 32, 'middle']]) { el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('text-anchor', a);
+      const r = el.getBoundingClientRect(); if (!r.width) return; if (!hit(r)) { el.style.visibility = ''; take(el); return; } }
+    el.setAttribute('x', 6); el.setAttribute('y', 4); el.setAttribute('text-anchor', 'start'); el.style.visibility = 'hidden'; });
   rlbl.each(function () { tryShow(this); });
   place.filter(d => !d.key).select('text').each(function () { tryShow(this); });
 }
