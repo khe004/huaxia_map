@@ -68,7 +68,8 @@ export function overview(S, r, rd = r) {
   const tiers = [V => V.bm === mainBm && !isApx(V), V => V.bm === mainBm, () => true];
   for (const [, a, b, , v] of D) {
     const vk = v ? vols.findIndex(V => V.id === v) : -1;
-    if (frames.some(f => f.y >= a && f.y <= b && (vk < 0 || f.k === vk))) continue;
+    // 未注卷的政权只认主底图上的帧（双底图合集的附卷帧画的是另一片地方，不算已有）
+    if (frames.some(f => f.y >= a && f.y <= b && (vk < 0 ? vols[f.k].bm === mainBm : f.k === vk))) continue;
     const m = (a + b) / 2;
     let best = vk;
     for (const ok of vk < 0 ? tiers : []) {

@@ -157,6 +157,8 @@ const o = topo.objects, key = v => Object.keys(o).find(k => k === v || k.endsWit
 if (!U || !N) { console.error('拆层失败：', Object.keys(o)); process.exit(1); }
 topo.objects = { units: U, nb: N };
 for (const g of N.geometries) g.properties = { n: g.properties.n };
+// 化简与去碎片后没剩下几何的拼块（小环礁）直接去掉，不留空对象
+U.geometries = U.geometries.filter(g => g.type && g.arcs && g.arcs.length);
 for (const g of U.geometries) { if (!g.properties.s) delete g.properties.s; delete g.properties.c; }
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'units.topo.json'), JSON.stringify(topo));
