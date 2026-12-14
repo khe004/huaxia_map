@@ -21,7 +21,11 @@ rewind({ features: PIECES }); rewind({ features: NB });
 const RV = GEO.rv ? GEO.rv.features : [], LK = GEO.lk ? GEO.lk.features : [];
 rewind({ features: LK });
 
-const svg = d3.select('#map').attr('viewBox', `0 0 ${W} ${H}`);
+const svg = d3.select('#map');
+// viewBox 的高度随地图框的宽高比变（手机竖屏时更高），取景按实际可见的范围计算
+let VH = H;
+const setVB = () => { const r = svg.node().getBoundingClientRect(); VH = r.width ? W * r.height / r.width : H; svg.attr('viewBox', `0 0 ${W} ${VH}`); };
+setVB();
 const root = svg.append('g');
 root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', 'var(--sea)');
 root.append('g').selectAll('path').data(NB).join('path').attr('class', 'land-x').attr('d', path);
@@ -47,6 +51,10 @@ const gTrail = root.append('g'), gArrow = root.append('g');
 // 文字与标记：放大时按 1 / K 缩放，保持屏幕上的大小
 const gLbl = root.append('g'), gFight = root.append('g'), gUnit = root.append('g');
 let K = 1;
+// 文字与标记按屏幕像素定大小：viewBox 的一个单位在屏幕上占多少像素（手机上远小于 1，字要相应放大）
+const PXU = () => { const r = svg.node().getBoundingClientRect(); return r.width / W || 1; };
+const SC = () => 1 / (K * PXU());
+addEventListener('resize', () => { setVB(); fitTo(viewOf(B.steps[cur]), 0); rescale(); declutter(); });
 const P = ll => proj([ll[0], ll[1]]);
 // 地名：战役自己的 places 优先，卷的城邑在其 0.06° 以内的不重复
 const PL = (B.places || []).map(([n, x, y, m]) => ({ n, ll: [x, y], m, key: 1 }));
@@ -70,22 +78,28 @@ const STATE = []; { const pos = {}, gone = new Set();
     STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow });
     goneNow.forEach(u => gone.add(u)); }); }
 const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III' };
+// 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点；近卫在框内注字
+const symOf = (g, t, w, h) => {
+  if (/步|inf/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w},${-h}L${w},${h}M${-w},${h}L${w},${-h}`);
+  else if (/骑|cav/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w},${h}L${w},${-h}`);
+  if (/炮|art/.test(t)) g.append('circle').attr('class', 'sym').attr('r', 3.2).attr('fill', '#fff');
+};
+// 部队标记：名称下面一行写兵力（史书原数或约数，units 的 str）
 function drawUnit(g, u) { const U = UNIT.get(u), col = colorOf(u);
   g.selectAll('*').remove();
   if (B.style === 'nato') {
-    g.append('rect').attr('class', 'box flagr').attr('x', -11).attr('y', -7.5).attr('width', 22).attr('height', 15).attr('fill', col);
-    const t = U.type || '';
-    if (/步|inf/.test(t)) g.append('path').attr('class', 'sym').attr('d', 'M-11,-7.5L11,7.5M-11,7.5L11,-7.5');
-    if (/骑|cav/.test(t)) g.append('path').attr('class', 'sym').attr('d', 'M-11,7.5L11,-7.5');
-    if (/炮|art/.test(t)) g.append('circle').attr('class', 'sym').attr('r', 3).attr('fill', '#fff');
-    if (/近卫/.test(t)) g.append('text').attr('class', 'ch').attr('y', 4.5).attr('font-size', 10).text('近卫');
-    if (U.ech) g.append('text').attr('class', 'nm').attr('text-anchor', 'middle').attr('y', -10).attr('font-size', 8.5).attr('letter-spacing', '-.5').text(ECH[U.ech] || U.ech);
-    g.append('text').attr('class', 'nm').attr('text-anchor', 'middle').attr('y', 19).text(U.abbr || U.n);
+    g.append('rect').attr('class', 'box flagr').attr('x', -14).attr('y', -9.5).attr('width', 28).attr('height', 19).attr('fill', col);
+    symOf(g, U.type || '', 14, 9.5);
+    if (/近卫/.test(U.type || '')) g.append('text').attr('class', 'ch').attr('y', 4.8).attr('font-size', 11).text('近卫');
+    if (U.ech) g.append('text').attr('class', 'ech-t').attr('text-anchor', 'middle').attr('y', -12.5).text(ECH[U.ech] || U.ech);
+    const t = g.append('text').attr('class', 'nm').attr('text-anchor', 'middle').attr('y', 25).text(U.abbr || U.n);
+    if (U.str) g.append('text').attr('class', 'nm str').attr('text-anchor', 'middle').attr('y', 40).text(U.str);
   } else {
-    g.append('line').attr('class', 'pole').attr('x1', -9).attr('y1', 12).attr('x2', -9).attr('y2', -16);
-    g.append('path').attr('class', 'flagr').attr('d', 'M-9,-16H11L8,-9L11,-2H-9Z').attr('fill', col);
-    g.append('text').attr('class', 'ch').attr('x', 0.5).attr('y', -4.6).text(U.flag || U.n[0]);
-    g.append('text').attr('class', 'nm').attr('x', 14).attr('y', -6).text(U.n);
+    g.append('line').attr('class', 'pole').attr('x1', -11).attr('y1', 14).attr('x2', -11).attr('y2', -20);
+    g.append('path').attr('class', 'flagr').attr('d', 'M-11,-20H14L10,-11.5L14,-3H-11Z').attr('fill', col);
+    g.append('text').attr('class', 'ch').attr('x', 0.5).attr('y', -6.2).text(U.flag || U.n[0]);
+    g.append('text').attr('class', 'nm').attr('x', 18).attr('y', -9).text(U.n);
+    if (U.str) g.append('text').attr('class', 'nm str').attr('x', 18).attr('y', 7).text(U.str);
   }
   g.append('title').text(`${U.n}${U.cmd ? ' · ' + U.cmd : ''}${U.size ? ' · ' + U.size : ''}`);
 }
@@ -98,7 +112,7 @@ const lineCls = c => (c >= 3 ? 'c3' : c === 2 ? 'c2' : '');
 const zoom = d3.zoom().scaleExtent([0.6, 400]).on('zoom', ev => { K = ev.transform.k; root.attr('transform', ev.transform); rescale(); }).on('end', () => declutter());
 svg.call(zoom).on('dblclick.zoom', null);
 function rescale() {
-  const s = 1 / K;
+  const s = SC();
   place.attr('transform', d => `translate(${P(d.ll)}) scale(${s})`);
   rlbl.attr('transform', d => `translate(${P([d[1], d[2]])}) scale(${s})`);
   gFight.selectAll('g').attr('transform', d => `translate(${P(d)}) scale(${s})`);
@@ -127,7 +141,7 @@ function declutter() {
 }
 const viewOf = st => st.view || B.view;
 function fitTo(bb, dur) { const a = P([bb[0][0], bb[1][1]]), b = P([bb[1][0], bb[0][1]]);
-  const k = Math.min(W / (b[0] - a[0]), H / (b[1] - a[1])) * 0.92, t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2);
+  const k = Math.min(W / (b[0] - a[0]), VH / (b[1] - a[1])) * (W / svg.node().getBoundingClientRect().width > 2 ? 0.84 : 0.92), t = d3.zoomIdentity.translate(W / 2, VH / 2).scale(k).translate(-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2);
   (dur ? svg.transition().duration(dur) : svg).call(zoom.transform, t); }
 // —— 渲染一步 ——
 let cur = 0, playing = null;
@@ -139,12 +153,13 @@ function render(k, animate) {
   const trails = STATE.slice(0, k).flatMap(x => x.moves);
   gTrail.selectAll('path').data(trails).join('path').attr('class', d => 'trail ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
   const ar = gArrow.selectAll('g').data(S.moves, d => k + d.u).join(en => { const g = en.append('g');
+    g.append('path').attr('class', 'acase').attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
     g.append('path').attr('class', d => 'arrow ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
     g.append('path').attr('class', 'head').attr('fill', d => colorOf(d.u)); return g; });
   // 箭头：画在本步路线终点，随缩放保持屏幕大小（rescale 里按 1 / K 缩放）
   ar.select('path.head').attr('d', 'M0,0L-11,-5.5L-11,5.5Z').each(function (d) { const n = d.pts.length, a = P(d.pts[n - 2]), b = P(d.pts[n - 1]); this.__h = [b, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; });
-  if (animate) ar.select('path.arrow').each(function () { const L = this.getTotalLength(); d3.select(this).attr('stroke-dasharray', `${L} ${L}`).attr('stroke-dashoffset', L).transition().duration(1400).attr('stroke-dashoffset', 0)
-    .on('end', function () { d3.select(this).attr('stroke-dasharray', null); }); });
+  // 本步路线淡入（不用虚线动画：线宽不随缩放变化时，虚线长度按屏幕计，与路径长度对不上）
+  if (animate) ar.style('opacity', 0).transition().duration(500).style('opacity', 1);
   // 交战点
   gFight.selectAll('g').data(st.fight || [], d => d.join()).join(en => { const g = en.append('g').attr('class', 'fight'); g.append('path').attr('d', fightPath); g.append('text').attr('x', 11).attr('y', 4).attr('class', 'lbl').style('fill', 'var(--seal)').text(d => d[2] || ''); return g; });
   // 部队：在场的（含本步退出的，淡显）
@@ -153,7 +168,7 @@ function render(k, animate) {
     if (!p || !on) { this.__p = null; el.attr('transform', 'translate(-9999,-9999)'); return; }
     const to = P(p), mv = S.moves.find(m => m.u === u);
     if (animate && mv) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'); ln.setAttribute('d', path({ type: 'LineString', coordinates: mv.pts })); const L = ln.getTotalLength(), node = this;
-      el.transition().duration(1400).attrTween('transform', () => t => { const q = ln.getPointAtLength(t * L); node.__p = [q.x, q.y]; return `translate(${q.x},${q.y}) scale(${1 / K})`; }); }
+      el.transition().duration(1400).attrTween('transform', () => t => { const q = ln.getPointAtLength(t * L); node.__p = [q.x, q.y]; return `translate(${q.x},${q.y}) scale(${SC()})`; }); }
     else { el.interrupt(); this.__p = to; }
     this.__p = this.__p || to; if (!animate || !mv) this.__p = to; });
   rescale();
@@ -166,7 +181,7 @@ function render(k, animate) {
     <h3>本步在场的部队</h3><div class="ulist">${units.map(u => { const U = UNIT.get(u); return `<button data-u="${u}" class="${S.goneNow.has(u) ? 'gone' : ''}" title="${esc(U.cmd || '')} ${esc(U.size || '')}"><i style="background:${colorOf(u)}"></i>${esc(U.n)}</button>`; }).join('')}</div>
     ${hl && UNIT.has(hl) ? `<div class="unote">${esc(UNIT.get(hl).n)}：${esc([UNIT.get(hl).cmd && '主将 ' + UNIT.get(hl).cmd, UNIT.get(hl).size && '兵力 ' + UNIT.get(hl).size, UNIT.get(hl).note].filter(Boolean).join('；'))}</div>` : ''}
     ${k === B.steps.length - 1 && B.result ? `<h3>结局</h3><p>${rich(B.result.d)}</p>${(B.result.loss || []).map(([s, t, r]) => `<div class="side" style="border-color:var(--line)"><b>${esc(s)}</b>　${esc(t)}${r ? `<div class="l">${esc(r)}</div>` : ''}</div>`).join('')}` : ''}
-    <h3>双方</h3>${B.sides.map(s => `<div class="side" style="border-color:${META.faction[s.fac].color}"><b>${esc(s.n)}</b>　${esc((s.cmd || []).join('、'))}<div><span class="l">史书所记：</span>${esc(s.src)}${s.ref ? `<span class="l">（${esc(s.ref)}）</span>` : ''}</div>${s.est ? `<div><span class="l">学界估计：</span>${esc(s.est)}</div>` : ''}</div>`).join('')}
+    <h3>交战各方</h3>${B.campNote ? `<p class="campnote">${esc(B.campNote)}</p>` : ''}${B.sides.map(s => `<div class="side" style="border-color:${META.faction[s.fac].color}"><b>${esc(s.n)}</b>　${esc((s.cmd || []).join('、'))}<div><span class="l">史书所记：</span>${esc(s.src)}${s.ref ? `<span class="l">（${esc(s.ref)}）</span>` : ''}</div>${s.est ? `<div><span class="l">学界估计：</span>${esc(s.est)}</div>` : ''}</div>`).join('')}
     <h3>史料</h3><div class="grade">史料等级 <b>${esc(B.grade)}</b>。${esc(B.gradeNote || '')}</div>`;
   $('#panel').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { hl = hl === b.dataset.u ? null : b.dataset.u; render(cur, false); });
   document.querySelectorAll('#steps button').forEach((b, i) => { b.classList.toggle('on', i === k); if (i === k) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
@@ -174,10 +189,19 @@ function render(k, animate) {
   history.replaceState(null, '', `?s=${k + 1}`);
 }
 // —— 图例、时间轴、按钮 ——
-$('#legend').innerHTML = B.sides.map(s => `<div class="row"><i style="background:${META.faction[s.fac].color}"></i>${esc(s.n)}</div>`).join('') +
-  `<div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>` +
-  `<div class="row"><svg width="14" height="14" viewBox="-9 -9 18 18"><path d="${fightPath}" fill="var(--seal)"/></svg>交战</div>` +
-  `<div class="row" style="color:var(--muted)">淡色地块为开战时各方疆域，取自《${esc(META.volBrand)}》卷</div>`;
+// 图例：先写阵营（谁和谁一边），再写兵种记号、路线确度
+{ const camps = B.camps || B.sides.map(x => ({ n: x.n, sides: [x.k] }));
+  const sideRow = k => { const x = B.sides.find(y => y.k === k); return `<div class="row"><i style="background:${META.faction[x.fac].color}"></i>${esc(x.n)}</div>`; };
+  const nato = B.style === 'nato', sw = (t, lab) => `<div class="row"><svg width="26" height="18" viewBox="-15 -10 30 20"><rect x="-14" y="-9.5" width="28" height="19" fill="var(--muted)" stroke="var(--ink)"/>${/步/.test(t) ? '<path d="M-14,-9.5L14,9.5M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/骑/.test(t) ? '<path d="M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/近卫/.test(t) ? '<text y="4" font-size="10" fill="#fff" text-anchor="middle">近卫</text>' : ''}</svg>${lab}</div>`;
+  $('#legend').innerHTML = (camps.length < B.sides.length ? camps.map(c => `<div class="camp"><b>${esc(c.n)}</b>${c.d ? `<small>${esc(c.d)}</small>` : ''}${c.sides.map(sideRow).join('')}</div>`).join('<div class="vs">对阵</div>') : B.sides.map(x => sideRow(x.k)).join(''))
+    + '<div class="lh">部队</div>'
+    + (nato ? sw('步', '步兵') + sw('骑', '骑兵') + sw('步 近卫', '近卫步兵') + `<div class="row"><b class="ek">XXX</b>军　<b class="ek">XX</b>师（框上的记号表示规模）</div>`
+      : `<div class="row"><svg width="22" height="22" viewBox="-12 -21 28 36"><line x1="-11" y1="14" x2="-11" y2="-20" stroke="var(--ink)" stroke-width="1.6"/><path d="M-11,-20H14L10,-11.5L14,-3H-11Z" fill="var(--muted)"/></svg>旗上一字为主将，旁注部队名与兵力</div>`)
+    + `<div class="row">名称下一行为兵力（史书原数或约数）</div>`
+    + '<div class="lh">路线</div><div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>'
+    + `<div class="row"><svg width="16" height="16" viewBox="-9 -9 18 18"><path d="${fightPath}" fill="var(--seal)"/></svg>交战</div>`
+    + `<div class="row note">淡色地块为开战时各方疆域，取自《${esc(META.volBrand)}》卷</div>`;
+  if (innerWidth < 700) $('.legend').open = false; }
 $('#steps').innerHTML = B.steps.map((st, i) => `<button data-i="${i}"><small>${esc(st.cal || fmtAt(st.at))}</small><span>${esc(st.t)}</span></button>`).join('');
 $('#steps').onclick = e => { const b = e.target.closest('button'); if (b) { stop(); render(+b.dataset.i, true); } };
 $('#prev').onclick = () => { stop(); cur > 0 && render(cur - 1, false); };
