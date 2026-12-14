@@ -207,6 +207,18 @@ yutu/
 
 构建时设 `YUTU_GLOBE=卷名[,卷名…]`，这几卷画成可转动的正射投影地球（平面地图仍是默认）：地形用 `basemaps/globe` 的经纬度等距贴图，复制到合集根目录加 `globe-` 前缀。只在试点卷上用，各卷的数据不需要改。
 
+## 战役页
+
+每一场战役单独一页（`battle.html` 模板 + `engine/battle.js`），从卷页事件详情里的“战役图：行军与交战”按钮跳转，复用所挂一卷的底图包、地形与城邑，不叠加在卷页地图上。`node build-battle.mjs [战役…]` 构建到 `dist/series/battles/<战役>/`（Pages 上为 `/huaxia_map/battles/`），不带参数时构建全部并重写目录页 `dist/series/battles/index.html`。
+
+- 数据：`battles/<战役>/battle.js` 的 `BATTLE`。`vol` 所挂的卷、`series` 合集根目录（华夏写 `''`，西方写 `'series/west'`）、`ev` 卷里对应的事件标题（卷里的该事件写 `battle: '<战役>'`，详情里才出现按钮；`build.mjs` 检查战役文件存在）、`basemap` 须与卷相同、`t0: [年, 月]` 取卷里这一刻的疆域淡色画出、`style` 为 `'flag'`（古代：势力色小旗上写主将一字 `flag`）或 `'nato'`（近代：兵种记号 `type` 含 步/骑/炮/近卫，规模 `ech` 为 军团/军/师/旅/团）、`view` 全局视野、`grade` 史料等级（A 路线阵型日程俱全，B 有一两项，C 只有大势）与 `gradeNote`。
+- `sides`：`{ k, fac: 卷的 FACTIONS 键, n, cmd: [主将…], src: 史书所记兵数, ref, est: 学界估计 }`，兵数一律分“史书所记”“学界估计”两栏，没有可靠估计的不自己推算。
+- `units`：`{ id, s: 所属方, n, flag | abbr, type, ech, cmd, size }`。
+- `steps`：`{ at, cal?, t, d, refs, view?, pos: { 部队: [经度, 纬度, 确度?] }, from?: { 部队: [经度, 纬度] }, move?: { 部队: { p: [途经点…], c: 确度 } }, gone?: [部队…], fight?: [[经度, 纬度, 名]] }`。`at` 写公历 `年-月`、`年-月-日` 或 `年-月-日T时:分`，月份可带小数排同月先后（`383-11.4`）；原书纪年写在 `cal`。部队位置按步累积，`move` 从上一位置（或 `from`）经途经点到本步的 `pos`；`gone` 的部队本步淡显、之后不再画。确度 1 史料明载、2 据史料推定、3 示意，分别画实线、短虚线、点线。
+- `places`（战役用到的地名，优先于卷的城邑）、`rivers`（河名标注）、`waters`（古今河道不同处另画的古河道，`{ n, p, c, d }`）、`result: { d, loss: [[项, 说明, 依据]] }`、`quoteLabel`（简介里 `**…**` 原文的悬停提示）。
+- 细部地形与水道：`hires: [{ bbox: [西, 南, 东, 北], z, minArea?, px?, zf? }]`，`node tools/battle-terrain.mjs <战役>` 下载 Terrarium 高程瓦片，用 `tools/terrain.js` 按底图投影渲染 `terrain-<序号>.webp` / `relief-<序号>.webp`（`zf` 高程夸张倍数，z12 默认 1.6、其余 2.6），并由同一份高程填洼、算 D8 流向与汇流累积，汇流面积超过 `minArea` km² 的连成水道写入 `streams.json`（后一块范围内的水道让给后一块）。推算的水道只示意今日地形，古河道不同的另写 `waters`。
+- 构建检查：部队所属、各步时刻先后、移动的部队此前要有位置；主将不在卷人物表中的只提示。
+
 ## 地球入口页：寰宇舆图
 
 `node build-globe.mjs` 把 `globe.json` 列出的各套合集画在同一个可旋转的地球上，输出到 `dist/series/globe/`（发布在站点的 `/globe/`）。各卷页面与数据都不改，地球页直接读各卷的 `book.js`。

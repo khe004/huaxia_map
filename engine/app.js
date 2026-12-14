@@ -1297,6 +1297,8 @@ function mapChangeBlock(k) {
   return `<h3>疆域变动</h3><div class="mapchg">${[...by].map(([f, ns]) => `<div>${fdot(f)}<b>${fName(f, T)}</b>　${list(ns)}</div>`).join('')}` +
     notes.map(n => (n.ref ? `<div class="s">依据：${esc(n.ref)}</div>` : '') + (n.q ? `<div class="tq">存疑：${esc(n.q)}</div>` : '')).join('') + '</div>';
 }
+// 战役页（build-battle.mjs 构建到 Pages 的 /battles/）：事件写 battle: '战役名' 时，详情里给出链接；用绝对地址，artifact 里也能打开
+const BATTLE_BASE = 'https://khe004.github.io/huaxia_map/battles/';
 // 纠错：在 GitHub 新开一条问题，预填卷名、条目与这一条的页面地址（地址栏的同步有延迟，这里直接拼 ?ev= / ?p=）
 const ISSUE_URL = 'https://github.com/khe004/huaxia_map/issues/new';
 const fixLink = (what, lines, q) => `<div class="fixrow"><a class="fixlink" target="_blank" rel="noopener" title="在 GitHub 上报告这一条的错误" href="${ISSUE_URL}?${new URLSearchParams({ title: `【${B.brand}】${what}`,
@@ -1315,6 +1317,7 @@ function renderEvent(i) {
     <div class="meta"><span>${pm(e.p, e.m)}</span><span class="tag">${KIND[e.k] || '政事'}</span>${e.src ? `<span class="tag yy">${tagOf(e)}</span>` : ''}</div>
     <p>${rich(e.d)}</p>
     ${srcBlock(e.refs)}
+    ${e.battle ? `<a class="btn battlelink" href="${BATTLE_BASE}${encodeURIComponent(e.battle)}/" target="_blank" rel="noopener" title="打开这场战役的单独一页：双方的行军路线、部署与交战，按步推进">战役图：行军与交战 ›</a>` : ''}
     ${mapChangeBlock(EV_STEP[i])}
     ${fixLink(e.t, [`事件：${e.t}（${fmtYearFull(e.y)}${e.cal ? ' · ' + e.cal : ''}）`], 'ev=' + encodeURIComponent(e.t))}
     <h3>参与人物 <span>${e.who.length} 人</span></h3>
