@@ -168,7 +168,9 @@ function render(k, animate) {
     .attr('d', d => path(occShape(d.z))).each(function (d) { d3.select(this).selectAll('title').data([d]).join('title').text(d.n); });
   const trails = STATE.slice(0, k).flatMap(x => x.moves);
   gTrail.selectAll('path').data(trails).join('path').attr('class', d => 'trail ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
-  const ar = gArrow.selectAll('g').data(S.moves, d => k + d.u).join(en => { const g = en.append('g');
+  // 每步重画箭头：不复用上一步的元素，免得按何种方式到达本步（逐步、跳转、回退）画出的路线不同
+  gArrow.selectAll('g').remove();
+  const ar = gArrow.selectAll('g').data(S.moves).join(en => { const g = en.append('g');
     g.append('path').attr('class', 'acase').attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
     g.append('path').attr('class', d => 'arrow ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
     g.append('path').attr('class', 'head').attr('fill', d => colorOf(d.u)); return g; });
