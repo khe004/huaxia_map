@@ -80,7 +80,7 @@ for (const id of ids) {
 if (!process.argv.slice(2).length) {
   index.sort((a, b) => a.y - b.y);
   const fy = y => (y < 0 ? `前 ${-y}` : y) + ' 年';
-  writeFileSync(new URL('dist/series/battles/index.html', R), `<!doctype html>\n<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>战役图</title>
+  writeFileSync(new URL('dist/series/battles/index.html', R), `<!doctype html>\n<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>战役图</title><meta name="claude:search" content="历史战役图的目录：每一场战役单独一页，按步展示双方的行军路线、部署与交战。列出年代、所属合集与史料等级。">
 <style>body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#e6e8e1;color:#1c2125}main{max-width:760px;margin:0 auto;padding:28px 18px}h1{font-family:"Noto Serif SC",serif;font-weight:700;margin:0 0 4px}p{color:#49525a;margin:0 0 20px}a.b{display:block;padding:14px 16px;margin:0 0 10px;background:#f7f7f2;border:1px solid #b3bbba;border-radius:8px;color:inherit;text-decoration:none}a.b:hover{border-color:#b3322a}a.b b{font-size:17px}a.b span{color:#747d84;font-size:13px;margin-left:8px}a.b div{color:#49525a;font-size:13px;margin-top:4px}
 @media (prefers-color-scheme: dark){body{background:#0f1317;color:#e8e5db}a.b{background:#141920;border-color:#343d44}p,a.b div{color:#bcb9af}}</style>
 <main><h1>战役图</h1><p>每一场战役单独一页：双方的行军路线、部署与交战，按步推进。疆域取所在一卷开战时的快照。</p>
