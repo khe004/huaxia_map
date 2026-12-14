@@ -100,7 +100,8 @@ for (const [a3, [cn, target, keep]] of Object.entries(GB)) {
       const w = g.reduce((a, b) => a + b.area, 0), cx = [g.reduce((a, b) => a + b.c[0] * b.area, 0) / w, g.reduce((a, b) => a + b.c[1] * b.area, 0) / w];
       const ctr = g.reduce((a, b) => (dist2(a.c, cx) <= dist2(b.c, cx) ? a : b));
       const id = `gb-${a3}-${s}-${gi}`;
-      for (const it of g) units.push({ type: 'Feature', properties: { n: ctr.n, p: cn, s, g: id }, geometry: it.f.geometry });
+      // _rn、_rc、_ra：这一块原来的区县名、质心、面积，北界拆分后给剩下的部分改名用，写出前删掉
+      for (const it of g) units.push({ type: 'Feature', properties: { n: ctr.n, p: cn, s, g: id, _rn: it.n, _rc: it.c, _ra: it.area }, geometry: it.f.geometry });
       nu++;
     }
   }
@@ -110,6 +111,14 @@ for (const [a3, [cn, target, keep]] of Object.entries(GB)) {
 // （原按聚成的拼块整块看南缘，南缘擦过 58 度的拼块就整块北伸，如伊尔库茨克的马姆—丘亚区伸到 64 度、秋明的乌瓦特区暴涨。）
 for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (centroid(u.geometry)[1] < NORTH) continue;
   units.splice(i, 1); nb.push({ type: 'Feature', properties: { n: u.properties.s + ' north', g: 'nb-north-' + u.properties.s }, geometry: u.geometry }); }
+// 拼块按最靠近中心的区县命名；那个区县拆到北边去了的，剩下的部分改按剩下区县里最靠近其中心的一个命名
+// （否则伊尔库茨克南段 56–59°N 仍叫“马姆—丘亚区”，而马姆—丘亚区本身已并入周边陆地）
+{ const byG = {}; for (const u of units) if (u.properties._rn != null) (byG[u.properties.g] = byG[u.properties.g] || []).push(u);
+  for (const g of Object.values(byG)) { if (g.some(u => u.properties._rn === u.properties.n)) continue;
+    const w = g.reduce((a, u) => a + u.properties._ra, 0), cx = [0, 1].map(k => g.reduce((a, u) => a + u.properties._rc[k] * u.properties._ra, 0) / w);
+    const n = g.reduce((a, b) => (dist2(a.properties._rc, cx) <= dist2(b.properties._rc, cx) ? a : b)).properties._rn;
+    console.log('北界拆分后改名', g[0].properties.n, '→', n); for (const u of g) u.properties.n = n; } }
+for (const u of units) { delete u.properties._rn; delete u.properties._rc; delete u.properties._ra; }
 // 中国、俄罗斯在范围内而不取拼块的一级行政区：只画陆地
 for (const f of A1) { const a3 = f.properties.adm0_a3, keep = GB[a3] && GB[a3][2]; if (!keep || keep.includes(f.properties.name)) continue;
   const b = bboxOf(f.geometry); if (b[2] < BIG[0] || b[0] > BIG[2] || b[3] < BIG[1] || b[1] > BIG[3]) continue;

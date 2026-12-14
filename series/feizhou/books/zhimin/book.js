@@ -116,7 +116,6 @@ const FACTIONS = {
   kanem:      { color: '#2a3a90', name: () => '博尔努（卡内米王朝）', mapName: () => '博尔努' },
   jukun:      { color: '#506a30', name: () => '朱昆（夸拉拉法）', mapName: () => '朱昆' },
   asante:     { color: '#486848', name: () => '阿散蒂', mapName: () => '阿散蒂' },
-  lunda:      { color: '#a0e0c0', name: () => '隆达', mapName: () => '隆达' },
   ovimbundu:  { color: '#a0a0d0', name: () => '奥文本杜诸王国', mapName: () => '奥文本杜' },
   buganda:    { color: '#c87a9a', name: () => '布干达', mapName: () => '布干达' },
   egypt:       { color: '#c8a868', name: t => (t < T(1914, 12) ? '埃及赫迪夫国（英国占领）' : t < T(1922, 2.9) ? '埃及苏丹国（英国保护国）' : '埃及王国'), mapName: () => '埃及' },
