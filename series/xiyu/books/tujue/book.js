@@ -117,7 +117,7 @@ const UNIT_OVERRIDES = { 'Ak Bugday': '尼萨',
   // 河流两岸：按所在一岸的绿洲归属
   'Kanimekh': '努拉塔', 'Peshku': '克孜勒库姆', 'Saykhunabad': '东曹', 'Gulistan (Sirdaryo)': '东曹', 'Bekabad city': '东曹', 'Zafarobod': '东曹', 'Sirdarya': '东曹',
   'Gulistan (Farah)': '法拉', 'Pur Chaman': '法拉',
-  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Yeniseisk (Krasnoyarsk)': '克拉斯诺亚尔斯克', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
+  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
 };
 const q = (s, ref) => ({ ref, q: s });
 const ARC = q('这一时期只有考古材料可据，着色只表示文化的大致分布', '考古');
@@ -314,7 +314,7 @@ const EVENTS = [
     who: ['李靖', '颉利可汗', '李世民', '夷男'] },
   { y: 630, mo: 6, t: '吐火罗诸国归叶护', p: '活国', ll: [68.86, 36.73], k: 'pol', refs: ['行记'],
     d: '据玄奘的记载，吐火罗故地分为二十多个小国，各有君主，都受西突厥统叶护可汗的长子呾度设统辖，他以活国为驻地，号称叶护。玄奘路过时，统叶护已死，呾度设也刚被继室与姻亲毒死，国中正在争立。吐火罗诸国的钱币与巴克特里亚文书也反映了突厥人统治的情况。',
-    who: ['玄奘', '统叶护可汗'] },
+    who: ['玄奘', '统叶护可汗'], post: ['统叶护可汗'] },
   { y: 632, mo: 7, t: '伊嗣俟三世即位', p: '尼沙普尔', ll: [58.8, 36.21], k: 'pol', refs: ['波斯史书'],
     d: '经过四年的混乱，贵族们拥立霍斯劳二世的孙子伊嗣俟三世为王，他是萨珊的最后一位君主。同一年，穆罕默德在麦地那去世，阿拉伯人在新的哈里发领导下开始向外扩张。详见西方舆图的《伊斯兰兴起》卷。',
     who: ['伊嗣俟三世', '霍斯劳二世'], post: ['霍斯劳二世'] },

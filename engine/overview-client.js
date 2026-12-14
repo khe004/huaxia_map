@@ -41,7 +41,7 @@ function renderO() {
       return '<text x="' + x[3] + '" y="' + (x[4] + fs * 0.35) + '" font-size="' + fs + '"' + (fs > 30 ? ' class="big"' : '') + '>' + E(x[1]) + '</text>';
     }).join('');
     $('#ovy').textContent = fy(F.y) + ' 年';
-    $('#ovn').innerHTML = (F.rep ? '<span class="rep">' + (O.repLabel || '谭图{}总图之年').replace('{}', E(F.rep)) + '</span>' : '<span>卷末</span>') + '据' + (B[3] || '卷' + CN(F.k + 1)) + '《' + E(B[1]) + '》';
+    $('#ovn').innerHTML = (F.rep ? '<span class="rep">' + (O.repLabel || '谭图{}总图之年').replace('{}', E(F.rep)) + '</span>' : F.mid ? '' : '<span>卷末</span>') + '据' + (B[3] || '卷' + CN(F.k + 1)) + '《' + E(B[1]) + '》';
     $('#ovgo').href = B[0] + '/index.html?y=' + F.y;
     $('#ovleg').innerHTML = F.f.map(x => x).sort((p, q) => q[5] - p[5]).slice(0, 14).map(x => '<span><i style="background:' + mix(land, x[0], 0.6) + '"></i>' + E(x[2]) + '</span>').join('');
     document.querySelectorAll('#ovrep button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
@@ -60,7 +60,9 @@ function renderO() {
     if (g) { const a = +g.dataset.a, b = +g.dataset.b, v = g.dataset.v, vk = v ? O.books.findIndex(B => B[0] === v) : -1;
       if (vk >= 0) pool = pool.filter(([f]) => f.k === vk);
       const inside = pool.filter(([f]) => f.y >= a && f.y <= b);
-      if (inside.length) { const p = inside.find(([f]) => f.rep) || inside[0]; stop(); draw(p[1], true); return; } y = (a + b) / 2; }
+      // 未注卷时先挑正卷的帧（附卷如南洋合集的大洋洲两卷是另一片地方，条带上的东南亚政权不该跳到那里）
+      const main = ([f]) => vk >= 0 || !O.books[f.k][3];
+      if (inside.length) { const p = inside.find(x => x[0].rep && main(x)) || inside.find(main) || inside.find(([f]) => f.rep) || inside[0]; stop(); draw(p[1], true); return; } y = (a + b) / 2; }
     else { const r = strip.querySelector('svg').getBoundingClientRect(); y = (e.clientX - r.left) / PX + Y0; }
     let bi = 0, bd = Infinity; pool.forEach(([f, i]) => { const d = Math.abs(f.y - y); if (d < bd) { bd = d; bi = i; } }); stop(); draw(bi, true);
   });

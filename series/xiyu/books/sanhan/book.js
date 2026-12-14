@@ -103,7 +103,7 @@ const UNIT_OVERRIDES = { 'Ak Bugday': '尼萨',
   'Kanimekh': '努拉塔', 'Peshku': '克孜勒库姆', 'Saykhunabad': '东曹', 'Gulistan (Sirdaryo)': '东曹', 'Bekabad city': '东曹', 'Zafarobod': '东曹', 'Sirdarya': '东曹',
   'Gulistan (Farah)': '法拉', 'Pur Chaman': '法拉',
   'Isatayskiy': '滨里海', 'Khanka': '希瓦', 'Urgench': '玉龙杰赤', 'Yangibazar': '希瓦', 'Ualikhanovskiy': '科克舍套',
-  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Yeniseisk (Krasnoyarsk)': '克拉斯诺亚尔斯克', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
+  'Nazarovsky (Krasnoyarsk)': '克麦罗沃', 'Birilyussky (Krasnoyarsk)': '克麦罗沃',
 };
 const q = (s, ref) => ({ ref, q: s });
 const PR = q('据伊朗与阿富汗史家的记载推定，各地的实际控制常有反复，照天竺舆图', '波斯史书');

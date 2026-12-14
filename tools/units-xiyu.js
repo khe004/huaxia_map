@@ -33,7 +33,7 @@ const GB = {
 const WHOLE = {};
 // BIG：底图范围（经纬度框）。北界原为北纬 58 度，整齐裁切会在西伯利亚留下一条纬线（寰宇图上南方诸势力的北界成了直线），
 // 现放到北冰洋（82 度）：取拼块的州（秋明、托木斯克、克拉斯诺亚尔斯克、伊尔库茨克等）各拼块保留完整轮廓；
-// 整块在 NORTH（北纬 58 度）以北的拼块并作该州的周边陆地（nb，只画陆地、不分拼块，名为「州名 north」），不再归入种子点；其余各州照旧作周边陆地。
+// 质心在 NORTH（北纬 58 度）以北的区县并作该州的周边陆地（nb，只画陆地、不分拼块，名为「州名 north」），不再归入种子点；其余各州照旧作周边陆地。
 const BIG = [44, 24.5, 120, 82], NORTH = 58;
 // 拼块改名（与历来各卷写的 UNIT_OVERRIDES 保持一致）
 const RENAME = { 'Karatal`skiy': "Karatal'skiy", "городской округ Тобольск (Tyumen')": "Tobolsk (Tyumen')" };
@@ -106,10 +106,10 @@ for (const [a3, [cn, target, keep]] of Object.entries(GB)) {
   }
   console.log(a3, items.length, '→', nu);
 }
-// 整块在 NORTH 以北的拼块：并作所在州的周边陆地
-{ const bb = {}; for (const u of units) { const b = bboxOf(u.geometry), o = bb[u.properties.g]; bb[u.properties.g] = o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b; }
-  for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (bb[u.properties.g][1] < NORTH) continue;
-    units.splice(i, 1); nb.push({ type: 'Feature', properties: { n: u.properties.s + ' north', g: 'nb-north-' + u.properties.s }, geometry: u.geometry }); } }
+// 跨 NORTH 的州：逐个区县看质心，质心在 NORTH（北纬 58 度）以北的并作所在州的周边陆地，不再归入种子点。
+// （原按聚成的拼块整块看南缘，南缘擦过 58 度的拼块就整块北伸，如伊尔库茨克的马姆—丘亚区伸到 64 度、秋明的乌瓦特区暴涨。）
+for (let i = units.length - 1; i >= 0; i--) { const u = units[i]; if (centroid(u.geometry)[1] < NORTH) continue;
+  units.splice(i, 1); nb.push({ type: 'Feature', properties: { n: u.properties.s + ' north', g: 'nb-north-' + u.properties.s }, geometry: u.geometry }); }
 // 中国、俄罗斯在范围内而不取拼块的一级行政区：只画陆地
 for (const f of A1) { const a3 = f.properties.adm0_a3, keep = GB[a3] && GB[a3][2]; if (!keep || keep.includes(f.properties.name)) continue;
   const b = bboxOf(f.geometry); if (b[2] < BIG[0] || b[0] > BIG[2] || b[3] < BIG[1] || b[1] > BIG[3]) continue;
