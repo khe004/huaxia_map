@@ -74,7 +74,7 @@ const rlbl = gLbl.selectAll('text.rlbl').data(B.rivers || []).join('text').attr(
 const SIDE = new Map(B.sides.map(s => [s.k, s])), UNIT = new Map(B.units.map(u => [u.id, u]));
 const colorOf = u => META.faction[SIDE.get(UNIT.get(u).s).fac].color;
 // 各步结束时：pos[u] = [经度, 纬度, 确度]，alive，各步的移动 [{u, pts, c}]
-const STATE = []; { const pos = {}, gone = new Set(), occ = new Map();
+const STATE = []; { const pos = {}, gone = new Set(), occ = new Map(), str = {};
   B.steps.forEach((st, k) => { const moves = [];
     for (const [u, m] of Object.entries(st.move || {})) { const from = (st.from || {})[u] || pos[u]; const to = (st.pos || {})[u] || m.p[m.p.length - 1];
       if (!from || !to) continue; moves.push({ u, c: m.c || 2, pts: [from, ...m.p, to].map(p => [p[0], p[1]]) }); }
@@ -83,8 +83,9 @@ const STATE = []; { const pos = {}, gone = new Set(), occ = new Map();
     for (const mv of moves) if (!(st.pos || {})[mv.u]) pos[mv.u] = mv.pts[mv.pts.length - 1];
     for (const id of st.unocc || []) occ.delete(id);
     for (const [id, z] of Object.entries(st.occ || {})) occ.set(id, z);
+    Object.assign(str, st.str || {});
     const goneNow = new Set(st.gone || []);
-    STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow, occ: [...occ].map(([id, z]) => ({ id, s: z[0], z: z[1], n: z[2] || '' })) });
+    STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow, str: { ...str }, occ: [...occ].map(([id, z]) => ({ id, s: z[0], z: z[1], n: z[2] || '' })) });
     goneNow.forEach(u => gone.add(u)); }); }
 const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III' };
 // 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点；近卫在框内注字
@@ -195,6 +196,9 @@ function render(k, animate) {
   fitTo(viewOf(st), animate ? 900 : 0);
   setTimeout(declutter, animate ? 1500 : 0);
   // 面板
+  // 兵力：步里 str 可改写某部此后的兵力（如分兵之后的推算数）
+  unitSel.each(function (u) { const t = this.querySelector('.str'); if (t) t.textContent = S.str[u] || UNIT.get(u).str || '数不详'; });
+  setTimeout(declutter, 0);
   const units = S.alive.filter(u => S.pos[u]);
   $('#panel').innerHTML = `<div class="kicker">${esc([st.cal, fmtAt(st.at)].filter(Boolean).join(' · '))} · 第 ${k + 1} / ${B.steps.length} 步</div>
     <h2>${esc(st.t)}</h2><p>${rich(st.d)}</p>${st.refs ? `<div class="src">依据：${esc(st.refs.join('；'))}</div>` : ''}
@@ -217,7 +221,7 @@ function render(k, animate) {
     + '<div class="lh">部队</div>'
     + (nato ? sw('步', '步兵') + sw('骑', '骑兵') + sw('步 近卫', '近卫步兵') + `<div class="row"><b class="ek">XXX</b>军　<b class="ek">XX</b>师（框上的记号表示规模）</div>`
       : `<div class="row"><svg width="22" height="22" viewBox="-12 -21 28 36"><line x1="-11" y1="14" x2="-11" y2="-20" stroke="var(--ink)" stroke-width="1.6"/><path d="M-11,-20H14L10,-11.5L14,-3H-11Z" fill="var(--muted)"/></svg>旗上一字为主将，旁注部队名与兵力</div>`)
-    + `<div class="row">名称下一行为兵力（史书原数或约数）</div>`
+    + `<div class="row">名称下一行为兵力（史书原数或约数；带“估”字的是推算）</div>`
     + '<div class="lh">路线</div><div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>'
     + `<div class="row"><svg width="16" height="16" viewBox="-9 -9 18 18"><path d="${fightPath}" fill="var(--seal)"/></svg>交战</div>`
     + (B.steps.some(x => x.occ) ? `<div class="row"><svg width="22" height="16" viewBox="0 0 22 16"><defs><pattern id="lg-h" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="var(--ink)" stroke-width="1.4"/></pattern></defs><rect x="1" y="1" width="20" height="14" fill="url(#lg-h)" stroke="var(--ink)" stroke-dasharray="3 2"/></svg>斜线：被一方攻占或控制的对方地方（颜色为占领方）</div>` : '')
