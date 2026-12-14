@@ -53,7 +53,7 @@ const HATCH = new Map(B.sides.map(x => { const id = 'occ-' + x.k, c = META.facti
   p.append('path').attr('d', 'M-1,1 l2,-2 M0,9 l9,-9 M8,10 l2,-2').attr('stroke', c).attr('stroke-width', 2.2).attr('stroke-opacity', .75);
   return [x.k, p]; }));
 const gOcc = root.append('g');
-const occShape = z => (z.length === 3 && typeof z[0] === 'number' ? d3.geoCircle().center([z[0], z[1]]).radius(z[2] / 111.2).precision(4)() : (g => (d3.geoArea(g) > 2 * Math.PI ? { type: 'Polygon', coordinates: [g.coordinates[0].slice().reverse()] } : g))({ type: 'Polygon', coordinates: [[...z, z[0]]] }));
+const occShape = z => (z.pieces ? { type: 'GeometryCollection', geometries: z.pieces.map(i => PIECES[i].geometry || PIECES[i]) } : z.length === 3 && typeof z[0] === 'number' ? d3.geoCircle().center([z[0], z[1]]).radius(z[2] / 111.2).precision(4)() : (g => (d3.geoArea(g) > 2 * Math.PI ? { type: 'Polygon', coordinates: [g.coordinates[0].slice().reverse()] } : g))({ type: 'Polygon', coordinates: [[...z, z[0]]] }));
 const gTrail = root.append('g'), gArrow = root.append('g');
 // 文字与标记：放大时按 1 / K 缩放，保持屏幕上的大小
 const gLbl = root.append('g'), gFight = root.append('g'), gUnit = root.append('g');

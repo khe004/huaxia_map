@@ -44,6 +44,12 @@ for (const id of ids) {
   const T0 = B.t0[0] + (B.t0[1] - 1) / 12, st0 = stateAt(X, T0), { assign } = land(X);
   const terr = {}; for (const a of assign) { const f = st0[a.j]; if (f && f !== 'x' && X.FACTIONS[f] && !X.FACTIONS[f].blank) terr[a.i] = f; }
   const used = [...new Set(Object.values(terr))];
+  // 攻占区写成郡名（种子名，空格分隔）时，换成该郡所占的拼块序号，与卷页同一划分
+  const L0 = land(X), seedIdx = new Map(L0.seeds.map((x, j) => [x.n, j]));
+  B.steps.forEach((st, i) => { for (const [k, z] of Object.entries(st.occ || {})) if (typeof z[1] === 'string') {
+    const js = z[1].split(/\s+/).map(n => { seedIdx.has(n) || problems.push(`第 ${i + 1} 步攻占区「${k}」的郡「${n}」不在卷的种子中`); return seedIdx.get(n); });
+    st.occ[k] = [z[0], { pieces: L0.assign.filter(a => js.includes(a.j)).map(a => a.i) }, z[2]]; } });
+  if (problems.some(p => p.includes('攻占区'))) { console.error(problems.filter(p => p.includes('攻占区')).join('\n')); process.exit(1); }
   const FAC = Object.fromEntries([...new Set([...used, ...B.sides.map(s => s.fac)])].map(k => { const f = X.FACTIONS[k], v = x => (typeof x === 'function' ? x(T0) : x);
     return [k, { color: f.color, name: v(f.name), short: f.mapName ? v(f.mapName) : v(f.name) }]; }));
   // 城邑：卷的 CITIES 在开战那年的名字（只取战役视野内的）
@@ -69,7 +75,7 @@ for (const id of ids) {
     .replace('/*GEO*/null', () => rd(`basemaps/${B.basemap}/geo.json`).trim())
     .replace('/*STREAMS*/null', () => streams)
     .replace('/*META*/null', () => inScript(JSON.stringify(META)))
-    .replace('/*DATA*/', () => inScript(src))
+    .replace('/*DATA*/', () => inScript('const BATTLE = ' + JSON.stringify(B) + ';'))
     .replace('/*APP*/', () => rd('engine/battle.js'));
   writeFileSync(new URL('index.html', outDir), html);
   console.log(`dist/series/battles/${id}/index.html`, (html.length / 1024).toFixed(0) + ' KB', `· ${B.steps.length} 步 · ${B.units.length} 支部队`);
