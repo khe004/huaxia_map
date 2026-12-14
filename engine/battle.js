@@ -102,13 +102,13 @@ function drawUnit(g, u) { const U = UNIT.get(u), col = colorOf(u);
     if (/近卫/.test(U.type || '')) g.append('text').attr('class', 'ch').attr('y', 4.8).attr('font-size', 11).text('近卫');
     if (U.ech) g.append('text').attr('class', 'ech-t').attr('text-anchor', 'middle').attr('y', -12.5).text(ECH[U.ech] || U.ech);
     const t = g.append('text').attr('class', 'nm').attr('text-anchor', 'middle').attr('y', 25).text(U.abbr || U.n);
-    if (U.str) g.append('text').attr('class', 'nm str').attr('text-anchor', 'middle').attr('y', 40).text(U.str);
+    g.append('text').attr('class', 'nm str').attr('text-anchor', 'middle').attr('y', 40).text(U.str || '数不详');
   } else {
     g.append('line').attr('class', 'pole').attr('x1', -11).attr('y1', 14).attr('x2', -11).attr('y2', -20);
     g.append('path').attr('class', 'flagr').attr('d', 'M-11,-20H14L10,-11.5L14,-3H-11Z').attr('fill', col);
     g.append('text').attr('class', 'ch').attr('x', 0.5).attr('y', -6.2).text(U.flag || U.n[0]);
     g.append('text').attr('class', 'nm').attr('x', 18).attr('y', -9).text(U.n);
-    if (U.str) g.append('text').attr('class', 'nm str').attr('x', 18).attr('y', 7).text(U.str);
+    g.append('text').attr('class', 'nm str').attr('x', 18).attr('y', 7).text(U.str || '数不详');
   }
   g.append('title').text(`${U.n}${U.cmd ? ' · ' + U.cmd : ''}${U.size ? ' · ' + U.size : ''}`);
 }
@@ -138,13 +138,15 @@ function declutter() {
   const take = el => { const r = el.getBoundingClientRect(); if (!r.width) return; placed.push({ left: r.left - 2, right: r.right + 2, top: r.top - 1, bottom: r.bottom + 1 }); };
   const tryShow = el => { el.style.visibility = ''; const r = el.getBoundingClientRect(); if (!r.width) return; if (hit(r)) el.style.visibility = 'hidden'; else take(el); };
   unitSel.each(function () { if (this.__p) this.querySelectorAll('.flagr, .pole, .box').forEach(take); });
+  // 兵力一行与部队标记一样总是显示（玩家最关心的数字），先占位，部队名等再避让它
+  unitSel.each(function () { if (this.__p) this.querySelectorAll('.str').forEach(el => { el.style.visibility = ''; take(el); }); });
   gFight.selectAll('g').each(function () { take(this.querySelector('path')); });
   // 交战名：先贴着星标的右、左、上、下，再往外一圈依次试
   gFight.selectAll('text').each(function () { const el = this;
     for (const [x, y, a] of [[11, 4, 'start'], [-11, 4, 'end'], [0, -12, 'middle'], [0, 20, 'middle'], [26, 4, 'start'], [-26, 4, 'end'], [0, -26, 'middle'], [0, 34, 'middle'], [20, -16, 'start'], [-20, -16, 'end'], [20, 24, 'start'], [-20, 24, 'end']]) { el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('text-anchor', a);
       const r = el.getBoundingClientRect(); if (!hit(r)) { el.style.visibility = ''; take(el); return; } }
     el.style.visibility = 'hidden'; });
-  unitSel.each(function () { if (this.__p) this.querySelectorAll('.nm').forEach(tryShow); });
+  unitSel.each(function () { if (this.__p) this.querySelectorAll('.nm:not(.str)').forEach(tryShow); });
   // 战役地名：右侧放不下就试左、下、上，免得被部队旗号盖住
   place.filter(d => d.key).select('text').each(function () { const el = this;
     for (const [x, y, a] of [[6, 4, 'start'], [-6, 4, 'end'], [0, 19, 'middle'], [0, -8, 'middle'], [0, 32, 'middle']]) { el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('text-anchor', a);
