@@ -47,6 +47,13 @@ const gStream = root.append('g');
 gStream.selectAll('path').data(STREAMS).join('path').attr('class', 'stream').attr('d', s => path({ type: 'LineString', coordinates: s.p }))
   .attr('stroke-width', s => Math.min(2.6, 0.5 + Math.log10(s.a / 50) * 1.1));
 (B.waters || []).forEach(w => root.append('path').attr('class', 'river ' + (w.c > 1 ? 'c' + w.c : '')).attr('stroke-width', 2.4).attr('d', path({ type: 'LineString', coordinates: w.p })).append('title').text(w.n + (w.d ? '：' + w.d : '')));
+// 攻占区：某一方在本步占领或控制的对方地方，用该方颜色的斜线标出（与舆图里“归属存疑”的斜线同一画法）
+const HATCH = new Map(B.sides.map(x => { const id = 'occ-' + x.k, c = META.faction[x.fac].color;
+  const p = defs.append('pattern').attr('id', id).attr('patternUnits', 'userSpaceOnUse').attr('width', 9).attr('height', 9);
+  p.append('path').attr('d', 'M-1,1 l2,-2 M0,9 l9,-9 M8,10 l2,-2').attr('stroke', c).attr('stroke-width', 2.2).attr('stroke-opacity', .75);
+  return [x.k, p]; }));
+const gOcc = root.append('g');
+const occShape = z => (z.length === 3 && typeof z[0] === 'number' ? d3.geoCircle().center([z[0], z[1]]).radius(z[2] / 111.2).precision(4)() : (g => (d3.geoArea(g) > 2 * Math.PI ? { type: 'Polygon', coordinates: [g.coordinates[0].slice().reverse()] } : g))({ type: 'Polygon', coordinates: [[...z, z[0]]] }));
 const gTrail = root.append('g'), gArrow = root.append('g');
 // 文字与标记：放大时按 1 / K 缩放，保持屏幕上的大小
 const gLbl = root.append('g'), gFight = root.append('g'), gUnit = root.append('g');
@@ -67,15 +74,17 @@ const rlbl = gLbl.selectAll('text.rlbl').data(B.rivers || []).join('text').attr(
 const SIDE = new Map(B.sides.map(s => [s.k, s])), UNIT = new Map(B.units.map(u => [u.id, u]));
 const colorOf = u => META.faction[SIDE.get(UNIT.get(u).s).fac].color;
 // 各步结束时：pos[u] = [经度, 纬度, 确度]，alive，各步的移动 [{u, pts, c}]
-const STATE = []; { const pos = {}, gone = new Set();
+const STATE = []; { const pos = {}, gone = new Set(), occ = new Map();
   B.steps.forEach((st, k) => { const moves = [];
     for (const [u, m] of Object.entries(st.move || {})) { const from = (st.from || {})[u] || pos[u]; const to = (st.pos || {})[u] || m.p[m.p.length - 1];
       if (!from || !to) continue; moves.push({ u, c: m.c || 2, pts: [from, ...m.p, to].map(p => [p[0], p[1]]) }); }
     for (const [u, p] of Object.entries(st.from || {})) if (!pos[u]) pos[u] = p;
     for (const [u, p] of Object.entries(st.pos || {})) pos[u] = p;
     for (const mv of moves) if (!(st.pos || {})[mv.u]) pos[mv.u] = mv.pts[mv.pts.length - 1];
+    for (const id of st.unocc || []) occ.delete(id);
+    for (const [id, z] of Object.entries(st.occ || {})) occ.set(id, z);
     const goneNow = new Set(st.gone || []);
-    STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow });
+    STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow, occ: [...occ].map(([id, z]) => ({ id, s: z[0], z: z[1], n: z[2] || '' })) });
     goneNow.forEach(u => gone.add(u)); }); }
 const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III' };
 // 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点；近卫在框内注字
@@ -121,6 +130,7 @@ function rescale() {
   // 地名在放得较大时才显示卷里的一般城邑，避免远景时太挤
   place.style('display', d => (d.key || d.cap || K > 2.5 ? null : 'none'));
   gStream.style('display', K > 3 ? null : 'none');
+  HATCH.forEach(p => p.attr('patternTransform', `scale(${s})`));
 }
 // 文字避让：部队标记一律显示；文字按 交战名 > 部队名 > 战役地名 > 河名 > 其他城邑 的先后，碰到已放下的就隐去（悬停仍有提示）
 function declutter() {
@@ -154,6 +164,8 @@ const fmtAt = s => { const m = String(s).match(/^(-?\d+)-(\d+)(?:\.\d+)?(?:-(\d+
 function render(k, animate) {
   cur = k; const st = B.steps[k], S = STATE[k], prev = k ? STATE[k - 1] : null;
   // 以往各步的路线（淡）与本步的箭头
+  gOcc.selectAll('path').data(S.occ, d => d.id).join('path').attr('class', 'occ').attr('fill', d => `url(#occ-${d.s})`).attr('stroke', d => META.faction[SIDE.get(d.s).fac].color)
+    .attr('d', d => path(occShape(d.z))).each(function (d) { d3.select(this).selectAll('title').data([d]).join('title').text(d.n); });
   const trails = STATE.slice(0, k).flatMap(x => x.moves);
   gTrail.selectAll('path').data(trails).join('path').attr('class', d => 'trail ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
   const ar = gArrow.selectAll('g').data(S.moves, d => k + d.u).join(en => { const g = en.append('g');
@@ -204,6 +216,7 @@ function render(k, animate) {
     + `<div class="row">名称下一行为兵力（史书原数或约数）</div>`
     + '<div class="lh">路线</div><div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>'
     + `<div class="row"><svg width="16" height="16" viewBox="-9 -9 18 18"><path d="${fightPath}" fill="var(--seal)"/></svg>交战</div>`
+    + (B.steps.some(x => x.occ) ? `<div class="row"><svg width="22" height="16" viewBox="0 0 22 16"><defs><pattern id="lg-h" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="var(--ink)" stroke-width="1.4"/></pattern></defs><rect x="1" y="1" width="20" height="14" fill="url(#lg-h)" stroke="var(--ink)" stroke-dasharray="3 2"/></svg>斜线：被一方攻占或控制的对方地方（颜色为占领方）</div>` : '')
     + `<div class="row note">淡色地块为开战时各方疆域，取自《${esc(META.volBrand)}》卷</div>`;
   if (innerWidth < 700) $('.legend').open = false; }
 $('#steps').innerHTML = B.steps.map((st, i) => `<button data-i="${i}"><small>${esc(st.cal || fmtAt(st.at))}</small><span>${esc(st.t)}</span></button>`).join('');
