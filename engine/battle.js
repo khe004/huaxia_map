@@ -114,7 +114,7 @@ function drawUnit(g, u) { const U = UNIT.get(u), col = colorOf(u);
   g.append('title').text(`${U.n}${U.cmd ? ' · ' + U.cmd : ''}${U.size ? ' · ' + U.size : ''}`);
 }
 const unitSel = gUnit.selectAll('g.unit').data(B.units.map(u => u.id), d => d).join('g').attr('class', 'unit').each(function (u) { drawUnit(d3.select(this), u); })
-  .on('click', (ev, u) => { hl = hl === u ? null : u; render(cur, false); });
+  .on('click', (ev, u) => { hl = hl === u ? null : u; render(cur, false, true); });
 let hl = null;
 const fightPath = 'M0,-9L2.6,-3.2L9,-3L4,1.4L5.8,8L0,4.2L-5.8,8L-4,1.4L-9,-3L-2.6,-3.2Z';
 const lineCls = c => (c >= 3 ? 'c3' : c === 2 ? 'c2' : '');
@@ -164,7 +164,8 @@ function fitTo(bb, dur) { const a = P([bb[0][0], bb[1][1]]), b = P([bb[1][0], bb
 let cur = 0, playing = null;
 const fmtAt = s => { const m = String(s).match(/^(-?\d+)-(\d+)(?:\.\d+)?(?:-(\d+))?(?:T(\d+:\d+))?/); if (!m) return s; const y = +m[1];
   return `${y < 0 ? '前 ' + -y : y} 年 ${+m[2]} 月${m[3] ? ' ' + +m[3] + ' 日' : ''}${m[4] ? ' ' + m[4] : ''}`; };
-function render(k, animate) {
+// keep：只换高亮（点部队），不重设视野，保留用户自己的缩放与平移
+function render(k, animate, keep) {
   cur = k; const st = B.steps[k], S = STATE[k], prev = k ? STATE[k - 1] : null;
   // 以往各步的路线（淡）与本步的箭头
   gOcc.selectAll('path').data(S.occ, d => d.id).join('path').attr('class', 'occ').attr('fill', d => `url(#occ-${d.s})`).attr('stroke', d => META.faction[SIDE.get(d.s).fac].color)
@@ -186,19 +187,19 @@ function render(k, animate) {
   // 部队：在场的（含本步退出的，淡显）
   unitSel.each(function (u) { const p = S.pos[u], on = S.alive.includes(u);
     const el = d3.select(this).classed('gone', S.goneNow.has(u)).classed('unsure', !!(p && p[2] >= 3)).classed('hl', hl === u);
-    if (!p || !on) { this.__p = null; el.attr('transform', 'translate(-9999,-9999)'); return; }
+    // 先中断上一步未走完的位移动画，否则快速切步时已退场的部队会被动画写回图上
+    if (!p || !on) { el.interrupt(); this.__p = null; el.attr('transform', 'translate(-9999,-9999)'); return; }
     const to = P(p), mv = S.moves.find(m => m.u === u);
     if (animate && mv) { const ln = document.createElementNS('http://www.w3.org/2000/svg', 'path'); ln.setAttribute('d', path({ type: 'LineString', coordinates: mv.pts })); const L = ln.getTotalLength(), node = this;
       el.transition().duration(1400).attrTween('transform', () => t => { const q = ln.getPointAtLength(t * L); node.__p = [q.x, q.y]; return `translate(${q.x},${q.y}) scale(${SC()})`; }); }
     else { el.interrupt(); this.__p = to; }
     this.__p = this.__p || to; if (!animate || !mv) this.__p = to; });
   rescale();
-  fitTo(viewOf(st), animate ? 900 : 0);
+  if (!keep) fitTo(viewOf(st), animate ? 900 : 0);
   setTimeout(declutter, animate ? 1500 : 0);
   // 面板
   // 兵力：步里 str 可改写某部此后的兵力（如分兵之后的推算数）
   unitSel.each(function (u) { const t = this.querySelector('.str'); if (t) t.textContent = S.str[u] || UNIT.get(u).str || '数不详'; });
-  setTimeout(declutter, 0);
   const units = S.alive.filter(u => S.pos[u]);
   $('#panel').innerHTML = `<div class="kicker">${esc([st.cal, fmtAt(st.at)].filter(Boolean).join(' · '))} · 第 ${k + 1} / ${B.steps.length} 步</div>
     <h2>${esc(st.t)}</h2><p>${rich(st.d)}</p>${st.refs ? `<div class="src">依据：${esc(st.refs.join('；'))}</div>` : ''}
@@ -207,10 +208,10 @@ function render(k, animate) {
     ${k === B.steps.length - 1 && B.result ? `<h3>结局</h3><p>${rich(B.result.d)}</p>${(B.result.loss || []).map(([s, t, r]) => `<div class="side" style="border-color:var(--line)"><b>${esc(s)}</b>　${esc(t)}${r ? `<div class="l">${esc(r)}</div>` : ''}</div>`).join('')}` : ''}
     <h3>交战各方</h3>${B.campNote ? `<p class="campnote">${esc(B.campNote)}</p>` : ''}${B.sides.map(s => `<div class="side" style="border-color:${META.faction[s.fac].color}"><b>${esc(s.n)}</b>　${esc((s.cmd || []).join('、'))}<div><span class="l">史书所记：</span>${esc(s.src)}${s.ref ? `<span class="l">（${esc(s.ref)}）</span>` : ''}</div>${s.est ? `<div><span class="l">学界估计：</span>${esc(s.est)}</div>` : ''}</div>`).join('')}
     <h3>史料</h3><div class="grade">史料等级 <b>${esc(B.grade)}</b>。${esc(B.gradeNote || '')}</div>`;
-  $('#panel').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { hl = hl === b.dataset.u ? null : b.dataset.u; render(cur, false); });
+  $('#panel').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { hl = hl === b.dataset.u ? null : b.dataset.u; render(cur, false, true); });
   document.querySelectorAll('#steps button').forEach((b, i) => { b.classList.toggle('on', i === k); if (i === k) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   $('#prev').disabled = k === 0; $('#next').disabled = k === B.steps.length - 1;
-  history.replaceState(null, '', `?s=${k + 1}`);
+  try { history.replaceState(null, '', `?s=${k + 1}`); } catch (e) { /* 离线 file:// 等环境不许改地址 */ }
 }
 // —— 图例、时间轴、按钮 ——
 // 图例：先写阵营（谁和谁一边），再写兵种记号、路线确度
@@ -234,10 +235,10 @@ $('#next').onclick = () => { stop(); cur < B.steps.length - 1 && render(cur + 1,
 const stop = () => { if (playing) { clearInterval(playing); playing = null; $('#play').textContent = '播放'; } };
 $('#play').onclick = () => { if (playing) return stop(); if (cur === B.steps.length - 1) render(0, false);
   $('#play').textContent = '暂停'; playing = setInterval(() => { if (cur >= B.steps.length - 1) return stop(); render(cur + 1, true); }, 4200); };
-document.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+document.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); $('#play').click(); } });
 $('#zin').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.6);
 $('#zout').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
 $('#zhome').onclick = () => fitTo(viewOf(B.steps[cur]), 500);
 $('#volLink').href = META.evUrl; $('#volLink').textContent = `回到卷《${META.volBrand}》`;
-const s0 = +(new URLSearchParams(location.search).get('s') || 1) - 1;
+const s0 = (parseInt(new URLSearchParams(location.search).get('s'), 10) || 1) - 1;
 render(Math.max(0, Math.min(B.steps.length - 1, s0)), false);

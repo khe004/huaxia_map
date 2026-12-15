@@ -17,16 +17,19 @@
   --f-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
   --f-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
+/* 暗色：跟随系统，也认主站的 data-theme（light / dark）切换，与卷页一致 */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0f1317; --sea: #08121a; --land: #232a30; --land-x: #1a2026; --ink: #e8e5db; --ink2: #bcb9af; --muted: #868b8e;
+  :root:not([data-theme="light"]) { --bg: #0f1317; --sea: #08121a; --land: #232a30; --land-x: #1a2026; --ink: #e8e5db; --ink2: #bcb9af; --muted: #868b8e;
     --line: #343d44; --panel: #141920; --chip: #1f262c; --seal: #e3624f; --river: #5aa2c8; --lake: #163a4d; --hl: #f0b43c; --fo: .22; --terrain-o: .75; color-scheme: dark; }
 }
+:root[data-theme="dark"] { --bg: #0f1317; --sea: #08121a; --land: #232a30; --land-x: #1a2026; --ink: #e8e5db; --ink2: #bcb9af; --muted: #868b8e;
+    --line: #343d44; --panel: #141920; --chip: #1f262c; --seal: #e3624f; --river: #5aa2c8; --lake: #163a4d; --hl: #f0b43c; --fo: .22; --terrain-o: .75; color-scheme: dark; }
 html, body { height: 100%; margin: 0; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 14px; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
-.app { height: 100%; box-sizing: border-box; display: grid; gap: 10px 14px; padding: 10px max(16px, env(safe-area-inset-left, 0px)) 12px;
+.app { height: 100%; box-sizing: border-box; display: grid; gap: 10px 14px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
   grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "map panel" "tl panel"; }
 .top { grid-area: top; display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }

@@ -54,7 +54,9 @@ for (const id of ids) {
     return [k, { color: f.color, name: v(f.name), short: f.mapName ? v(f.mapName) : v(f.name) }]; }));
   // 城邑：卷的 CITIES 在开战那年的名字（只取战役视野内的）
   const [[vw, vs], [ve, vn]] = B.view, pad = 2;
-  const cities = X.CITIES.map(ct => { let n = null; for (const [y, nm] of ct.n) if (y <= B.t0[0]) n = nm; return n ? [n, ct.ll[0], ct.ll[1], ct.m || '', ct.cap ? 1 : 0] : null; })
+  const cities = X.CITIES.map(ct => { let n = null; for (const [y, nm] of ct.n) if (y <= B.t0[0]) n = nm; // cap 可以是分段数组 [[年, 是否都城]…]，按开战那年取值
+    const cap = Array.isArray(ct.cap) ? ct.cap.reduce((v, [y, c]) => (y <= B.t0[0] + (B.t0[1] - 1) / 12 ? c : v), 0) : ct.cap;
+    return n ? [n, ct.ll[0], ct.ll[1], ct.m || '', cap ? 1 : 0] : null; })
     .filter(x => x && x[1] >= vw - pad && x[1] <= ve + pad && x[2] >= vs - pad && x[2] <= vn + pad);
   const BM = JSON.parse(rd(`basemaps/${B.basemap}/basemap.json`));
   const hires = existsSync(new URL(`battles/${id}/terrain.json`, R)) ? JSON.parse(rd(`battles/${id}/terrain.json`)) : [];
