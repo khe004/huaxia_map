@@ -422,11 +422,12 @@ const CONF = {{CONF}};
     picks = SER.map((S, si) => { let b = null, bs = Infinity; V.forEach((v, vi) => { if (v.s !== si || !covers(v, Y)) return; const s = score(v, f, Y); if (s < bs) { bs = s; b = vi; } }); return b == null ? null : { vi: b, s: bs, d: dist(f, V[b].c), si }; });
     const cand = picks.filter(Boolean).sort((a, b) => a.s - b.s);
     if (!cand.length) { active = null; return; }
-    // 几套合集的得分相差不到 1 分（两边的覆盖格都含焦点、离各自中心差不多远）时，按先做的合集为准（与跨合集颜色、日期冲突的规则一致），
-    // 如 1700 年拉萨归华夏而不归天竺、德黑兰归西方而不归西域；这时不再沿用刚才的卷，免得从东边拖来就锁在后做的合集上
-    const tied = cand.filter(c => c.s - cand[0].s < 1).sort((a, b) => a.si - b.si);
+    // 得分最好的卷当选；几套合集几乎打平（相差不到 0.1 分）时按先做的合集为准（与跨合集颜色、日期冲突的规则一致）。
+    // 不再用 1 分的宽阈值：那样只在 5° 格边缘擦边的先做合集会抢走别的合集的主场（1900 年河内归华夏、1600 年达卡归华夏）
+    const tied = cand.filter(c => c.s - cand[0].s < 0.1).sort((a, b) => a.si - b.si);
     let next = tied[0];
-    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - cand[0].s < 2 && !tied.includes(keep)) next = keep; }
+    // 滞回：刚才的卷落后不到 2 分就沿用，免得拖到两卷交界处来回跳；只看它落后多少，越靠近它越不会被换掉
+    if (active) { const keep = cand.find(c => c.vi === active.vi); if (keep && keep.s - cand[0].s < 2) next = keep; }
     active = next;
   }
 
