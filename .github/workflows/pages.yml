@@ -84,6 +84,8 @@ jobs:
       # 地球入口页（globe.json 列出的各套合集画在同一个地球上）：构建到 dist/series/globe/
       - run: node build-globe.mjs
       - run: node tools/smoke-globe.js
+      # 战役页（battles/ 下各战役）：构建到 dist/series/battles/
+      - run: node build-battle.mjs
       # 地球页引用的各合集都要构建出来（globe.json 的 site 下有 data/events.json），地球页本身与数据也要在
       - run: node -e 'const G=require("./globe.json"),fs=require("fs");const miss=G.series.map(S=>"dist/series/"+S.site.replace(/^\.\//,"")+"data/events.json").concat(["dist/series/globe/index.html","dist/series/globe/globe-data.json"]).filter(f=>!fs.existsSync(f));if(miss.length){console.error("缺少："+miss.join(" "));process.exit(1)}'
       - uses: actions/upload-pages-artifact@v3

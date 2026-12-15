@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="claude:search" content="{{brand}}的战役地图：在古今地形底图上按步推进双方的行军路线、部署与交战，附每一步的史料说明与双方兵力。可播放、缩放，点部队查看主将与兵力。类似战史书里的战役态势图。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<style>
+/* 战役页：地图在左、步骤说明在右、步骤时间轴在下；配色与卷页同一套变量 */
+:root {
+  --bg: #e6e8e1; --sea: #ccd6d8; --land: #f3f2eb; --land-x: #e3e2d8; --ink: #1c2125; --ink2: #49525a; --muted: #747d84;
+  --line: #b3bbba; --panel: #f7f7f2; --chip: #ebece5; --seal: #b3322a; --river: #2f73a0; --lake: #a9c6d6; --hl: #d8941c;
+  --fo: .2; --terrain-o: 1;
+  --f-display: "Ma Shan Zheng", "STKaiti", "KaiTi", serif;
+  --f-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --f-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+/* 暗色：跟随系统，也认主站的 data-theme（light / dark）切换，与卷页一致 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0f1317; --sea: #08121a; --land: #232a30; --land-x: #1a2026; --ink: #e8e5db; --ink2: #bcb9af; --muted: #868b8e;
+    --line: #343d44; --panel: #141920; --chip: #1f262c; --seal: #e3624f; --river: #5aa2c8; --lake: #163a4d; --hl: #f0b43c; --fo: .22; --terrain-o: .75; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #0f1317; --sea: #08121a; --land: #232a30; --land-x: #1a2026; --ink: #e8e5db; --ink2: #bcb9af; --muted: #868b8e;
+    --line: #343d44; --panel: #141920; --chip: #1f262c; --seal: #e3624f; --river: #5aa2c8; --lake: #163a4d; --hl: #f0b43c; --fo: .22; --terrain-o: .75; color-scheme: dark; }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 14px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+.app { height: 100%; box-sizing: border-box; display: grid; gap: 10px 14px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+  grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "map panel" "tl panel"; }
+.top { grid-area: top; display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .04em; }
+.brand h1 .seal { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: 6px; background: var(--seal); color: var(--land); font-size: 17px; border-radius: 3px; vertical-align: 4px; }
+.brand .sub { color: var(--muted); font-size: 13px; letter-spacing: .06em; }
+.links { display: flex; gap: 8px; flex-wrap: wrap; }
+.links a { color: var(--ink2); text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.links a:hover { color: var(--seal); border-color: var(--seal); }
+.mapwrap { grid-area: map; position: relative; min-height: 0; background: var(--sea); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+#map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#map:active { cursor: grabbing; }
+.land { fill: var(--land); } .land-x { fill: var(--land-x); }
+.terrain { pointer-events: none; opacity: var(--terrain-o); }
+.terr { fill-opacity: var(--fo); stroke: none; }
+.lake { fill: var(--lake); stroke: var(--river); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.river { fill: none; stroke: var(--river); stroke-opacity: .8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.stream { fill: none; stroke: var(--river); stroke-opacity: .55; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lbl { font-size: 14px; font-family: var(--f-serif); fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.rlbl { font-family: var(--f-serif); font-size: 14px; fill: var(--river); font-style: italic; letter-spacing: .3em; paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+.place circle { fill: var(--land); stroke: var(--ink); stroke-width: 1.2; }
+.place.cap circle { fill: var(--ink); }
+.place text { font-size: 13.5px; fill: var(--ink2); }
+.place.key text { font-size: 15px; fill: var(--ink); font-weight: 700; }
+.trail { fill: none; stroke-width: 2.6; stroke-opacity: .62; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.occ { stroke-width: 1.6; stroke-dasharray: 5 3; stroke-opacity: .8; vector-effect: non-scaling-stroke; }
+.acase { fill: none; stroke: var(--land); stroke-opacity: .85; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.arrow { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.c2 { stroke-dasharray: 9 5; } .c3 { stroke-dasharray: 2 5; }
+.trail.c2 { stroke-dasharray: 7 4; } .trail.c3 { stroke-dasharray: 2 4; }
+.fight path { fill: var(--seal); stroke: var(--land); stroke-width: 1.4; }
+.fight text { font-size: 15px; font-weight: 700; fill: var(--seal); }
+.unit { cursor: pointer; }
+.unit .pole { stroke: var(--ink); stroke-width: 1.4; }
+.unit .flagr { stroke: var(--ink); stroke-width: .9; }
+.unit .ch { font-family: var(--f-serif); font-weight: 700; font-size: 16px; fill: #fff; text-anchor: middle; pointer-events: none; }
+.unit .nm { font-size: 14px; font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+.unit .sym { fill: none; stroke: #fff; stroke-width: 1.5; }
+.unit .str { font-size: 13px; font-weight: 700; fill: var(--seal); }
+.unit .ech-t { font-size: 10px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; letter-spacing: -.5px; }
+.unit .ech { stroke: var(--ink); stroke-width: 1.3; }
+.unit.unsure .flagr, .unit.unsure rect.box { stroke-dasharray: 2.5 2; }
+.unit.gone { opacity: .38; }
+.unit.hl .flagr, .unit.hl rect.box { stroke: var(--hl); stroke-width: 2.4; }
+.zoomctl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.zoomctl button { width: 30px; height: 30px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; cursor: pointer; }
+.projtag { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.legend { position: absolute; left: 10px; bottom: 10px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font-size: 14px; color: var(--ink2); max-width: 290px; max-height: calc(100% - 20px); overflow: auto; box-sizing: border-box; }
+.legend .camp { border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; margin-top: 6px; }
+.legend .camp small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.legend .vs { text-align: center; color: var(--seal); font-weight: 700; margin-top: 4px; letter-spacing: .3em; }
+.legend .lh { margin-top: 9px; color: var(--muted); font-size: 12.5px; letter-spacing: .12em; }
+.legend .note { color: var(--muted); font-size: 12.5px; }
+.legend .ek { font-size: 11px; letter-spacing: -.5px; margin-right: 2px; }
+.campnote { font-size: 14px; color: var(--ink2); }
+.legend summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+.legend .row { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+.legend i { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 2px; }
+.legend i.ln { width: 22px; height: 0; border-radius: 0; border-top: 3px solid var(--ink2); }
+.legend i.ln.c2 { border-top-style: dashed; } .legend i.ln.c3 { border-top-style: dotted; }
+.panel { grid-area: panel; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.panel .kicker { color: var(--muted); font-size: 12.5px; letter-spacing: .04em; }
+.panel h2 { font-family: var(--f-serif); font-weight: 700; font-size: 22px; margin: 4px 0 10px; }
+.panel p { line-height: 1.85; margin: 0 0 10px; font-size: 15.5px; }
+.panel h3 { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .12em; margin: 18px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.panel .src { color: var(--muted); font-size: 12.5px; }
+.q { font-weight: 700; text-decoration: underline; text-decoration-color: var(--seal); text-underline-offset: 3px; cursor: help; }
+.side { border-left: 4px solid; padding: 4px 0 4px 10px; margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.side b { font-size: 14px; }
+.side .l { color: var(--muted); }
+.grade { font-size: 13px; line-height: 1.7; color: var(--ink2); }
+.grade b { color: var(--seal); }
+.ulist { display: flex; flex-wrap: wrap; gap: 6px; }
+.ulist button { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.ulist button i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.ulist button.gone { opacity: .5; text-decoration: line-through; }
+.unote { font-size: 12.5px; color: var(--ink2); margin-top: 8px; line-height: 1.7; }
+.tl { grid-area: tl; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tl .ctl { display: flex; gap: 6px; }
+.tl .ctl button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.tl .ctl button:disabled { opacity: .4; cursor: default; }
+.steps { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 4px 2px 6px; scrollbar-width: thin; }
+.steps button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 4px 10px; cursor: pointer; text-align: left; max-width: 170px; }
+.steps button small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.steps button span { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.steps button.on { border-color: var(--seal); background: var(--chip); box-shadow: inset 0 -3px 0 var(--seal); }
+@media (max-width: 900px) {
+  .app { height: auto; grid-template-columns: 1fr; grid-template-rows: auto 62vh auto auto; grid-template-areas: "top" "map" "tl" "panel"; }
+  .brand h1 { font-size: 28px; }
+  .panel p { font-size: 16.5px; }
+  .legend { max-width: calc(100% - 20px); font-size: 14.5px; }
+  .tl { flex-wrap: wrap; }
+  .tl .ctl button { padding: 10px 16px; font-size: 16px; }
+  .steps button { padding: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>{{brand}}<span class="seal">{{seal}}</span></h1><span class="sub">{{subtitle}}</span></div>
+    <nav class="links"><a id="volLink" href="#">回到卷</a><a id="idxLink" href="../index.html">战役目录</a></nav>
+  </header>
+  <div class="mapwrap">
+    <svg id="map" role="img" aria-label="战役地图"></svg>
+    <div class="zoomctl"><button id="zin" title="放大" aria-label="放大">＋</button><button id="zout" title="缩小" aria-label="缩小">－</button><button id="zhome" title="回到本步视野" aria-label="回到本步视野">⌂</button></div>
+    <details class="legend" open><summary>图例</summary><div id="legend"></div></details>
+    <div class="projtag" id="projtag"></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+  <div class="tl">
+    <div class="ctl"><button id="prev" aria-label="上一步">‹</button><button id="play">播放</button><button id="next" aria-label="下一步">›</button></div>
+    <div class="steps" id="steps"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha512-M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<script>
+const BASEMAP = /*BASEMAP*/null;
+const UNITS = /*UNITS*/null;
+const GEO = /*GEO*/null;
+const STREAMS = /*STREAMS*/null;
+const META = /*META*/null;
+</script>
+<script>
+/*DATA*/
+</script>
+<script>
+/*APP*/
+</script>
+</html>

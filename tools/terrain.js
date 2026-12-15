@@ -39,7 +39,7 @@ for (let j = 0; j < OH; j++) for (let i = 0; i < OW; i++) {
 }
 // metres per output pixel
 const mpp = 6371000 / proj.scale() / SC;
-const az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180, zf = 4.5;
+const az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180, zf = C.zf || 4.5; // zf：高程夸张倍数，战役页的细部地形用较小的值
 const buf = Buffer.alloc(OW * OH * 4);
 // shade 模式：只输出中性明暗，并做高通（减去大范围平均），避免整片区域偏深或偏浅
 const SH = C.mode === 'shade' ? new Float32Array(OW * OH) : null;
