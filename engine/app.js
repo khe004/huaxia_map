@@ -1047,11 +1047,15 @@ function stop() { clearInterval(timer); timer = null; $('#play').textContent = '
 $('#play').onclick = () => {
   if (timer) return stop();
   // 播放时逐个事件推进，跳过没有大事的年份
+  // 在事件详情页按播放：留在详情页，逐个事件换成该事件的详情（与上一事件、下一事件一致）
   const nextEv = () => EV_SORTED.find(e => EV_STEP[e.i] > state.step);
-  if (!nextEv()) setStep(0, true);
+  const keep = () => state.view.t === 'event';
+  // 已到最后一个事件：从头播放（详情页里直接换成第一个事件的详情）
+  let shown = false;
+  if (!nextEv()) { if (keep() && EV_SORTED.length) { setStep(EV_STEP[EV_SORTED[0].i], false); shown = true; } else setStep(0, true); }
   $('#play').textContent = '❚❚ 暂停';
-  const tick = () => { const e = nextEv(); if (!e) return stop(); setStep(EV_STEP[e.i], true); };
-  tick(); timer = setInterval(tick, 1600);
+  const tick = () => { const e = nextEv(); if (!e) return stop(); setStep(EV_STEP[e.i], !keep()); };
+  if (!shown) tick(); timer = setInterval(tick, 1600);
 };
 
 // 合集：上一卷 / 下一卷。链接带 ?at=start|end，接着上一卷的结尾或从下一卷的开头读起
