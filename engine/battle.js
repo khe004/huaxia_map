@@ -2,7 +2,8 @@
 // 部队的位置按步累积：pos 给出本步结束时的位置（第三项为确度），move 给出本步经由的点（从上一位置或 from 出发），gone 列出本步之后退出的部队。
 const B = BATTLE, $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, (_, q) => `<span class="q" title="${esc(B.quoteLabel || '原文')}">${q}</span>`);
+// **原文** 用 quoteLabel 作提示；**书名|原文** 写明另一出处（与卷页同一写法）
+const rich = s => esc(s).replace(/\*\*(?:([^|*]{1,12})\|)?(.+?)\*\*/g, (_, src, q) => (src ? `<span class="q q2" title="《${src}》原文">${q}</span>` : `<span class="q" title="${esc(B.quoteLabel || '原文')}">${q}</span>`));
 const [W, H] = BASEMAP.size, PJ = BASEMAP.projection;
 const proj = ({ conicEqualArea: d3.geoConicEqualArea, mercator: d3.geoMercator, equirectangular: d3.geoEquirectangular, equalEarth: d3.geoEqualEarth,
   miller: (() => { const r = (l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * p))]; r.invert = (x, y) => [x, 2.5 * Math.atan(Math.exp(0.8 * y)) - 0.625 * Math.PI]; return () => d3.geoProjection(r); })() })[PJ.type]()
