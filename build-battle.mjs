@@ -52,6 +52,8 @@ for (const id of ids) {
   if (problems.some(p => p.includes('攻占区'))) { console.error(problems.filter(p => p.includes('攻占区')).join('\n')); process.exit(1); }
   const FAC = Object.fromEntries([...new Set([...used, ...B.sides.map(s => s.fac)])].map(k => { const f = X.FACTIONS[k], v = x => (typeof x === 'function' ? x(T0) : x);
     return [k, { color: f.color, name: v(f.name), short: f.mapName ? v(f.mapName) : v(f.name) }]; }));
+  // 一方可写 color 覆盖卷的势力色（只在战役页生效），用于卷里不相邻、在战役里对阵却颜色相近的两方
+  B.sides.forEach(s => { if (s.color) FAC[s.fac].color = s.color; });
   // 城邑：卷的 CITIES 在开战那年的名字（只取战役视野内的）
   const [[vw, vs], [ve, vn]] = B.view, pad = 2;
   const cities = X.CITIES.map(ct => { let n = null; for (const [y, nm] of ct.n) if (y <= B.t0[0]) n = nm; // cap 可以是分段数组 [[年, 是否都城]…]，按开战那年取值
