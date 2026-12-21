@@ -225,7 +225,7 @@ function render(k, animate, keep) {
   $('#legend').innerHTML = (camps.length < B.sides.length ? camps.map(c => `<div class="camp"><b>${esc(c.n)}</b>${c.d ? `<small>${esc(c.d)}</small>` : ''}${c.sides.map(sideRow).join('')}</div>`).join('<div class="vs">对阵</div>') : B.sides.map(x => sideRow(x.k)).join(''))
     + '<div class="lh">部队</div>'
     + (nato ? (hasT(/步/) ? sw('步', '步兵') : '') + (hasT(/骑/) ? sw('骑', '骑兵') : '') + (hasT(/近卫/) ? sw('步 近卫', '近卫步兵') : '') + (hasT(/炮/) ? sw('炮', '炮兵') : '') + (hasT(/舰/) ? sw('舰', '舰队、舰船') : '')
-      + (ECHS.length ? `<div class="row">${ECHS.map(e => `<b class="ek">${ECH[e] || ''}</b>${e}`).join('　')}（框上的记号表示规模）</div>` : '')
+      + (ECHS.length ? `<div class="row"><span>${ECHS.map(e => `<b class="ek">${ECH[e] || ''}</b>${e}`).join('　')}（框上的记号表示规模）</span></div>` : '')
       : `<div class="row"><svg width="22" height="22" viewBox="-12 -21 28 36"><line x1="-11" y1="14" x2="-11" y2="-20" stroke="var(--ink)" stroke-width="1.6"/><path d="M-11,-20H14L10,-11.5L14,-3H-11Z" fill="var(--muted)"/></svg>旗上一字为主将，旁注部队名与兵力</div>`)
     + `<div class="row">名称下一行为兵力（史书原数或约数；带“估”字的是推算）</div>`
     + '<div class="lh">路线</div><div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>'
