@@ -211,7 +211,7 @@ yutu/
 
 每一场战役单独一页（`battle.html` 模板 + `engine/battle.js`），从卷页事件详情里的“战役图：行军与交战”按钮跳转，复用所挂一卷的底图包、地形与城邑，不叠加在卷页地图上。`node build-battle.mjs [战役…]` 构建到 `dist/series/battles/<战役>/`（Pages 上为 `/huaxia_map/battles/`），不带参数时构建全部并重写目录页 `dist/series/battles/index.html`。
 
-- 数据：`battles/<战役>/battle.js` 的 `BATTLE`。`vol` 所挂的卷、`series` 合集根目录（华夏写 `''`，西方写 `'series/west'`）、`ev` 卷里对应的事件标题（卷里的该事件写 `battle: '<战役>'`，详情里才出现按钮；`build.mjs` 检查战役文件存在）、`basemap` 须与卷相同、`t0: [年, 月]` 取卷里这一刻的疆域淡色画出、`style` 为 `'flag'`（古代：势力色小旗上写主将一字 `flag`）或 `'nato'`（近代：兵种记号 `type` 含 步/骑/炮/近卫，规模 `ech` 为 军团/军/师/旅/团）、`view` 全局视野、`grade` 史料等级（A 路线阵型日程俱全，B 有一两项，C 只有大势）与 `gradeNote`。
+- 数据：`battles/<战役>/battle.js` 的 `BATTLE`。`vol` 所挂的卷、`series` 合集根目录（华夏写 `''`，西方写 `'series/west'`）、`ev` 卷里对应的事件标题（卷里的该事件写 `battle: '<战役>'`，详情里才出现按钮；`build.mjs` 检查战役文件存在）、`basemap` 须与卷相同、`t0: [年, 月]` 取卷里这一刻的疆域淡色画出、`style` 为 `'flag'`（古代：势力色小旗上写主将一字 `flag`）或 `'nato'`（近代：兵种记号 `type` 含 步/骑/炮/近卫/舰，规模 `ech` 为 军团/军/师/旅/团/营）、`view` 全局视野、`grade` 史料等级（A 路线阵型日程俱全，B 有一两项，C 只有大势）与 `gradeNote`。
 - `sides`：`{ k, fac: 卷的 FACTIONS 键, n, cmd: [主将…], src: 史书所记兵数, ref, est: 学界估计 }`，兵数一律分“史书所记”“学界估计”两栏，没有可靠估计的不自己推算。
 - 一方的 `color`（可选）：覆盖卷的势力色，只在战役页生效（疆域淡色、旗号、箭头一起变）。用于卷里颜色相近、在战役里正面对阵的两方，如明与后金。
 - `camps`（可选）：`[{ n: 阵营名, d?: 说明, sides: [方…] }]`，一个阵营里有几方（如反法同盟的威灵顿联军与普军）时写，图例按阵营分组并标“对阵”；`campNote` 写在面板“交战各方”下。

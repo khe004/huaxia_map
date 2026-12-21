@@ -88,7 +88,7 @@ const STATE = []; { const pos = {}, gone = new Set(), occ = new Map(), str = {};
     const goneNow = new Set(st.gone || []);
     STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow, str: { ...str }, occ: [...occ].map(([id, z]) => ({ id, s: z[0], z: z[1], n: z[2] || '' })) });
     goneNow.forEach(u => gone.add(u)); }); }
-const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III' };
+const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III', 营: 'II' };
 // 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点；近卫在框内注字
 const symOf = (g, t, w, h) => {
   if (/步|inf/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w},${-h}L${w},${h}M${-w},${h}L${w},${-h}`);
