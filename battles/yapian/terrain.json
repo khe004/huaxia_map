@@ -1,0 +1,42 @@
+[
+ {
+  "base": "terrain-0.webp",
+  "relief": "relief-0.webp",
+  "ext": [
+   541.32,
+   351.23,
+   816.78,
+   664.46
+  ]
+ },
+ {
+  "base": "terrain-1.webp",
+  "relief": "relief-1.webp",
+  "ext": [
+   553.84,
+   611.82,
+   593.91,
+   648.72
+  ]
+ },
+ {
+  "base": "terrain-2.webp",
+  "relief": "relief-2.webp",
+  "ext": [
+   761.69,
+   426.04,
+   794.24,
+   445.22
+  ]
+ },
+ {
+  "base": "terrain-3.webp",
+  "relief": "relief-3.webp",
+  "ext": [
+   654.01,
+   345.64,
+   789.24,
+   434.27
+  ]
+ }
+]
