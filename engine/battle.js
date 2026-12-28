@@ -68,6 +68,8 @@ const HATCH = new Map(B.sides.map(x => { const id = 'occ-' + x.k, c = META.facti
   p.append('path').attr('d', 'M-1,1 l2,-2 M0,9 l9,-9 M8,10 l2,-2').attr('stroke', c).attr('stroke-width', 2.2).attr('stroke-opacity', .75);
   return [x.k, p]; }));
 const gOcc = root.append('g');
+// 工事线（战役数据 lines：{ n, s, p, step?, d? }）：自第 step 步起画出，粗线用一方的颜色
+const gWork = root.append('g');
 const occShape = z => (z.pieces ? { type: 'GeometryCollection', geometries: z.pieces.map(i => PIECES[i].geometry || PIECES[i]) } : z.length === 3 && typeof z[0] === 'number' ? d3.geoCircle().center([z[0], z[1]]).radius(z[2] / 111.2).precision(4)() : (g => (d3.geoArea(g) > 2 * Math.PI ? { type: 'Polygon', coordinates: [g.coordinates[0].slice().reverse()] } : g))({ type: 'Polygon', coordinates: [[...z, z[0]]] }));
 const gTrail = root.append('g'), gArrow = root.append('g');
 // 文字与标记：放大时按 1 / K 缩放，保持屏幕上的大小
@@ -187,6 +189,8 @@ function render(k, animate, keep) {
   // 以往各步的路线（淡）与本步的箭头
   gOcc.selectAll('path').data(S.occ, d => d.id).join('path').attr('class', 'occ').attr('fill', d => `url(#occ-${d.s})`).attr('stroke', d => META.faction[SIDE.get(d.s).fac].color)
     .attr('d', d => path(occShape(d.z))).each(function (d) { d3.select(this).selectAll('title').data([d]).join('title').text(d.n); });
+  gWork.selectAll('path').data((B.lines || []).filter(l => (l.step || 1) <= k + 1), l => l.n).join('path').attr('class', 'work').attr('stroke', l => META.faction[SIDE.get(l.s).fac].color)
+    .attr('d', l => path({ type: 'LineString', coordinates: l.p })).each(function (l) { d3.select(this).selectAll('title').data([l]).join('title').text(l.n + (l.d ? '：' + l.d : '')); });
   const trails = STATE.slice(0, k).flatMap(x => x.moves);
   gTrail.selectAll('path').data(trails).join('path').attr('class', d => 'trail ' + lineCls(d.c)).attr('stroke', d => colorOf(d.u)).attr('d', d => path({ type: 'LineString', coordinates: d.pts }));
   // 每步重画箭头：不复用上一步的元素，免得按何种方式到达本步（逐步、跳转、回退）画出的路线不同
@@ -242,6 +246,7 @@ function render(k, animate, keep) {
       + (ECHS.length ? `<div class="row"><span>${ECHS.map(e => `<b class="ek">${ECH[e] || ''}</b>${e}`).join('　')}（框上的记号表示规模）</span></div>` : '')
       : `<div class="row"><svg width="22" height="22" viewBox="-12 -21 28 36"><line x1="-11" y1="14" x2="-11" y2="-20" stroke="var(--ink)" stroke-width="1.6"/><path d="M-11,-20H14L10,-11.5L14,-3H-11Z" fill="var(--muted)"/></svg>旗上一字为主将，旁注部队名与兵力</div>`)
     + `<div class="row">名称下一行为兵力（史书原数或约数；带“估”字的是推算）</div>`
+    + (B.lines ? `<div class="row"><svg width="26" height="10"><path d="M1,5H25" stroke="var(--ink)" stroke-width="3.4"/></svg>工事（壕沟与壁垒，位置示意）</div>` : '')
     + '<div class="lh">路线</div><div class="row"><i class="ln"></i>史料明载</div><div class="row"><i class="ln c2"></i>据史料推定</div><div class="row"><i class="ln c3"></i>示意（经由不详）</div>'
     + `<div class="row"><svg width="16" height="16" viewBox="-9 -9 18 18"><path d="${fightPath}" fill="var(--seal)"/></svg>交战</div>`
     + (B.steps.some(x => x.occ) ? `<div class="row"><svg width="22" height="16" viewBox="0 0 22 16"><defs><pattern id="lg-h" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="var(--ink)" stroke-width="1.4"/></pattern></defs><rect x="1" y="1" width="20" height="14" fill="url(#lg-h)" stroke="var(--ink)" stroke-dasharray="3 2"/></svg>斜线：被一方攻占或控制的对方地方（颜色为占领方）</div>` : '')
