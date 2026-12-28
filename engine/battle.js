@@ -19,6 +19,9 @@ const PIECES = UNITS.objects.units.geometries.flatMap(g => { const f = topojson.
   return f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map(c => ({ type: 'Feature', properties: f.properties, geometry: { type: 'Polygon', coordinates: c } })) : []; });
 const NB = UNITS.objects.nb ? topojson.feature(UNITS, UNITS.objects.nb).features.filter(f => f.geometry) : [];
 rewind({ features: PIECES }); rewind({ features: NB });
+// 底图太粗没画出的小岛（战役数据 isles，按高程数据补画）：当陆地画，f 为所属，开战时的疆域按它着淡色
+const ISLES = (B.isles || []).map(x => ({ type: 'Feature', properties: { n: x.n, f: x.f }, geometry: { type: 'Polygon', coordinates: [[...x.p, x.p[0]]] } }));
+rewind({ features: ISLES });
 const RV = GEO.rv ? GEO.rv.features : [], LK = GEO.lk ? GEO.lk.features : [];
 rewind({ features: LK });
 
@@ -29,17 +32,28 @@ const setVB = () => { const r = svg.node().getBoundingClientRect(); VH = r.width
 setVB();
 const root = svg.append('g');
 root.append('rect').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H).attr('fill', 'var(--sea)');
-root.append('g').selectAll('path').data(NB).join('path').attr('class', 'land-x').attr('d', path);
-root.append('g').selectAll('path').data(PIECES).join('path').attr('class', 'land').attr('d', path);
 const defs = svg.append('defs');
-defs.append('clipPath').attr('id', 'landclip').selectAll('path').data([...PIECES, ...NB]).join('path').attr('d', path);
+defs.append('clipPath').attr('id', 'landclip').selectAll('path').data([...PIECES, ...NB, ...ISLES]).join('path').attr('d', path);
+// 海岸细化（战役数据 coast）：bbox 内不用底图的粗海岸，改用高程数据的陆地轮廓。做成遮罩：先白底图陆地，再把 bbox 涂黑，再白画细海岸
+const COAST = (B.coast || []).map(c => ({ bbox: c.bbox, land: c.land.map(r => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...r, r[0]]] } })) }));
+COAST.forEach(c => rewind({ features: c.land }));
+const LANDREF = COAST.length ? 'mask' : 'clip-path', LANDURL = COAST.length ? 'url(#landmask)' : 'url(#landclip)';
+if (COAST.length) { const m = defs.append('mask').attr('id', 'landmask').attr('maskUnits', 'userSpaceOnUse').attr('x', -8 * W).attr('y', -8 * H).attr('width', 17 * W).attr('height', 17 * H);
+  m.selectAll('path.a').data([...PIECES, ...NB]).join('path').attr('class', 'a').attr('fill', '#fff').attr('d', path);
+  COAST.forEach(c => { const [w, s, e, n] = c.bbox, a = proj([w, n]), b = proj([e, s]);
+    m.append('rect').attr('x', a[0]).attr('y', a[1]).attr('width', b[0] - a[0]).attr('height', b[1] - a[1]).attr('fill', '#000');
+    c.land.forEach(f => m.append('path').attr('fill', '#fff').attr('d', path(f))); });
+  m.selectAll('path.i').data(ISLES).join('path').attr('class', 'i').attr('fill', '#fff').attr('d', path); }
+root.append('g').attr(LANDREF, LANDURL).selectAll('path').data(NB).join('path').attr('class', 'land-x').attr('d', path);
+root.append('g').attr(LANDREF, LANDURL).selectAll('path').data([...PIECES, ...ISLES, ...COAST.flatMap(c => c.land)]).join('path').attr('class', 'land').attr('d', path);
 // 细部地形（hi）叠在底图地形之上，边缘有羽化
-const terrain = layer => { const g = root.append('g').attr('clip-path', 'url(#landclip)');
+const terrain = layer => { const g = root.append('g').attr(LANDREF, LANDURL);
   BASEMAP.terrain.filter(t => t.layer === layer).forEach(t => g.append('image').attr('class', 'terrain').attr('href', t.href).attr('preserveAspectRatio', 'none')
     .attr('x', t.ext[0]).attr('y', t.ext[1]).attr('width', t.ext[2] - t.ext[0]).attr('height', t.ext[3] - t.ext[1])); };
 terrain('base');
 // 开战时的疆域（淡色）
-root.append('g').selectAll('path').data(PIECES.map((f, i) => [f, META.terr[i]]).filter(d => d[1])).join('path').attr('class', 'terr').attr('d', d => path(d[0])).attr('fill', d => META.faction[d[1]].color);
+root.append('g').attr(LANDREF, LANDURL).selectAll('path').data(PIECES.map((f, i) => [f, META.terr[i]]).filter(d => d[1])).join('path').attr('class', 'terr').attr('d', d => path(d[0])).attr('fill', d => META.faction[d[1]].color);
+root.append('g').attr(LANDREF, LANDURL).selectAll('path').data(ISLES.filter(f => f.properties.f && META.faction[f.properties.f])).join('path').attr('class', 'terr').attr('d', path).attr('fill', f => META.faction[f.properties.f].color);
 terrain('relief');
 root.append('g').selectAll('path').data(LK).join('path').attr('class', 'lake').attr('d', path);
 root.append('g').selectAll('path').data(RV).join('path').attr('class', 'river').attr('d', path).attr('stroke-width', d => (d.properties && (d.properties.r ?? 9) <= 4 ? 2 : 1.2));
