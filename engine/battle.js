@@ -104,12 +104,14 @@ const STATE = []; { const pos = {}, gone = new Set(), occ = new Map(), str = {};
     const goneNow = new Set(st.gone || []);
     STATE.push({ pos: JSON.parse(JSON.stringify(pos)), moves, alive: Object.keys(pos).filter(u => !gone.has(u)), goneNow, str: { ...str }, occ: [...occ].map(([id, z]) => ({ id, s: z[0], z: z[1], n: z[2] || '' })) });
     goneNow.forEach(u => gone.add(u)); }); }
-const ECH = { 军团: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III', 营: 'II' };
-// 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点；近卫在框内注字
+const ECH = { 集团军群: 'XXXXX', 军团: 'XXXX', 集团军: 'XXXX', 军: 'XXX', 师: 'XX', 旅: 'X', 团: 'III', 营: 'II' };
+// 兵种记号（近代军事符号）：步兵画叉，骑兵画一条斜线，炮兵画实心圆点，装甲画履带（长圆），空降在框底画一对翅；近卫在框内注字
 const symOf = (g, t, w, h) => {
   if (/步|inf/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w},${-h}L${w},${h}M${-w},${h}L${w},${-h}`);
   else if (/骑|cav/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w},${h}L${w},${-h}`);
   if (/炮|art/.test(t)) g.append('circle').attr('class', 'sym').attr('r', 3.2).attr('fill', '#fff');
+  if (/装|arm/.test(t)) g.append('rect').attr('class', 'sym').attr('x', -w * 0.62).attr('y', -h * 0.42).attr('width', w * 1.24).attr('height', h * 0.84).attr('rx', h * 0.42);
+  if (/伞|空降|abn/.test(t)) g.append('path').attr('class', 'sym').attr('d', `M${-w * 0.5},${h * 0.75}Q${-w * 0.25},${h * 0.35} 0,${h * 0.75}Q${w * 0.25},${h * 0.35} ${w * 0.5},${h * 0.75}`);
   // 舰队：框内画船身与桅杆（近代海战）
   if (/舰|nav/.test(t)) g.append('path').attr('class', 'sym').attr('fill', '#fff').attr('d', `M${-w * 0.65},${-h * 0.05}H${w * 0.65}L${w * 0.42},${h * 0.55}H${-w * 0.42}ZM0,${-h * 0.05}V${-h * 0.7}`);
 };
@@ -238,11 +240,11 @@ function render(k, animate, keep) {
 // 图例：先写阵营（谁和谁一边），再写兵种记号、路线确度
 { const camps = B.camps || B.sides.map(x => ({ n: x.n, sides: [x.k] }));
   const sideRow = k => { const x = B.sides.find(y => y.k === k); return `<div class="row"><i style="background:${META.faction[x.fac].color}"></i>${esc(x.n)}</div>`; };
-  const nato = B.style === 'nato', sw = (t, lab) => `<div class="row"><svg width="26" height="18" viewBox="-15 -10 30 20"><rect x="-14" y="-9.5" width="28" height="19" fill="var(--muted)" stroke="var(--ink)"/>${/步/.test(t) ? '<path d="M-14,-9.5L14,9.5M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/骑/.test(t) ? '<path d="M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/近卫/.test(t) ? '<text y="4" font-size="10" fill="#fff" text-anchor="middle">近卫</text>' : ''}${/炮/.test(t) ? '<circle r="3.2" fill="#fff" stroke="#fff"/>' : ''}${/舰/.test(t) ? '<path d="M-9.1,-0.5H9.1L5.9,5.2H-5.9ZM0,-0.5V-6.6" fill="#fff" stroke="#fff" stroke-width="1.4"/>' : ''}</svg>${lab}</div>`;
+  const nato = B.style === 'nato', sw = (t, lab) => `<div class="row"><svg width="26" height="18" viewBox="-15 -10 30 20"><rect x="-14" y="-9.5" width="28" height="19" fill="var(--muted)" stroke="var(--ink)"/>${/步/.test(t) ? '<path d="M-14,-9.5L14,9.5M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/骑/.test(t) ? '<path d="M-14,9.5L14,-9.5" stroke="#fff" stroke-width="1.4"/>' : ''}${/近卫/.test(t) ? '<text y="4" font-size="10" fill="#fff" text-anchor="middle">近卫</text>' : ''}${/炮/.test(t) ? '<circle r="3.2" fill="#fff" stroke="#fff"/>' : ''}${/装/.test(t) ? '<rect x="-8.7" y="-4" width="17.4" height="8" rx="4" fill="none" stroke="#fff" stroke-width="1.4"/>' : ''}${/伞|空降/.test(t) ? '<path d="M-7,7Q-3.5,3 0,7Q3.5,3 7,7" fill="none" stroke="#fff" stroke-width="1.4"/>' : ''}${/舰/.test(t) ? '<path d="M-9.1,-0.5H9.1L5.9,5.2H-5.9ZM0,-0.5V-6.6" fill="#fff" stroke="#fff" stroke-width="1.4"/>' : ''}</svg>${lab}</div>`;
   const hasT = re => B.units.some(u => re.test(u.type || '')), ECHS = [...new Set(B.units.map(u => u.ech).filter(Boolean))];
   $('#legend').innerHTML = (camps.length < B.sides.length ? camps.map(c => `<div class="camp"><b>${esc(c.n)}</b>${c.d ? `<small>${esc(c.d)}</small>` : ''}${c.sides.map(sideRow).join('')}</div>`).join('<div class="vs">对阵</div>') : B.sides.map(x => sideRow(x.k)).join(''))
     + '<div class="lh">部队</div>'
-    + (nato ? (hasT(/步/) ? sw('步', '步兵') : '') + (hasT(/骑/) ? sw('骑', '骑兵') : '') + (hasT(/近卫/) ? sw('步 近卫', '近卫步兵') : '') + (hasT(/炮/) ? sw('炮', '炮兵') : '') + (hasT(/舰/) ? sw('舰', '舰队、舰船') : '')
+    + (nato ? (hasT(/步/) ? sw('步', '步兵') : '') + (hasT(/骑/) ? sw('骑', '骑兵') : '') + (hasT(/近卫/) ? sw('步 近卫', '近卫步兵') : '') + (hasT(/炮/) ? sw('炮', '炮兵') : '') + (hasT(/装/) ? sw('装', '装甲兵') : '') + (hasT(/伞|空降/) ? sw('伞', '空降兵') : '') + (hasT(/舰/) ? sw('舰', '舰队、舰船') : '')
       + (ECHS.length ? `<div class="row"><span>${ECHS.map(e => `<b class="ek">${ECH[e] || ''}</b>${e}`).join('　')}（框上的记号表示规模）</span></div>` : '')
       : `<div class="row"><svg width="22" height="22" viewBox="-12 -21 28 36"><line x1="-11" y1="14" x2="-11" y2="-20" stroke="var(--ink)" stroke-width="1.6"/><path d="M-11,-20H14L10,-11.5L14,-3H-11Z" fill="var(--muted)"/></svg>旗上一字为主将，旁注部队名与兵力</div>`)
     + `<div class="row">名称下一行为兵力（史书原数或约数；带“估”字的是推算）</div>`
