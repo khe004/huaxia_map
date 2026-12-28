@@ -1,0 +1,22 @@
+[
+ {
+  "base": "terrain-0.webp",
+  "relief": "relief-0.webp",
+  "ext": [
+   149.8,
+   196.92,
+   159.27,
+   203.4
+  ]
+ },
+ {
+  "base": "terrain-1.webp",
+  "relief": "relief-1.webp",
+  "ext": [
+   171.44,
+   253.37,
+   178.87,
+   257.82
+  ]
+ }
+]
