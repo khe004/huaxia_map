@@ -291,7 +291,7 @@ const EVENTS = [
   { y: 376, mo: 9, t: '哥特人渡过多瑙河', p: '杜罗斯托鲁姆', m: '今保加利亚锡利斯特拉', ll: [27.26, 44.12], k: 'war', refs: ['阿米阿努斯', '吉本·衰亡史'],
     d: '一个闻所未闻的民族从东方的草原上出现了。阿米阿努斯说：**被称为匈人的民族，古代的记载中只略有提及，他们住在亚速海以外、冰封的大洋边上，野蛮无与伦比||the people called Huns, slightly mentioned in the ancient records, live beyond the Sea of Azov, on the border of the Frozen Ocean, and are a race savage beyond all parallel**。他们骑在马上吃喝睡觉，矮壮粗短，**你会把他们当成两条腿的野兽||so that you might fancy them two-legged beasts**。匈人征服了顿河边的阿兰人，击溃了东哥特人的老王埃尔马纳里克的王国。走投无路的特尔温吉哥特人在弗里提格恩率领下来到多瑙河边，请求入境，瓦伦斯答应了，成千上万的哥特人乘船、木筏与挖空的树干渡过了大河。',
     who: ['弗里提格恩', '瓦伦斯', '阿米阿努斯·马塞利努斯'] },
-  { y: 378, mo: 8, t: '阿德里安堡之战', p: '阿德里安堡', m: '今土耳其埃迪尔内', ll: [26.56, 41.68], k: 'war', refs: ['阿米阿努斯', '吉本·衰亡史'],
+  { y: 378, mo: 8, t: '阿德里安堡之战', p: '阿德里安堡', m: '今土耳其埃迪尔内', ll: [26.56, 41.68], k: 'war', battle: 'adrianople', refs: ['阿米阿努斯', '吉本·衰亡史'],
     d: '罗马官员克扣粮食，逼得饥饿的哥特人用子女换狗肉，哥特人终于起兵，在色雷斯四处劫掠。瓦伦斯不等侄子格拉提安的援军赶到，八月九日在阿德里安堡城外发起进攻，哥特人的骑兵突然从侧翼杀出，罗马步兵挤成一团，无法挥动武器。阿米阿努斯写道：**全军逃出来的不到三分之一||Scarcely one-third of the whole army escaped**，**除了坎尼之战，我们的史册中没有记载过如此惨重的屠杀||Nor, except the battle of Cannae, is so destructive a slaughter recorded in our annals**。瓦伦斯下落不明，**或许死于战斗，或许（人们更相信这一点）在农舍里被活活烧死||he had perished in battle, or else certainly (as is rather believed) burnt to death in the cottage**。阿米阿努斯的《历史》就写到这里为止。',
     who: ['瓦伦斯', '弗里提格恩', '格拉提安', '阿米阿努斯·马塞利努斯'] },
   { y: 379, mo: 1, t: '狄奥多西即位', p: '西尔米乌姆', m: '今塞尔维亚斯雷姆斯卡米特罗维察', ll: [19.61, 44.97], k: 'pol', refs: ['吉本·衰亡史', '后世文献'],
